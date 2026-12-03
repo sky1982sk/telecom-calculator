@@ -13,7 +13,7 @@
 환경변수
   ADMOB_APP_ID        AdMob 앱 ID. 없으면 Google 공식 테스트 앱 ID를 쓴다.
   APP_VERSION_NAME    versionName (없으면 package.json 의 version)
-  APP_VERSION_CODE    versionCode (없으면 1)
+  APP_VERSION_CODE    versionCode (없으면 package.json 의 androidVersionCode, 그것도 없으면 1)
   KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD   릴리스 서명
 """
 from __future__ import annotations
@@ -93,6 +93,19 @@ def package_version() -> str:
         return "1.0.0"
 
 
+def package_version_code() -> str:
+    """package.json 의 androidVersionCode(정수). 없으면 1.
+
+    versionName 과 달리 versionCode 는 같은 값으로 두 번 올릴 수 없으므로
+    버전을 올릴 때 package.json 의 두 값을 함께 올린다.
+    """
+    try:
+        value = json.loads(read(ROOT / "package.json")).get("androidVersionCode", 1)
+        return str(int(value))
+    except Exception:
+        return "1"
+
+
 def patch_gradle(version_name: str, version_code: str) -> None:
     path = ANDROID / "app" / "build.gradle"
     text = read(path)
@@ -137,7 +150,7 @@ def main() -> int:
 
     app_id = os.environ.get("ADMOB_APP_ID", "").strip() or TEST_ADMOB_APP_ID
     version_name = os.environ.get("APP_VERSION_NAME", "").strip() or package_version()
-    version_code = os.environ.get("APP_VERSION_CODE", "").strip() or "1"
+    version_code = os.environ.get("APP_VERSION_CODE", "").strip() or package_version_code()
 
     patch_strings(app_id)
     patch_manifest()

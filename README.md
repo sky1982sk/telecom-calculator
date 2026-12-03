@@ -110,6 +110,17 @@ npx @capacitor/assets generate --android
 cd android && ./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## 버전 올리기
+
+`package.json` 의 두 값을 함께 올린 뒤 커밋·푸시하면 GitHub Actions 가 그 값을 그대로 넣어 빌드합니다.
+
+- `version` : versionName (예: `1.0.1`) — 화면의 버전 표시에도 쓰입니다.
+- `androidVersionCode` : versionCode (정수, 올릴 때마다 +1) — 같은 값으로는 덮어쓰기 업데이트가 안 됩니다.
+
+`android/` 폴더는 CI 가 `npx cap add android` 로 그때그때 만들기 때문에 저장소에 없습니다.
+그래서 `android/app/build.gradle` 을 직접 고치지 않고 `scripts/patch-android.py` 가 빌드 직전에 값을 넣습니다
+(직접 입력하려면 워크플로의 `workflow_dispatch` 입력 `version_name`·`version_code` 로도 지정할 수 있습니다).
+
 ## 검증 (2026-12-03 실행)
 
 `tests/qa_app.py` 가 정적 서버를 띄우고 Chromium(Playwright)으로 앱 화면을 직접 열어 30개 항목을 확인합니다.

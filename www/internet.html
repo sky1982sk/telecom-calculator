@@ -236,7 +236,7 @@
   .hint{font-size:12px;line-height:1.65;color:var(--muted);margin-top:12px;word-break:keep-all}
   .hint strong{color:var(--text-2)}
   .hint + .hint{margin-top:7px}
-  .formula{margin-top:12px;padding:11px 12px;border-radius:11px;background:var(--surface-2);border:1px dashed var(--line-strong);font-size:12px;line-height:1.7;color:var(--text-2);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+  .formula{margin-top:12px;padding:11px 12px;border-radius:11px;background:var(--surface-2);border:1px dashed var(--line-strong);font-size:12px;line-height:1.7;color:var(--text-2);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums;white-space:pre-line}
 
   .delta{margin-top:12px;padding:12px 13px;border-radius:12px;background:var(--brand-soft);border:1px solid rgba(37,99,235,.22);font-size:12.5px;font-weight:600;line-height:1.65;color:var(--brand-ink);word-break:keep-all}
   .delta b{font-size:15px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -248,6 +248,7 @@
   .spark__axis{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4}
   .spark__line{fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .spark__line2{fill:none;stroke:var(--teal);stroke-width:1.8;stroke-dasharray:4 3;stroke-linecap:round;stroke-linejoin:round}
+  .spark__line3{fill:none;stroke:var(--amber);stroke-width:1.8;stroke-dasharray:2 3;stroke-linecap:round;stroke-linejoin:round}
   .spark__area{fill:rgba(37,99,235,.12);stroke:none}
   .spark__dot{fill:var(--card);stroke:var(--brand);stroke-width:2.6}
   .spark__gift{stroke:var(--amber);stroke-width:1.4;stroke-dasharray:4 3}
@@ -260,6 +261,7 @@
   .lg-line{width:14px;height:0;border-top:2.5px solid var(--brand);border-radius:2px}
   .lg-dash{width:14px;height:0;border-top:1.8px dashed var(--teal)}
   .lg-gift{width:14px;height:0;border-top:1.4px dashed var(--amber)}
+  .lg-tv{width:14px;height:0;border-top:1.8px dotted var(--amber)}
 
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
   .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -406,10 +408,10 @@
         <div class="field">
           <div class="field__head">
             <label class="field__label" for="p1-fee">월 기본요금</label>
-            <span class="field__note">부가세·와이파이 포함</span>
+            <span class="field__note">부가세·와이파이·셋톱 포함</span>
           </div>
           <div class="money money--tall">
-            <input class="money__in" id="p1-fee" data-money data-default="42900" value="42,900" inputmode="numeric" autocomplete="off" aria-describedby="p1-plan-note">
+            <input class="money__in" id="p1-fee" data-money data-default="48400" value="48,400" inputmode="numeric" autocomplete="off" aria-describedby="p1-plan-note">
             <span class="money__unit">원</span>
           </div>
           <div class="quick">
@@ -421,23 +423,37 @@
           <p class="field__note" id="p1-plan-note" style="text-align:left;margin-top:8px"></p>
         </div>
 
+        <div class="field" id="p1-combo-field">
+          <div class="field__head">
+            <span class="field__label" id="p1-combo-label">결합 유형</span>
+            <span class="field__note">홈결합 · 휴대폰 결합은 중복 불가</span>
+          </div>
+          <div class="seg" id="p1-combo" data-seg="p1-combo" data-value="mobile" data-default="mobile" role="group" aria-labelledby="p1-combo-label">
+            <button type="button" class="seg__btn" data-v="mobile" aria-pressed="true">휴대폰 결합</button>
+            <button type="button" class="seg__btn" data-v="home" aria-pressed="false">미결합 (홈결합)</button>
+          </div>
+          <p class="field__note" id="p1-combo-note" style="text-align:left;margin-top:6px"></p>
+        </div>
+
         <div class="field">
           <div class="field__head">
-            <label class="field__label" for="p1-discount">휴대폰·가족 결합 할인</label>
-            <span class="field__note">매월 인터넷 요금에서 차감</span>
+            <label class="field__label" for="p1-discount">결합 할인 (월)</label>
+            <span class="field__note">통신사·속도·결합 유형으로 자동</span>
           </div>
           <div class="money">
-            <input class="money__in" id="p1-discount" data-money data-default="6600" value="6,600" inputmode="numeric" autocomplete="off">
+            <input class="money__in" id="p1-discount" data-money data-default="12100" value="12,100" inputmode="numeric" autocomplete="off">
             <span class="money__unit">원</span>
           </div>
           <div class="quick">
+            <button type="button" class="chip chip--accent" id="p1-discount-auto">결합 기준 금액</button>
             <button type="button" class="chip" data-set="0" data-target="p1-discount">결합 없음</button>
-            <button type="button" class="chip" data-set="2200" data-target="p1-discount">2,200</button>
             <button type="button" class="chip" data-set="5500" data-target="p1-discount">5,500</button>
             <button type="button" class="chip" data-set="6600" data-target="p1-discount">6,600</button>
             <button type="button" class="chip" data-set="9900" data-target="p1-discount">9,900</button>
-            <button type="button" class="chip" data-set="13200" data-target="p1-discount">13,200</button>
+            <button type="button" class="chip" data-set="11000" data-target="p1-discount">11,000</button>
+            <button type="button" class="chip" data-set="12100" data-target="p1-discount">12,100</button>
           </div>
+          <p class="field__note" style="text-align:left;margin-top:8px">휴대폰 결합은 100M 5,500원 · 500M·1G SK 11,000원, LG U+ 9,900원, KT 5,500원입니다. SK 인터넷+TV는 TV 1,100원이 더 붙습니다. 회선 수·요금제가 다르면 직접 고치세요.</p>
         </div>
 
         <div class="field">
@@ -519,8 +535,8 @@
           <caption class="sr-only">월 요금, 결합 할인, 설치비, 사은품을 반영한 36개월 납부 내역</caption>
           <thead><tr><th scope="col">항목</th><th scope="col">금액</th></tr></thead>
           <tbody>
-            <tr><th scope="row">월 요금 합계</th><td id="p1-td-fee">1,306,800원</td></tr>
-            <tr><th scope="row">결합 할인</th><td id="p1-td-disc">−237,600원</td></tr>
+            <tr><th scope="row">월 요금 합계</th><td id="p1-td-fee">1,742,400원</td></tr>
+            <tr><th scope="row">결합 할인</th><td id="p1-td-disc">−435,600원</td></tr>
             <tr><th scope="row">설치비</th><td id="p1-td-install">56,100원</td></tr>
             <tr class="is-total"><th scope="row">총 납부액</th><td id="p1-td-pay">1,362,900원</td></tr>
             <tr><th scope="row">사은품</th><td id="p1-td-gift">0원</td></tr>
@@ -560,16 +576,36 @@
 
         <div class="field">
           <div class="field__head"><span class="field__label" id="p2-product-label">가입 상품</span></div>
-          <div class="seg" id="p2-product" data-seg="p2-product" data-value="tv" data-default="tv" role="group" aria-labelledby="p2-product-label">
-            <button type="button" class="seg__btn" data-v="net" aria-pressed="false">인터넷 단독</button>
-            <button type="button" class="seg__btn" data-v="tv" aria-pressed="true">인터넷+TV</button>
+          <div class="seg" id="p2-product" data-seg="p2-product" data-value="net" data-default="net" role="group" aria-labelledby="p2-product-label">
+            <button type="button" class="seg__btn" data-v="net" aria-pressed="true">인터넷 단독</button>
+            <button type="button" class="seg__btn" data-v="tv" aria-pressed="false">인터넷+TV</button>
           </div>
         </div>
 
         <div class="field">
           <div class="field__head">
-            <label class="field__label" for="p2-discount">월 약정할인액</label>
-            <span class="field__note">무약정 대비 매월 할인받은 금액</span>
+            <span class="field__label" id="p2-speed-label">인터넷 속도</span>
+            <span class="field__note">할인액 자동 기준</span>
+          </div>
+          <div class="seg" id="p2-speed" data-seg="p2-speed" data-value="500" data-default="500" role="group" aria-labelledby="p2-speed-label">
+            <button type="button" class="seg__btn" data-v="100" aria-pressed="false">100M</button>
+            <button type="button" class="seg__btn" data-v="500" aria-pressed="true">500M</button>
+            <button type="button" class="seg__btn" data-v="1000" aria-pressed="false">1G</button>
+          </div>
+        </div>
+
+        <div class="field" id="p2-tv-field" hidden>
+          <div class="field__head">
+            <span class="field__label" id="p2-tv-label">TV 상품</span>
+            <span class="field__note" id="p2-tv-note">약정할인 기준</span>
+          </div>
+          <div class="seg seg--4 seg--tv" id="p2-tv" data-seg="p2-tv" data-value="0" data-default="0" role="group" aria-labelledby="p2-tv-label"></div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p2-discount">인터넷 월 약정할인액</label>
+            <span class="field__note">무약정 − 3년 약정</span>
           </div>
           <div class="money money--tall">
             <input class="money__in" id="p2-discount" data-money data-default="13200" value="13,200" inputmode="numeric" autocomplete="off">
@@ -582,6 +618,52 @@
             <button type="button" class="chip" data-set="23100" data-target="p2-discount">23,100</button>
           </div>
           <p class="hint" id="p2-disc-note"></p>
+        </div>
+
+        <div class="field" id="p2-tv-disc-field" hidden>
+          <div class="field__head">
+            <label class="field__label" for="p2-tv-disc">TV 월 할인액</label>
+            <span class="field__note">무약정 TV − 결합 3년</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p2-tv-disc" data-money data-default="8800" value="8,800" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <p class="hint" id="p2-tv-disc-note"></p>
+        </div>
+
+        <div class="field" id="p2-bundle-disc-field" hidden>
+          <div class="field__head">
+            <label class="field__label" for="p2-bundle-disc">결합할인 월액</label>
+            <span class="field__note">인터넷+TV 결합</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p2-bundle-disc" data-money data-default="5500" value="5,500" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <p class="hint" id="p2-bundle-disc-note"></p>
+        </div>
+
+        <div class="field" id="p2-device-disc-field" hidden>
+          <div class="field__head">
+            <label class="field__label" for="p2-device-disc">셋톱·공유기 월 할인액</label>
+            <span class="field__note">임대료 약정할인</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p2-device-disc" data-money data-default="5500" value="5,500" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <label class="switch" for="p2-device-on">
+            <input type="checkbox" id="p2-device-on" data-default="on" checked>
+            <span class="switch__track" aria-hidden="true"><span class="switch__dot"></span></span>
+            <span class="switch__text">셋톱·공유기 할인반환 포함</span>
+          </label>
+          <div class="quick">
+            <button type="button" class="chip chip--accent" id="p2-tv-fill">TV·기기 기준값 넣기</button>
+            <button type="button" class="chip" data-set="5500" data-target="p2-device-disc">5,500</button>
+            <button type="button" class="chip" data-set="0" data-target="p2-device-disc">0</button>
+          </div>
+          <p class="hint" id="p2-device-disc-note"></p>
         </div>
 
         <div class="field">
@@ -647,16 +729,19 @@
       <div class="card card--result" id="result-2">
         <div class="eyebrow">지금 해지하면</div>
         <div class="verdict verdict--warn" id="p2-verdict">
-          <span class="verdict__label" id="p2-verdict-label">총 예상 위약금 (할인반환금 + 사은품 반환금)</span>
+          <span class="verdict__label" id="p2-verdict-label">총 예상 위약금 (인터넷 + TV·기기 + 사은품)</span>
           <strong class="verdict__num" id="p2-total">152,743<small>원</small></strong>
           <span class="verdict__sub" id="p2-verdict-sub">약정 36개월 중 18개월 사용 · 잔여 18개월</span>
         </div>
 
         <dl class="kv">
-          <dt id="p2-disc-pen-label">할인반환금</dt><dd id="p2-disc-pen">152,743원</dd>
+          <dt id="p2-disc-pen-label">인터넷 할인반환금</dt><dd id="p2-disc-pen">152,743원</dd>
+          <dt id="p2-tv-pen-row" hidden>TV 할인반환금</dt><dd id="p2-tv-pen" hidden>0원</dd>
+          <dt id="p2-bundle-pen-row" hidden>결합할인 반환금</dt><dd id="p2-bundle-pen" hidden>0원</dd>
+          <dt id="p2-device-pen-row" hidden>셋톱·공유기 반환금</dt><dd id="p2-device-pen" hidden>0원</dd>
           <dt>사은품 반환금</dt><dd id="p2-gift-pen">0원</dd>
-          <dt>누적 할인액</dt><dd id="p2-accum">237,600원</dd>
-          <dt>적용 반환율</dt><dd id="p2-ratio">64.3%</dd>
+          <dt>인터넷 누적 할인액</dt><dd id="p2-accum">237,600원</dd>
+          <dt>인터넷 적용 반환율</dt><dd id="p2-ratio">64.3%</dd>
           <dt>남은 약정</dt><dd id="p2-remain">18개월</dd>
         </dl>
 
@@ -666,7 +751,8 @@
           <div id="p2-chart"></div>
           <div class="chart__legend">
             <span><i class="lg-line"></i>총 위약금</span>
-            <span><i class="lg-dash"></i>할인반환금</span>
+            <span><i class="lg-dash"></i>인터넷 할인반환금</span>
+            <span id="p2-lg-tv" hidden><i class="lg-tv"></i>TV·기기 반환금</span>
             <span><i class="lg-gift"></i>12개월 사은품 반환 종료</span>
           </div>
           <p class="chart__cap">개월별 예상 위약금 (현재 입력 기준)</p>
@@ -836,6 +922,8 @@
     <p>인터넷은 <strong>월 요금만 보면 손해</strong>를 보기 쉽습니다. 사은품이 크면 3년 동안 실제 부담은 훨씬 낮아지고, 반대로 사은품 없이 월 요금만 싼 상품이 더 비쌀 수도 있습니다. 그래서 이 계산기는 <strong>총 납부액(월 요금 × 개월 + 설치비)</strong>에서 사은품을 빼고 개월 수로 나눈 <strong>월 체감 요금</strong>을 같이 보여 줍니다.</p>
     <ul>
       <li>2026년 12월 요금표(3년 약정·부가세·와이파이·기본 셋탑 포함) 인터넷 단독은 100M 22,000원(LG U+)·23,100원(KT·SK브로드밴드), 500M 33,000원·34,100원, 1G 38,500원·39,600원입니다.</li>
+      <li><strong>휴대폰 결합 할인은 통신사·속도별 실판매 기준 금액</strong>(100M 5,500원, 500M·1G SK브로드밴드 11,000원 · LG U+ 9,900원 · KT 5,500원)이 자동으로 들어갑니다. 회선 수·요금제가 다르면 직접 고칠 수 있습니다.</li>
+      <li><strong>SK는 홈결합과 휴대폰 결합이 중복되지 않습니다.</strong> 인터넷+TV만 쓰면(미결합) 자체 홈결합 5,500원이 빠지고, 휴대폰을 결합하면 홈결합 대신 인터넷 할인(100M 5,500원 / 500M·1G 11,000원) + TV 1,100원이 적용됩니다. 결합 유형 버튼을 누르면 자동으로 바뀝니다.</li>
       <li>인터넷+TV는 TV 등급마다 요금이 다릅니다. 같은 속도에서 등급을 한 단계 올리면 월 1,100~2,200원이 더 붙습니다.</li>
       <li>사은품은 판매점·시점·결합 조건에 따라 크게 달라서 계산기에 기본값을 넣지 않았습니다. <strong>받기로 한 금액을 직접 입력</strong>하면 체감가에 반영됩니다.</li>
       <li>SK브로드밴드는 와이파이7 공유기를 고르면 월 1,100원이 더 붙습니다(요금 입력 옆 칩).</li>
@@ -843,13 +931,15 @@
     </ul>
 
     <h3>2. 해지 위약금(할인반환금)</h3>
-    <p>약정 안에 해지하면 <strong>그동안 받은 약정 할인의 일부</strong>를 돌려줘야 합니다. 2023년 9월 이후 약정분은 통신 3사 모두 “누적 할인액 × 남은 기간 비율” 구조입니다.</p>
+    <p>약정 안에 해지하면 <strong>그동안 받은 약정 할인</strong>을 돌려줘야 합니다. 2023년 9~11월 개편 이후 <strong>인터넷 요금</strong>은 3사 모두 “누적 할인액 × 남은 기간 비율” 구조이지만, <strong>TV 요금·결합할인·셋톱박스(유료방송) 몫</strong>은 개편 대상이 아니어서 각 사 유료방송 약관의 <strong>구간별 반환율</strong>이 그대로 적용됩니다. 그래서 인터넷+TV 해지금은 두 부분을 나눠서 봐야 맞습니다.</p>
     <ul>
-      <li><strong>SK브로드밴드·LG U+ (3년 약정)</strong>: 8개월(240일)까지는 누적 할인액 <strong>100%</strong>, 9개월부터는 <strong>× 남은 개월 ÷ (36 − 8)</strong>.</li>
-      <li><strong>KT (3년 약정)</strong>: 6개월(180일)까지 100%, 이후 <strong>× 남은 개월 ÷ (36 − 6)</strong>. 감면이 2개월 먼저 시작됩니다.</li>
-      <li><strong>2년 약정</strong>: 세 통신사 모두 6개월까지 100%, 이후 <strong>× 남은 개월 ÷ (24 − 6)</strong>.</li>
-      <li>누적 할인이 쌓이는 속도와 남은 기간이 곱해지므로 <strong>약정 중간(3년 약정 18개월차)에 위약금이 가장 큽니다.</strong> 만기 뒤 자동연장 상태에서 해지하면 0원입니다.</li>
-      <li>실제 부과액은 일 단위로 계산해 월 단위 계산과 몇천 원 차이가 날 수 있습니다. 해지 전 114(106)에서 조회하세요.</li>
+      <li><strong>인터넷 — SK브로드밴드</strong>(2023.9.27 이후 약정): 3년 약정 8개월(240일)까지 누적 할인액 100%, 9개월부터 × 남은 개월 ÷ (36 − 8). 2년 약정은 6개월·180일, 1년은 3개월·90일 기준입니다.</li>
+      <li><strong>인터넷 — KT</strong>(2023.9.8 이후 신규 접수): 6개월(180일)까지 100%, 이후 <strong>할인받은 총액 × (1 − 감면율)</strong>, 감면율 = (이용기간 − 180일) ÷ (약정기간 − 180일).</li>
+      <li><strong>인터넷 — LG U+</strong>(2023.11.1 이후 약정·재약정): SK브로드밴드와 같은 3년 8개월·240일 구조입니다.</li>
+      <li><strong>TV·결합할인·셋톱</strong>: 3사 모두 초반 100%(KT·LG U+는 6개월, SK브로드밴드는 8개월) 뒤 구간 반환율로 줄어들며, <strong>만기 직전까지 금액이 남는 구조</strong>입니다(개편 전 인터넷 위약금과 같은 표). LG U+는 첫 9개월 85%처럼 처음부터 100%가 아닌 구간도 있습니다.</li>
+      <li><strong>장비(셋톱·공유기)</strong>: 임대료를 할인받은 몫도 반환 대상입니다. SK브로드밴드는 2023.9.27 이후 약정부터 장비에도 인터넷과 같은 개편 산식을 적용하고, KT·LG U+는 셋톱 임대료 할인에 구간 반환율을 적용합니다. 기기를 반납해도 이 반환금은 남고, <strong>분실·파손 변상금</strong>은 또 별도입니다.</li>
+      <li><strong>설치비</strong>: 현행 3사 약관은 설치비를 할인해 주고 되돌려 받는 구조가 아니라, 설치할 때 설치비를 청구(면제 프로모션은 별도 조건)하는 구조입니다. 그래서 계산기의 기본 위약금에는 넣지 않았습니다. 매장에서 설치비를 면제해 준 조건이 있다면 그 금액을 직접 더해 확인하세요.</li>
+      <li>실제 부과액은 일 단위로 계산해 월 단위 계산과 몇천 원 차이가 날 수 있습니다. 해지 전 통신사(SK브로드밴드 106·KT 100·LG U+ 101)에서 조회하세요.</li>
     </ul>
 
     <h3>3. 사은품 반환 (개통 1년)</h3>
@@ -886,7 +976,8 @@
     </details>
     <details class="faq">
       <summary>결합 할인은 얼마나 넣어야 하나요?</summary>
-      <p>휴대폰 결합은 통신사·요금제 총액·회선 수에 따라 다릅니다. 2026년 12월 기준 500M 인터넷과 TV를 함께 쓰는 경우 휴대폰 결합으로 SK브로드밴드 약 6,600원, KT 약 5,500원, LG U+ 약 9,900원이 내려가는 수준입니다. 청구서의 ‘결합할인’ 줄에 찍힌 금액을 그대로 넣는 것이 가장 정확합니다.</p>
+      <p>휴대폰 결합은 통신사·속도별로 금액이 정해져 있습니다. 2026년 12월 기준 <strong>100M는 세 통신사 모두 5,500원</strong>, <strong>500M·1G는 SK브로드밴드 11,000원 · LG U+ 9,900원 · KT 5,500원</strong>입니다. 통신사와 속도를 고르면 이 금액이 자동으로 들어가고, 회선 수나 요금제가 달라 금액이 다르면 입력칸에서 직접 고칠 수 있습니다(‘결합 기준 금액’ 칩을 누르면 다시 자동 금액으로 돌아갑니다). 청구서의 ‘결합할인’ 줄에 찍힌 금액이 가장 정확합니다.</p>
+      <p><strong>SK 인터넷+TV는 홈결합과 휴대폰 결합이 중복되지 않습니다.</strong> 휴대폰을 빼고 인터넷+TV만 쓰면 자체 홈결합 5,500원(500M·1G 기준, 100M는 1,100원)이 빠지고, 휴대폰을 결합하면 홈결합 대신 인터넷 할인 + TV 1,100원이 적용됩니다. 정책표의 인터넷+TV 금액은 이미 홈결합이 빠진 금액이라, 계산기는 할인 전 정가(인터넷 + TV + 셋톱)를 먼저 보여 주고 결합 할인을 따로 뺍니다. KT·LG U+는 자체 홈결합이 없어 미결합이면 결합 할인 0원입니다.</p>
     </details>
     <details class="faq">
       <summary>설치비는 언제 내나요?</summary>
@@ -956,13 +1047,24 @@
     skb: {
       name: 'SK브로드밴드', tvBrand: 'B tv', setTop: '스마트3 셋탑', wifi7: 1100,
       install: 34100, installTv: 56100,
+      /* TV 요금은 "인터넷 + B tv 요금(tvFee) + 셋톱 임대료(setTopFee)"가 정가입니다.
+         정책표의 인터넷+TV 요금(fee)에는 자체 홈결합(home, 속도별)이 이미 빠져 있어
+         정가 = 정책표 + home 으로 되돌려 계산합니다. (휴대폰 결합 시 홈결합은 중복 불가) */
+      setTopFee: 4400,
+      home: { '100': 1100, '500': 5500, '1000': 5500 },
       label: { '100': '광랜', '500': '기가라이트', '1000': '기가' },
       disc: { '100': 14300, '500': 16500, '1000': 16500 },
       net: { '100': 23100, '500': 34100, '1000': 39600 },
+      /* TV 약정할인 = 무약정 B tv 요금 − 인터넷 결합 3년 요금 (약관 별표1·B tv 약정할인 구조) */
+      tvDisc: [8800, 8800, 8800],
+      /* 인터넷+TV 자체 홈결합 (속도별, TV 몫 포함) */
+      bundleDisc: { '100': 1100, '500': 5500, '1000': 5500 },
+      /* 셋톱 임대료 약정할인 (Smart3·UHD: 무약정 9,900 → 3년 4,400) */
+      setTopDisc: 5500,
       tv: [
-        { name: '이코노미', ch: 182, fee: { '100': 36300, '500': 42900, '1000': 48400 } },
-        { name: '스탠다드', ch: 235, fee: { '100': 39600, '500': 46200, '1000': 51700 } },
-        { name: 'ALL', ch: 255, fee: { '100': 42900, '500': 49500, '1000': 55000 } }
+        { name: '이코노미', ch: 182, tvFee: 9900, fee: { '100': 36300, '500': 42900, '1000': 48400 } },
+        { name: '스탠다드', ch: 235, tvFee: 13200, fee: { '100': 39600, '500': 46200, '1000': 51700 } },
+        { name: 'ALL', ch: 255, tvFee: 16500, fee: { '100': 42900, '500': 49500, '1000': 55000 } }
       ]
     },
     kt: {
@@ -971,6 +1073,11 @@
       label: { '100': '슬림', '500': '베이직', '1000': '에센스' },
       disc: { '100': 17600, '500': 13200, '1000': 16500 },
       net: { '100': 23100, '500': 34100, '1000': 38500 },
+      /* TV 약정할인(계약기간 요금할인) + TV 결합할인, 3년 기준 (IPTV 약관 별표2) */
+      tvDisc: [6050, 6600, 8800, 9130],
+      /* TV 결합 시 인터넷 요금 할인 (3년) */
+      bundleDisc: { '100': 0, '500': 5500, '1000': 5500 },
+      setTopDisc: 5500,
       tv: [
         { name: '지니베이직', ch: 240, fee: { '100': 40700, '500': 46200, '1000': 50600 } },
         { name: '지니라이트', ch: 240, fee: { '100': 41800, '500': 47300, '1000': 51700 } },
@@ -984,6 +1091,10 @@
       label: { '100': '광랜안심', '500': '기가슬림안심', '1000': '기가안심' },
       disc: { '100': 20900, '500': 23100, '1000': 26400 },
       net: { '100': 22000, '500': 33000, '1000': 38500 },
+      /* TV 약정할인 + TV 결합할인 = 무약정 U+tv − 인터넷 결합 3년 요금 */
+      tvDisc: [8800, 8800, 5500, 5500],
+      bundleDisc: { '100': 0, '500': 5500, '1000': 5500 },
+      setTopDisc: 5500,
       tv: [
         { name: '실속형', ch: 217, fee: { '100': 39600, '500': 45100, '1000': 50600 } },
         { name: '기본형', ch: 223, fee: { '100': 40700, '500': 46200, '1000': 51700 } },
@@ -992,6 +1103,55 @@
       ]
     }
   };
+
+  /* 휴대폰 결합 할인 (2026년 12월 · 매장 실판매 기준, 월)
+     100M는 3사 모두 5,500원 / 500M·1G는 SK브로드밴드 11,000 · LG U+ 9,900 · KT 5,500
+     통신사·속도를 고르면 이 금액이 자동으로 들어가고, 화면에서 직접 고칠 수도 있습니다.
+     SK는 인터넷+TV일 때 TV 1,100원이 더 붙고(MOBILE_TV_DISCOUNT), 홈결합과는 중복되지 않습니다. */
+  var BUNDLE_DISCOUNT = {
+    skb: { '100': 5500, '500': 11000, '1000': 11000 },
+    kt:  { '100': 5500, '500': 5500,  '1000': 5500 },
+    lgu: { '100': 5500, '500': 9900,  '1000': 9900 }
+  };
+
+  /* 휴대폰 결합 시 TV 추가 할인 (SK 인터넷+TV) */
+  var MOBILE_TV_DISCOUNT = { skb: 1100 };
+
+  /* SK 자체 홈결합 — 정책표 인터넷+TV 요금에 이미 빠져 있는 금액(속도별).
+     인터넷 단독과 KT·LG U+는 홈결합이 없어 0원입니다. */
+  function homeOffset(carrier, speed) {
+    var p = PLAN[carrier];
+    if (!p || !p.home) return 0;
+    var key = String(Math.round(toNum(speed, 500)));
+    return typeof p.home[key] === 'number' ? p.home[key] : 0;
+  }
+
+  /* 결합 유형(휴대폰 결합 / 미결합)·구성(단독·TV)까지 반영한 결합 할인 내역
+     - SK 미결합: 인터넷+TV면 자체 홈결합(정책표에 반영된 금액), 인터넷 단독이면 0원
+     - SK 휴대폰 결합: 홈결합 대신 인터넷 할인 + TV 1,100원 (홈결합과 중복 불가)
+     - KT·LG U+: 자체 홈결합 없음 → 미결합 0원, 휴대폰 결합 금액만 */
+  function bundleDiscountParts(carrier, speed, combo, bundle) {
+    var p = BUNDLE_DISCOUNT[carrier];
+    if (!p) return null;
+    var key = String(Math.round(toNum(speed, 500)));
+    var mobile = typeof p[key] === 'number' ? p[key] : null;
+    if (mobile === null) return null;
+    var mode = combo === 'home' ? 'home' : 'mobile';
+    var internet = 0, tv = 0, home = 0;
+    if (mode === 'home') {
+      home = bundle === 'tv' ? homeOffset(carrier, speed) : 0;
+    } else {
+      internet = mobile;
+      tv = bundle === 'tv' ? (MOBILE_TV_DISCOUNT[carrier] || 0) : 0;
+    }
+    return { mode: mode, internet: internet, tv: tv, home: home, total: internet + tv + home };
+  }
+
+  /* 결합 할인 합계. 결합 유형·구성을 생략하면 휴대폰 결합 금액(인터넷 단독 기준) */
+  function bundleDiscount(carrier, speed, combo, bundle) {
+    var r = bundleDiscountParts(carrier, speed, combo, bundle);
+    return r ? r.total : null;
+  }
 
   /* 통신사·속도·구성·TV 등급·약정으로 대표 요금 찾기. 요금표에 없으면 known:false */
   function planInfo(carrier, speed, bundle, termMonths, tvTier) {
@@ -1007,12 +1167,18 @@
       var tiers = p.tv || [];
       var tier = tiers[Math.round(toNum(tvTier, 0))];
       if (!tier) return { known: false, reason: 'tier', name: p.name, term: term, planLabel: planLabel };
-      var fee = tier.fee[key];
-      if (typeof fee !== 'number') {
+      var tableFee = tier.fee[key];
+      if (typeof tableFee !== 'number') {
         return { known: false, reason: 'plan', name: p.name, term: term, planLabel: planLabel };
       }
+      /* SK 정책표 금액은 홈결합이 빠진 금액 → 정가 = 정책표 + 홈결합 */
+      var homeOff = homeOffset(carrier, speed);
       return {
-        known: true, fee: fee, name: p.name, term: term,
+        known: true, fee: tableFee + homeOff, policyFee: tableFee, homeOff: homeOff,
+        netFee: typeof p.net[key] === 'number' ? p.net[key] : null,
+        tvFee: typeof tier.tvFee === 'number' ? tier.tvFee : null,
+        setTopFee: typeof p.setTopFee === 'number' ? p.setTopFee : null,
+        name: p.name, term: term,
         planLabel: planLabel,
         tvName: tier.name,
         tvLabel: (p.tvBrand ? p.tvBrand + ' ' : '') + tier.name + '(' + tier.ch + 'ch)',
@@ -1094,6 +1260,80 @@
     };
   }
 
+  /* ===== 유료방송(TV)·결합·기기 몫 — 2023년 개편 대상이 아닌 구간 반환율 =====
+     인터넷 할인반환금만 2023년 9~11월 개편(240일·180일 구간)이 적용되고,
+     TV 요금·결합할인·셋톱박스(유료방송) 몫은 각 사 유료방송 약관의 구간 반환율이 그대로 적용됩니다.
+     값은 그 달에 돌려주는 비율(반환율)이며, 100%를 넘는 구간은 뒤로 갈수록 반환금이 줄어드는 구간입니다.
+     - SKB: B tv 약관·공개 계산 예시 [1~8월 100%, 9~12월 90%, 13~16월 35%, 17~20월 10%,
+       21~24월 0%, 25~28월 −15%, 29~32월 −50%, 33~34월 −80%, 35~36월 −170%]
+     - KT: IPTV 이용약관 별표2 위약금 할인율 [1~6월 100%, 7~12월 70%, 13~16월 35%,
+       17~20월 25%, 21~24월 0%, 25~28월 −10%, 29~32월 −25%, 33~34월 −70%, 35~36월 −180%]
+     - LG U+: IPTV 이용약관 별표3 [1~9월 85%, 10~12월 80%, 13~18월 30%,
+       19~21월 25%, 22~24월 0%, 25~28월 −10%, 29~32월 −25%, 33~34월 −85%, 35~36월 −170%] */
+  var PAYTV_RATE = {
+    skb: {
+      36: [[8, 1], [4, 0.9], [4, 0.35], [4, 0.1], [4, 0], [4, -0.15], [4, -0.5], [2, -0.8], [2, -1.7]],
+      24: [[8, 1], [4, 0.5], [4, -0.05], [4, -0.3], [4, -0.4]]
+    },
+    kt: {
+      36: [[6, 1], [6, 0.7], [4, 0.35], [4, 0.25], [4, 0], [4, -0.1], [4, -0.25], [2, -0.7], [2, -1.8]],
+      24: [[6, 1], [6, 0.4], [4, 0.05], [4, -0.4], [4, -0.8]]
+    },
+    lgu: {
+      36: [[9, 0.85], [3, 0.8], [6, 0.3], [3, 0.25], [3, 0], [4, -0.1], [4, -0.25], [2, -0.85], [2, -1.7]],
+      24: [[4, 0.95], [4, 0.85], [4, 0.8], [2, 0.7], [2, 0.5], [4, 0], [2, -0.1], [2, -0.25]]
+    }
+  };
+
+  /* 해당 월에 돌려주는 비율 */
+  function paytvRateFor(carrier, termMonths, month) {
+    var term = toNum(termMonths, 36) === 24 ? 24 : 36;
+    var table = PAYTV_RATE[carrier] && PAYTV_RATE[carrier][term];
+    if (!table) return 0;
+    var acc = 0;
+    for (var i = 0; i < table.length; i++) {
+      acc += table[i][0];
+      if (month <= acc) return table[i][1];
+    }
+    return 0;
+  }
+
+  /* 탭 2: TV 요금·결합할인 몫 할인반환금 (월 단위 근사) */
+  function paytvReturn(o) {
+    var term = toNum(o.termMonths, 36) === 24 ? 24 : 36;
+    var used = clampNum(o.usedMonths, 0, term);
+    var monthly = Math.max(0, toNum(o.monthlyDiscount, 0));
+    var carrier = String(o.carrier || 'skb');
+    var accumulated = monthly * used;
+    if (used >= term || monthly <= 0) {
+      return { term: term, used: used, monthly: monthly, carrier: carrier, penalty: 0, rate: 0, accumulated: accumulated };
+    }
+    var sum = 0;
+    for (var m = 1; m <= used; m++) sum += monthly * paytvRateFor(carrier, term, m);
+    return {
+      term: term, used: used, monthly: monthly, carrier: carrier,
+      penalty: Math.max(0, sum),
+      rate: paytvRateFor(carrier, term, used),
+      accumulated: accumulated
+    };
+  }
+
+  /* 탭 2: 셋톱·공유기 임대료 약정할인 반환금
+     SK브로드밴드는 2023.9.27 이후 약정부터 장비 임대료 할인에도 인터넷과 같은 개편 산식을 적용하고,
+     KT·LG U+는 셋톱(유료방송 단말) 임대료 할인에 구간 반환율을 적용합니다. */
+  function deviceReturn(o) {
+    var carrier = String(o.carrier || 'skb');
+    if (carrier === 'skb') {
+      var r = internetReturn({
+        termMonths: o.termMonths, usedMonths: o.usedMonths,
+        monthlyDiscount: o.monthlyDiscount, carrier: 'skb'
+      });
+      return { penalty: r.penalty, rate: r.ratio, accumulated: r.accumulated, mode: 'internet' };
+    }
+    var p = paytvReturn(o);
+    return { penalty: p.penalty, rate: p.rate, accumulated: p.accumulated, mode: 'paytv' };
+  }
+
   /* 탭 2: 사은품 반환금 — 12개월(또는 9개월) 전액, 그 뒤 0원 */
   function giftReturn(o) {
     var gift = Math.max(0, toNum(o.gift, 0));
@@ -1113,24 +1353,53 @@
 
   function termination(o) {
     var ir = internetReturn(o);
+    var tr = paytvReturn({
+      termMonths: o.termMonths, usedMonths: o.usedMonths,
+      monthlyDiscount: o.tvDiscount, carrier: o.carrier
+    });
+    var br = paytvReturn({
+      termMonths: o.termMonths, usedMonths: o.usedMonths,
+      monthlyDiscount: o.bundleDiscount, carrier: o.carrier
+    });
+    var dr = deviceReturn({
+      termMonths: o.termMonths, usedMonths: o.usedMonths,
+      monthlyDiscount: o.deviceDiscount, carrier: o.carrier
+    });
     var gr = giftReturn(o);
-    var total = ir.penalty + gr.penalty;
+    var total = ir.penalty + tr.penalty + br.penalty + dr.penalty + gr.penalty;
     var next = null;
     if (ir.used < ir.term) {
       var o2 = {
         termMonths: ir.term,
         usedMonths: ir.used + 1,
         monthlyDiscount: o.monthlyDiscount,
+        tvDiscount: o.tvDiscount,
+        bundleDiscount: o.bundleDiscount,
+        deviceDiscount: o.deviceDiscount,
         carrier: o.carrier,
         gift: o.gift,
         mode: o.mode
       };
       var ir2 = internetReturn(o2);
+      var tr2 = paytvReturn({ termMonths: ir.term, usedMonths: ir.used + 1, monthlyDiscount: o.tvDiscount, carrier: o.carrier });
+      var br2 = paytvReturn({ termMonths: ir.term, usedMonths: ir.used + 1, monthlyDiscount: o.bundleDiscount, carrier: o.carrier });
+      var dr2 = deviceReturn({ termMonths: ir.term, usedMonths: ir.used + 1, monthlyDiscount: o.deviceDiscount, carrier: o.carrier });
       var gr2 = giftReturn(o2);
-      next = { used: ir.used + 1, internet: ir2.penalty, gift: gr2.penalty, total: ir2.penalty + gr2.penalty };
+      next = {
+        used: ir.used + 1,
+        internet: ir2.penalty,
+        tv: tr2.penalty,
+        bundle: br2.penalty,
+        device: dr2.penalty,
+        gift: gr2.penalty,
+        total: ir2.penalty + tr2.penalty + br2.penalty + dr2.penalty + gr2.penalty
+      };
     }
     return {
       internet: ir,
+      tv: tr,
+      bundle: br,
+      device: dr,
       gift: gr,
       total: total,
       next: next,
@@ -1190,6 +1459,22 @@
       verdict: verdict
     };
   }
+
+  /* TV 등급별 월 약정할인 (무약정 TV 요금 − 인터넷 결합 3년 요금) */
+  function tvDiscFor(carrier, tier) {
+    var p = PLAN[carrier];
+    if (!p || !p.tvDisc) return 0;
+    var i = Math.round(toNum(tier, 0));
+    return typeof p.tvDisc[i] === 'number' ? p.tvDisc[i] : 0;
+  }
+
+  /* 인터넷+TV 결합으로 인터넷 요금에서 빠지는 월 할인액 (인터넷 단독이면 0) */
+  function bundleDiscFor(carrier, speed, product) {
+    var p = PLAN[carrier];
+    if (!p || !p.bundleDisc || product !== 'tv') return 0;
+    var key = String(Math.round(toNum(speed, 500)));
+    return typeof p.bundleDisc[key] === 'number' ? p.bundleDisc[key] : 0;
+  }
   // calc-core:end
 
   /* ================= helpers ================= */
@@ -1234,14 +1519,15 @@
   }
 
   var STORE_KEY = 'internetCalc.v2';
+  var STORE_VERSION = 3;
   var activeTab = '1';
   var resultVisible = {};
-  var autoFee = 42900;
+  var autoFee = 48400;
 
   /* ================= storage ================= */
   function saveState() {
     try {
-      var s = { v: 1 };
+      var s = { v: STORE_VERSION };
       qsa('input[data-money]').forEach(function (i) { s[i.id] = i.dataset.value || ''; });
       qsa('input[data-plain]').forEach(function (i) { s[i.id] = i.value; });
       qsa('input[type=checkbox]').forEach(function (i) { s[i.id] = !!i.checked; });
@@ -1252,12 +1538,16 @@
 
   function loadState() {
     var raw = null;
-    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return; }
-    if (!raw) return;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return false; }
+    if (!raw) return false;
     var s;
-    try { s = JSON.parse(raw); } catch (e) { return; }
-    if (!s) return;
+    try { s = JSON.parse(raw); } catch (e) { return false; }
+    if (!s) return false;
+    /* v2 이전에는 결합할인·기본요금이 지금 구조(홈결합·TV 1,100 반영)와 달라
+       그 값은 버리고 통신사·속도·결합 유형 기준으로 다시 채웁니다. */
+    var legacy = (typeof s.v !== 'number' || s.v < STORE_VERSION);
     qsa('input[data-money]').forEach(function (i) {
+      if (legacy && (i.id === 'p1-discount' || i.id === 'p1-fee')) return;
       if (typeof s[i.id] === 'string' && s[i.id] !== '') setMoney(i, s[i.id]);
     });
     qsa('input[data-plain]').forEach(function (i) {
@@ -1275,6 +1565,7 @@
     if (tvSeg && typeof s['seg:p1-tv'] === 'string' && s['seg:p1-tv'] !== '') {
       tvSeg.dataset.value = s['seg:p1-tv'];
     }
+    return legacy;
   }
 
   /* ================= money inputs ================= */
@@ -1450,6 +1741,7 @@
       speed: parseInt(segVal('p1-speed'), 10) || 500,
       bundle: segVal('p1-bundle') || 'net',
       tvTier: parseInt(segVal('p1-tv'), 10) || 0,
+      combo: segVal('p1-combo') || 'mobile',
       monthlyFee: money('p1-fee'),
       discount: money('p1-discount'),
       termMonths: parseInt(segVal('p1-term'), 10) || 36,
@@ -1471,9 +1763,53 @@
     }
     var label = info.name + ' ' + info.planLabel + ' ' + speedLabel(o.speed) +
       (o.bundle === 'tv' ? ' + ' + info.tvLabel : '') +
-      ' · ' + r.term + '개월 약정(와이파이 포함) ' + won(info.fee);
+      ' · ' + r.term + '개월 약정(와이파이 포함) ';
+    if (o.bundle === 'tv' && info.homeOff > 0) {
+      /* SK 정책표 금액은 홈결합이 빠진 금액 — 정가와 구성을 같이 보여 줌 */
+      label += '정가 ' + won(info.fee) + '(' + won(info.netFee) + ' + TV ' + won(info.tvFee) +
+        ' + 셋톱 ' + won(info.setTopFee) + ') · 홈결합 ' + won(info.homeOff) + ' 반영 시 ' + won(info.policyFee);
+    } else {
+      label += won(info.fee);
+    }
     if (Math.round(o.monthlyFee) !== info.fee) label += ' · 요금 수정함';
     return label;
+  }
+
+  /* 결합 할인 근거 문장 (결과 카드 도움말) */
+  function bundleBasisNote(o, p) {
+    var name = PLAN[o.carrier] ? PLAN[o.carrier].name : '';
+    var sp = speedLabel(o.speed);
+    if (p.mode === 'home') {
+      if (o.bundle !== 'tv') return '인터넷 단독은 자체 홈결합이 없어 0원입니다.';
+      return name + ' ' + sp + ' 자체 홈결합 ' + won(p.home) + '입니다.';
+    }
+    if (p.tv > 0) {
+      return name + ' ' + sp + ' + TV 휴대폰 결합 기준(인터넷 ' + won(p.internet) + ' + TV ' + won(p.tv) + ')입니다.';
+    }
+    return name + ' ' + sp + ' 기준 휴대폰 결합 금액입니다.';
+  }
+
+  /* 결합 유형 안내 — SK 홈결합과 휴대폰 결합은 중복되지 않음 */
+  function updateComboNote() {
+    var field = $('p1-combo-field');
+    var el = $('p1-combo-note');
+    var carrier = segVal('p1-carrier');
+    if (field) field.hidden = carrier === 'custom';
+    if (!el) return;
+    if (carrier === 'skb') {
+      var off = homeOffset('skb', segVal('p1-speed'));
+      if (segVal('p1-bundle') === 'net') {
+        el.textContent = 'SK는 인터넷 단독이면 자체 홈결합이 없어 0원입니다. 휴대폰 결합 시 인터넷 할인 + TV 1,100원이 적용되고, 두 할인은 중복 적용되지 않습니다.';
+      } else {
+        el.textContent = 'SK는 인터넷+TV만 쓰면 자체 홈결합 ' + won(off) +
+          '이 빠지고(인터넷 단독 0원), 휴대폰 결합 시 홈결합 대신 인터넷 할인 + TV 1,100원이 적용됩니다. 두 할인은 중복 적용되지 않습니다.';
+      }
+    } else if (carrier === 'custom') {
+      el.textContent = '';
+    } else {
+      el.textContent = (PLAN[carrier] ? PLAN[carrier].name : '') +
+        '는 자체 홈결합이 없어 미결합이면 결합 할인 0원입니다. 휴대폰 결합 금액만 자동으로 들어갑니다.';
+    }
   }
 
   function renderP1() {
@@ -1515,17 +1851,34 @@
     if (r.gift > 0) parts.push('사은품을 ' + r.term + '개월로 나누면 월 ' + won(r.giftPerMonth) + '만큼 부담이 줄어듭니다.');
     else parts.push('사은품을 입력하면 그만큼 월 체감이 낮아집니다.');
     if (r.install > 0) parts.push('설치비 ' + won(r.install) + '은 첫 달에 한 번 더 붙습니다(월 ' + won(r.installPerMonth) + ' 환산).');
-    if (r.discount > 0) parts.push('결합 할인 ' + won(r.discount) + '은 요금의 ' + pctStr(r.discountRate) + '입니다.');
+    if (r.discount > 0) {
+      parts.push('결합 할인 ' + won(r.discount) + '은 요금의 ' + pctStr(r.discountRate) + '입니다.');
+      var basis = bundleDiscountParts(o.carrier, o.speed, o.combo, o.bundle);
+      if (basis && Math.round(r.discount) === basis.total) parts.push(bundleBasisNote(o, basis));
+    }
     if (r.discount > r.fee) parts.push('결합 할인이 기본요금보다 커서 월 납부는 0원으로 계산했습니다.');
     setText('p1-hint', parts.join(' '));
   }
 
   /* ================= tab 2 ================= */
+  function p2TierCount(carrier) {
+    var p = PLAN[carrier];
+    return (p && p.tv) ? p.tv.length : 0;
+  }
+
   function readP2() {
+    var product = segVal('p2-product') || 'net';
+    var isTv = product === 'tv';
+    var deviceOn = !!($('p2-device-on') && $('p2-device-on').checked);
     return {
       carrier: segVal('p2-carrier') || 'skb',
-      product: segVal('p2-product') || 'tv',
+      product: product,
+      speed: parseInt(segVal('p2-speed'), 10) || 500,
+      tvTier: parseInt(segVal('p2-tv'), 10) || 0,
       monthlyDiscount: money('p2-discount'),
+      tvDiscount: isTv ? money('p2-tv-disc') : 0,
+      bundleDiscount: isTv ? money('p2-bundle-disc') : 0,
+      deviceDiscount: (isTv && deviceOn) ? money('p2-device-disc') : 0,
       gift: money('p2-gift'),
       termMonths: parseInt(segVal('p2-term'), 10) || 36,
       used: clampNum(plain('p2-used'), 0, 36),
@@ -1533,14 +1886,73 @@
     };
   }
 
+  /* 탭 2: 구성·통신사에 맞춰 TV 등급 버튼 다시 그리기 */
+  function buildP2TvSeg(carrier, value) {
+    var seg = $('p2-tv');
+    if (!seg) return;
+    var tiers = tvTiers(carrier);
+    if (!tiers.length) { seg.dataset.value = '0'; return; }
+    if (seg.dataset.builtFor !== carrier) {
+      var html = '';
+      for (var i = 0; i < tiers.length; i++) {
+        html += '<button type="button" class="seg__btn" data-v="' + i + '" aria-pressed="false">' + tiers[i].name + '</button>';
+      }
+      seg.innerHTML = html;
+      seg.dataset.builtFor = carrier;
+    }
+    var want = parseInt(value, 10);
+    if (!(want >= 0 && want < tiers.length)) want = 0;
+    setSeg(seg, String(want));
+    if ($('p2-tv-note')) setText('p2-tv-note', tiers[want].name + ' · ' + tiers[want].ch + '채널 기준');
+  }
+
+  function syncP2Visibility() {
+    var isTv = (segVal('p2-product') || 'net') === 'tv';
+    ['p2-tv-field', 'p2-tv-disc-field', 'p2-bundle-disc-field', 'p2-device-disc-field'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.hidden = !isTv;
+    });
+  }
+
+  /* TV·결합·셋톱 할인액을 통신사·속도·TV 등급 기준값으로 채움 */
+  function fillP2Discounts(showToast, tvOnly) {
+    var carrier = segVal('p2-carrier') || 'skb';
+    var speed = parseInt(segVal('p2-speed'), 10) || 500;
+    var tier = parseInt(segVal('p2-tv'), 10) || 0;
+    var product = segVal('p2-product') || 'net';
+    var p = PLAN[carrier];
+    if (!p) return null;
+    if (!tvOnly) setMoney($('p2-discount'), String(p.disc[String(speed)] || 0));
+    if (product === 'tv') {
+      setMoney($('p2-tv-disc'), String(tvDiscFor(carrier, tier)));
+      setMoney($('p2-bundle-disc'), String(bundleDiscFor(carrier, speed, product)));
+      setMoney($('p2-device-disc'), String(p.setTopDisc || 0));
+    }
+    if (showToast) {
+      var msg = p.name + ' ' + speedLabel(speed) + ' 인터넷 약정할인 ' + won(p.disc[String(speed)] || 0);
+      if (product === 'tv') {
+        msg += ' · TV ' + won(tvDiscFor(carrier, tier)) +
+          ' · 결합 ' + won(bundleDiscFor(carrier, speed, product)) +
+          ' · 셋톱 ' + won(p.setTopDisc || 0);
+      }
+      toast(msg + ' 넣었어요');
+    }
+    onUserInput();
+    return true;
+  }
+
   function renderP2() {
     var o = readP2();
     var term = o.termMonths;
     var used = clampNum(o.used, 0, term);
+    var isTv = o.product === 'tv';
     var t = termination({
       termMonths: term,
       usedMonths: used,
       monthlyDiscount: o.monthlyDiscount,
+      tvDiscount: o.tvDiscount,
+      bundleDiscount: o.bundleDiscount,
+      deviceDiscount: o.deviceDiscount,
       carrier: o.carrier,
       gift: o.gift,
       mode: o.mode
@@ -1555,19 +1967,31 @@
     $('p2-used-out').innerHTML = used + '<small>개월</small>';
     setText('p2-used-note', term + '개월 약정 중 ' + used + '개월 사용 · ' + t.internet.remaining + '개월 남음');
 
-    /* 통신사 안내 */
+    /* 통신사 안내 — 인터넷과 TV의 산식이 다름 */
     var grace = t.internet.grace;
+    var cname = o.carrier === 'kt' ? 'KT' : (o.carrier === 'lgu' ? 'LG U+' : 'SK브로드밴드');
     setText('p2-carrier-note', o.carrier === 'kt'
-      ? 'KT는 ' + grace + '개월(' + (grace * 30) + '일)까지 누적 할인액 100%, 이후 남은 기간 ÷ ' + (term - grace) + '개월로 줄어듭니다.'
-      : (o.carrier === 'lgu' ? 'LG U+' : 'SK브로드밴드') + '는 ' + grace + '개월(' + (grace * 30) + '일)까지 누적 할인액 100%, 이후 남은 기간 ÷ ' + (term - grace) + '개월입니다.');
+      ? 'KT는 인터넷 ' + grace + '개월(180일)까지 누적 할인액 100%, 이후 남은 기간 ÷ ' + (term - grace) + '개월입니다. TV·결합·셋톱은 6개월까지 100% 뒤 구간 반환율이 적용됩니다.'
+      : cname + '는 인터넷 ' + grace + '개월(' + (grace * 30) + '일)까지 누적 할인액 100%, 이후 남은 기간 ÷ ' + (term - grace) +
+        '개월입니다. TV·결합·셋톱은 각 사 유료방송 약관의 구간 반환율이 따로 적용됩니다.');
 
     /* 할인액 안내 */
-    var info = planInfo(o.carrier, 500, 'net', 36);
-    var standard = info && info.known ? info.disc : 0;
-    setText('p2-disc-note', '500M 인터넷 단독 3년 약정 기준 ' + (info ? info.name : '') + ' 약정할인액은 ' + won(standard) + '입니다. ' +
-      (o.product === 'tv'
-        ? 'TV를 함께 쓰면 인터넷 요금이 먼저 내려가 할인 폭이 달라지니, 청구서의 약정할인 금액을 그대로 넣으세요.'
-        : '청구서의 약정할인 줄에 찍힌 금액을 그대로 넣어도 됩니다.'));
+    var p = PLAN[o.carrier];
+    var standard = p && p.disc ? (p.disc[String(o.speed)] || 0) : 0;
+    setText('p2-disc-note', (p ? p.name : '') + ' ' + speedLabel(o.speed) + ' 인터넷 단독 3년 약정 기준 약정할인액은 ' + won(standard) + '입니다. ' +
+      '청구서의 ‘약정할인’ 줄 금액이 가장 정확합니다. 와이파이 포함 상품은 공유기 할인분이 더해져 이 값보다 클 수 있습니다.');
+
+    if (isTv) {
+      var tierName = (tvTiers(o.carrier)[o.tvTier] || {}).name || '';
+      setText('p2-tv-disc-note', cname + ' ' + tierName + ' 기준 TV 할인(무약정 TV 요금 − 인터넷 결합 3년 요금)입니다. ' +
+        '청구서에 TV ‘약정할인·결합할인’이 따로 찍혀 있으면 두 줄을 더해 넣으세요.');
+      setText('p2-bundle-disc-note', bundleDiscFor(o.carrier, o.speed, 'tv') > 0
+        ? cname + ' ' + speedLabel(o.speed) + ' 인터넷+TV 결합으로 인터넷 요금에서 빠지는 금액입니다. 휴대폰 결합까지 받았다면 청구서의 결합할인 금액으로 직접 고치세요.'
+        : cname + ' ' + speedLabel(o.speed) + '는 TV를 결합해도 인터넷 요금 할인이 없어 0원입니다. 휴대폰 결합 할인은 직접 넣으세요.');
+      setText('p2-device-disc-note', o.carrier === 'skb'
+        ? 'SK브로드밴드는 셋톱 임대료 할인도 인터넷과 같은 개편 산식(8개월·240일)을 적용합니다.'
+        : cname + '는 셋톱(단말) 임대료 할인에 유료방송 구간 반환율을 적용합니다. 공유기 임대료 할인은 별도 약정이면 직접 더하세요.');
+    }
 
     /* 사은품 조건 안내 */
     setText('p2-giftmode-note', o.mode === 'm9'
@@ -1576,22 +2000,42 @@
 
     /* 결과 */
     $('p2-total').innerHTML = fmt(t.total) + '<small>원</small>';
-    setText('p2-verdict-sub', '약정 ' + term + '개월 중 ' + used + '개월 사용 · 잔여 ' + t.internet.remaining + '개월');
+    setText('p2-verdict-sub', '약정 ' + term + '개월 중 ' + used + '개월 사용 · 잔여 ' + t.internet.remaining + '개월' +
+      (isTv ? ' · 인터넷 + TV·기기 합산' : ''));
     setText('p2-disc-pen', won(t.internet.penalty));
+    setText('p2-tv-pen', won(t.tv.penalty));
+    setText('p2-bundle-pen', won(t.bundle.penalty));
+    setText('p2-device-pen', won(t.device.penalty));
     setText('p2-gift-pen', won(t.gift.penalty));
     setText('p2-accum', won(t.internet.accumulated));
     setText('p2-ratio', pctStr(t.internet.ratio));
     setText('p2-remain', t.internet.remaining + '개월');
+    ['p2-tv-pen-row', 'p2-tv-pen', 'p2-bundle-pen-row', 'p2-bundle-pen', 'p2-device-pen-row', 'p2-device-pen'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.hidden = !isTv;
+    });
+    if ($('p2-tv-pen-row')) setText('p2-tv-pen-row', 'TV 할인반환금 (' + pctStr(t.tv.rate) + ')');
+    if ($('p2-bundle-pen-row')) setText('p2-bundle-pen-row', '결합할인 반환금 (' + pctStr(t.bundle.rate) + ')');
+    if ($('p2-device-pen-row')) setText('p2-device-pen-row', '셋톱·공유기 반환금 (' + pctStr(t.device.rate) + ')');
+    if ($('p2-lg-tv')) $('p2-lg-tv').hidden = !(isTv && (o.tvDiscount > 0 || o.bundleDiscount > 0 || o.deviceDiscount > 0));
 
     /* 산식 */
     var formula;
     if (used >= term) {
-      formula = '약정이 만료된 상태입니다. 할인반환금은 0원이고, 사은품 반환 의무도 없습니다.';
-    } else if (used <= grace) {
-      formula = '약정 ' + grace + '개월(' + (grace * 30) + '일) 이내 해지 → 누적 할인액 ' + won(t.internet.accumulated) + ' 전액 반환';
+      formula = '약정이 만료된 상태입니다. 인터넷·TV 할인반환금은 0원이고, 사은품 반환 의무도 없습니다.';
     } else {
-      formula = '누적 할인액 ' + won(t.internet.accumulated) + ' × 남은 ' + t.internet.remaining + '개월 ÷ (' + term + ' − ' + grace + ') = ' + won(t.internet.penalty) +
-        (t.gift.penalty > 0 ? ' · 사은품 ' + won(t.gift.penalty) + ' 합산' : '');
+      if (used <= grace) {
+        formula = '① 인터넷: 약정 ' + grace + '개월(' + (grace * 30) + '일) 이내 해지 → 누적 할인액 ' + won(t.internet.accumulated) + ' 전액 반환';
+      } else {
+        formula = '① 인터넷: 누적 할인액 ' + won(t.internet.accumulated) + ' × 남은 ' + t.internet.remaining + '개월 ÷ (' + term + ' − ' + grace + ') = ' + won(t.internet.penalty);
+      }
+      if (isTv) {
+        formula += '\n② TV·결합·셋톱(구간 반환율): TV ' + won(t.tv.penalty) +
+          (o.bundleDiscount > 0 ? ' + 결합 ' + won(t.bundle.penalty) : '') +
+          (o.deviceDiscount > 0 ? ' + 셋톱 ' + won(t.device.penalty) : '') +
+          ' = ' + won(t.tv.penalty + t.bundle.penalty + t.device.penalty);
+      }
+      if (t.gift.penalty > 0) formula += '\n③ 사은품 ' + won(t.gift.penalty) + ' 합산';
     }
     setText('p2-formula', formula);
 
@@ -1625,7 +2069,12 @@
     var hints = [];
     hints.push('실제 부과액은 일 단위로 계산해 월 단위 계산과 몇천 원 차이가 날 수 있습니다. 해지 전 통신사(106·100·101)에서 조회하세요.');
     hints.push('만기 뒤 자동연장 상태에서 해지하면 할인반환금이 없습니다.');
-    if (o.product === 'tv') hints.push('TV를 함께 쓰면 TV 요금의 약정 할인분도 별도로 반환 대상이 될 수 있습니다.');
+    if (isTv) {
+      hints.push('TV·결합·셋톱 몫은 2023년 인터넷 위약금 개편 대상이 아니어서, 각 사 유료방송 약관의 구간 반환율(초반 100% → 만기 전 감소)이 그대로 적용됩니다. 그래서 인터넷보다 만기 직전까지 남는 금액이 큽니다.');
+      if (t.device.penalty > 0 && o.carrier !== 'skb') hints.push('셋톱 임대료 할인반환은 기기를 반납해도 남는 금액입니다(변상금과 별개).');
+    } else {
+      hints.push('인터넷 단독이면 TV·셋톱 반환금은 없습니다. 인터넷+TV는 구성에서 TV를 골라 주세요.');
+    }
     if (t.gift.penalty > 0) hints.push('사은품 ' + won(o.gift) + '을 받은 지 ' + used + '개월이라 사은품 반환금이 위약금에 포함됐습니다.');
     setText('p2-hint', hints.join(' '));
 
@@ -1642,9 +2091,13 @@
     var max = 1;
     for (var m = 0; m <= term; m++) {
       var ir = internetReturn({ termMonths: term, usedMonths: m, monthlyDiscount: o.monthlyDiscount, carrier: o.carrier });
+      var tr = paytvReturn({ termMonths: term, usedMonths: m, monthlyDiscount: o.tvDiscount, carrier: o.carrier });
+      var br = paytvReturn({ termMonths: term, usedMonths: m, monthlyDiscount: o.bundleDiscount, carrier: o.carrier });
+      var dr = deviceReturn({ termMonths: term, usedMonths: m, monthlyDiscount: o.deviceDiscount, carrier: o.carrier });
       var gr = giftReturn({ gift: o.gift, usedMonths: m, mode: o.mode });
-      var tot = ir.penalty + gr.penalty;
-      series.push({ m: m, total: tot, internet: ir.penalty });
+      var tvAll = tr.penalty + br.penalty + dr.penalty;
+      var tot = ir.penalty + tvAll + gr.penalty;
+      series.push({ m: m, total: tot, internet: ir.penalty, tv: tvAll });
       if (tot > max) max = tot;
     }
     function x(m) { return padL + (m / term) * (W - padL - padR); }
@@ -1656,6 +2109,8 @@
     }
     var lineAll = path('total');
     var lineInt = path('internet');
+    var lineTv = path('tv');
+    var showTv = (o.tvDiscount > 0 || o.bundleDiscount > 0 || o.deviceDiscount > 0);
     var area = lineAll +
       ' L' + x(term).toFixed(1) + ' ' + y(0).toFixed(1) +
       ' L' + x(0).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
@@ -1677,6 +2132,7 @@
       '<line class="spark__axis" x1="' + padL + '" y1="' + y(0) + '" x2="' + x(term) + '" y2="' + y(0) + '"/>' +
       giftLine +
       '<path class="spark__area" d="' + area + '"/>' +
+      (showTv ? '<path class="spark__line3" d="' + lineTv + '"/>' : '') +
       '<path class="spark__line2" d="' + lineInt + '"/>' +
       '<path class="spark__line" d="' + lineAll + '"/>' +
       '<circle class="spark__dot" cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="3.8"/>' +
@@ -1707,14 +2163,26 @@
 
   function autoPenaltyFor(remaining, p2) {
     var used = Math.max(0, p2.termMonths - remaining);
-    var ir = internetReturn({
+    var t = termination({
       termMonths: p2.termMonths,
       usedMonths: used,
       monthlyDiscount: p2.monthlyDiscount,
-      carrier: p2.carrier
+      tvDiscount: p2.tvDiscount,
+      bundleDiscount: p2.bundleDiscount,
+      deviceDiscount: p2.deviceDiscount,
+      carrier: p2.carrier,
+      gift: p2.gift,
+      mode: p2.mode
     });
-    var gr = giftReturn({ gift: p2.gift, usedMonths: used, mode: p2.mode });
-    return { used: used, internet: ir, gift: gr, total: ir.penalty + gr.penalty };
+    return {
+      used: used,
+      internet: t.internet,
+      tv: t.tv,
+      bundle: t.bundle,
+      device: t.device,
+      gift: t.gift,
+      total: t.total
+    };
   }
 
   function renderP3() {
@@ -1733,8 +2201,12 @@
       penaltyInput.parentNode.classList.add('is-auto');
       setText('p3-penalty-note', '탭 2 자동');
       setText('p3-auto-note',
-        '탭 2 기준 · ' + p2.termMonths + '개월 약정 중 ' + autoInfo.used + '개월 사용 → 할인반환 ' +
-        won(autoInfo.internet.penalty) + ' + 사은품 ' + won(autoInfo.gift.penalty) +
+        '탭 2 기준 · ' + p2.termMonths + '개월 약정 중 ' + autoInfo.used + '개월 사용 → 인터넷 ' +
+        won(autoInfo.internet.penalty) +
+        (autoInfo.tv.penalty > 0 ? ' + TV ' + won(autoInfo.tv.penalty) : '') +
+        (autoInfo.bundle.penalty > 0 ? ' + 결합 ' + won(autoInfo.bundle.penalty) : '') +
+        (autoInfo.device.penalty > 0 ? ' + 셋톱 ' + won(autoInfo.device.penalty) : '') +
+        ' + 사은품 ' + won(autoInfo.gift.penalty) + ' = ' + won(autoInfo.total) +
         (base.remaining > p2.termMonths ? ' (남은 개월이 약정 기간보다 커서 0개월 사용으로 계산)' : ''));
     } else {
       penaltyInput.readOnly = false;
@@ -1839,10 +2311,14 @@
       var o2 = readP2();
       var t2 = termination({
         termMonths: o2.termMonths, usedMonths: clampNum(o2.used, 0, o2.termMonths),
-        monthlyDiscount: o2.monthlyDiscount, carrier: o2.carrier, gift: o2.gift, mode: o2.mode
+        monthlyDiscount: o2.monthlyDiscount, tvDiscount: o2.tvDiscount,
+        bundleDiscount: o2.bundleDiscount, deviceDiscount: o2.deviceDiscount,
+        carrier: o2.carrier, gift: o2.gift, mode: o2.mode
       });
       setText('mb-k', '예상 위약금 ' + won(t2.total));
-      setText('mb-v', '할인반환 ' + won(t2.internet.penalty) + ' · 사은품 ' + won(t2.gift.penalty));
+      setText('mb-v', '인터넷 ' + won(t2.internet.penalty) +
+        (t2.tv.penalty + t2.bundle.penalty + t2.device.penalty > 0 ? ' · TV·기기 ' + won(t2.tv.penalty + t2.bundle.penalty + t2.device.penalty) : '') +
+        ' · 사은품 ' + won(t2.gift.penalty));
     } else {
       var o3 = readP3();
       setText('mb-k', $('p3-badge-main') ? $('p3-badge-main').textContent : '이동 손익 비교');
@@ -1875,7 +2351,8 @@
       var p = PLAN[key];
       if (!p) return;
       html += '<table class="table table--4" style="margin-top:12px">' +
-        '<caption>' + p.name + ' · 3년 약정(와이파이 포함)</caption>' +
+        '<caption>' + p.name + ' · 3년 약정(와이파이 포함)' +
+        (p.home ? ' · TV는 홈결합 전 정가(아래는 홈결합 적용액)' : '') + '</caption>' +
         '<thead><tr><th scope="col">상품</th><th scope="col">100M</th><th scope="col">500M</th><th scope="col">1G</th></tr></thead><tbody>';
       html += '<tr><th scope="row">인터넷 단독</th>';
       speeds.forEach(function (s) {
@@ -1885,7 +2362,12 @@
       p.tv.forEach(function (t) {
         html += '<tr><th scope="row">+' + t.name + '<span class="t-sub">' + t.ch + '채널</span></th>';
         speeds.forEach(function (s) {
-          html += '<td>' + fmt(t.fee[s]) + '</td>';
+          if (p.home && typeof t.tvFee === 'number' && typeof p.setTopFee === 'number') {
+            html += '<td>' + fmt(p.net[s] + t.tvFee + p.setTopFee) +
+              '<span class="t-sub">홈결합 ' + fmt(t.fee[s]) + '</span></td>';
+          } else {
+            html += '<td>' + fmt(t.fee[s]) + '</td>';
+          }
         });
         html += '</tr>';
       });
@@ -1906,31 +2388,76 @@
   }
 
   /* ================= plan auto fill ================= */
-  function fillPlanFee(showToast) {
+  /* 통신사·속도·결합 유형 기준 결합할인을 입력칸에 채움 (화면 갱신은 호출한 쪽에서) */
+  function setBundleDiscount() {
+    var val = bundleDiscount(segVal('p1-carrier'), segVal('p1-speed'), segVal('p1-combo'), segVal('p1-bundle'));
+    if (val !== null) setMoney($('p1-discount'), String(val));
+    return val;
+  }
+
+  /* ‘결합 기준 금액’ 칩 — 결합할인을 다시 자동 금액으로 */
+  function applyBundleDiscount(showToast) {
+    var val = setBundleDiscount();
+    onUserInput();
+    if (val === null) {
+      if (showToast) toast('직접입력: 청구서의 결합할인 금액을 넣어 주세요');
+      return null;
+    }
+    if (showToast) {
+      var carrier = segVal('p1-carrier');
+      var name = PLAN[carrier] ? PLAN[carrier].name : '';
+      var sp = speedLabel(segVal('p1-speed'));
+      var bundle = segVal('p1-bundle');
+      var msg;
+      if (segVal('p1-combo') === 'home') {
+        if (carrier === 'skb') {
+          msg = bundle === 'tv'
+            ? name + ' ' + sp + ' 자체 홈결합 ' + won(val) + ' 넣었어요'
+            : '인터넷 단독은 자체 홈결합이 없어 0원으로 넣었어요';
+        } else {
+          msg = name + '는 자체 홈결합이 없어 0원으로 넣었어요';
+        }
+      } else {
+        msg = name + ' ' + sp + (bundle === 'tv' && (MOBILE_TV_DISCOUNT[carrier] || 0) > 0 ? ' + TV' : '') +
+          ' 휴대폰 결합할인 ' + won(val) + ' 넣었어요';
+      }
+      toast(msg);
+    }
+    return val;
+  }
+
+  function fillPlanFee(showToast, withBundle) {
     var carrier = segVal('p1-carrier');
     var speed = segVal('p1-speed');
     var bundle = segVal('p1-bundle');
     var term = parseInt(segVal('p1-term'), 10) || 36;
     var tier = parseInt(segVal('p1-tv'), 10) || 0;
+    var disc = withBundle ? setBundleDiscount() : null;
+    var discTxt = disc === null ? '' : ' · 결합할인 ' + won(disc);
     if (carrier === 'custom') {
-      if (showToast) toast('직접입력: 청구서의 월 요금을 넣어 주세요');
+      if (showToast) toast('직접입력: 청구서의 월 요금과 결합할인을 넣어 주세요');
       return;
     }
     var info = planInfo(carrier, speed, bundle, term, tier);
     if (!info || !info.known) {
       if (showToast) {
-        toast(info && info.reason === 'term'
+        toast((info && info.reason === 'term'
           ? '2년 약정 요금은 요금표에 없어 직접 입력해야 해요'
-          : '대표 요금을 찾지 못해 직접 입력해야 해요');
+          : '대표 요금을 찾지 못해 직접 입력해야 해요') + discTxt);
       }
+      onUserInput();
       return;
     }
     setMoney($('p1-fee'), String(info.fee));
     autoFee = info.fee;
     setMoney($('p1-install'), String(info.install));
     if (showToast) {
-      toast(info.name + ' ' + speedLabel(speed) + (bundle === 'tv' ? ' + ' + info.tvName : '') +
-        ' 월 ' + won(info.fee) + ' · 설치비 ' + won(info.install) + ' 넣었어요');
+      if (disc !== null) {
+        toast('월 ' + won(info.fee) + ' · 설치 ' + won(info.install) + discTxt + ' 넣었어요');
+      } else {
+        toast(info.name + ' ' + speedLabel(speed) + (bundle === 'tv' ? ' + ' + info.tvName : '') +
+          ' 월 ' + won(info.fee) + ' · 설치비 ' + won(info.install) + ' 넣었어요');
+      }
     }
     onUserInput();
   }
@@ -1941,29 +2468,49 @@
     initSegs();
     initQuick();
     initTabs();
-    loadState();
+    var legacyState = loadState();
     buildTvSeg(segVal('p1-carrier'), segVal('p1-tv'));
+    buildP2TvSeg(segVal('p2-carrier'), segVal('p2-tv'));
     syncTvVisibility();
+    syncP2Visibility();
+    /* 저장된 상태가 인터넷+TV인데 TV 할인칸이 비어 있으면 기준값을 채움 */
+    if ((segVal('p2-product') || 'net') === 'tv' &&
+        !money('p2-tv-disc') && !money('p2-bundle-disc') && !money('p2-device-disc')) {
+      fillP2Discounts(false, true);
+    }
+    updateComboNote();
     renderPlanTable();
+    if (legacyState) fillPlanFee(false, true);
     refreshAll();
 
-    /* 통신사·속도·TV 등급·구성 변경 → 대표 요금·설치비 자동 채움 */
+    /* 통신사·속도·TV 등급·구성·결합 유형 변경 → 대표 요금·설치비·결합 할인 자동 채움 */
     $('p1-carrier').addEventListener('click', function (e) {
       var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
       if (!b) return;
       buildTvSeg(segVal('p1-carrier'), '0');
       syncTvVisibility();
-      fillPlanFee(true);
+      updateComboNote();
+      fillPlanFee(true, true);
     });
     $('p1-speed').addEventListener('click', function (e) {
       var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
-      if (b) fillPlanFee(true);
+      if (!b) return;
+      updateComboNote();
+      fillPlanFee(true, true);
     });
     $('p1-bundle').addEventListener('click', function (e) {
       var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
       if (!b) return;
       syncTvVisibility();
-      fillPlanFee(true);
+      /* SK는 구성(단독/ TV)에 따라 TV 1,100원이 붙거나 빠지므로 결합 할인도 다시 채움 */
+      updateComboNote();
+      fillPlanFee(true, true);
+    });
+    $('p1-combo').addEventListener('click', function (e) {
+      var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
+      if (!b) return;
+      updateComboNote();
+      applyBundleDiscount(true);
     });
     $('p1-tv').addEventListener('click', function (e) {
       var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
@@ -1979,11 +2526,47 @@
       else onUserInput();
     });
     $('p1-fee-auto').addEventListener('click', function () { fillPlanFee(true); });
+    $('p1-discount-auto').addEventListener('click', function () { applyBundleDiscount(true); });
     $('p1-goto-p2').addEventListener('click', function () {
+      /* 탭 1 조건(통신사·속도·구성·TV 등급)을 탭 2로 그대로 가져옴 */
+      setSeg($('p2-carrier'), segVal('p1-carrier') === 'custom' ? 'skb' : segVal('p1-carrier'));
+      setSeg($('p2-speed'), segVal('p1-speed'));
+      setSeg($('p2-product'), segVal('p1-bundle') === 'tv' ? 'tv' : 'net');
+      buildP2TvSeg(segVal('p2-carrier'), segVal('p1-tv'));
+      syncP2Visibility();
+      fillP2Discounts(false);
+      onUserInput();
       activateTab('2');
       var el = $('result-2');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+
+    /* 탭 2: 통신사·속도·상품·TV 등급 변경 → 인터넷·TV·결합·셋톱 할인액 자동 채움 */
+    $('p2-carrier').addEventListener('click', function (e) {
+      var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
+      if (!b) return;
+      buildP2TvSeg(segVal('p2-carrier'), '0');
+      fillP2Discounts(true);
+    });
+    $('p2-product').addEventListener('click', function (e) {
+      var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
+      if (!b) return;
+      syncP2Visibility();
+      fillP2Discounts(true);
+    });
+    $('p2-speed').addEventListener('click', function (e) {
+      var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
+      if (!b) return;
+      fillP2Discounts(true);
+    });
+    $('p2-tv').addEventListener('click', function (e) {
+      var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
+      if (!b) return;
+      buildP2TvSeg(segVal('p2-carrier'), segVal('p2-tv'));
+      fillP2Discounts(true);
+    });
+    $('p2-tv-fill').addEventListener('click', function () { fillP2Discounts(true); });
+    $('p2-device-on').addEventListener('change', function () { onUserInput(); });
 
     /* 탭 2: 약정 기간 변경 시 슬라이더 최대·값 정리 */
     $('p2-term').addEventListener('click', function () {
@@ -1994,11 +2577,13 @@
       onUserInput();
     });
     $('p2-disc-fill').addEventListener('click', function () {
-      var info = planInfo(segVal('p2-carrier') || 'skb', 500, 'net', 36);
+      var carrier = segVal('p2-carrier') || 'skb';
+      var speed = parseInt(segVal('p2-speed'), 10) || 500;
+      var info = planInfo(carrier, speed, 'net', 36);
       if (!info || !info.known) { toast('대표 할인액을 찾지 못했어요'); return; }
       setMoney($('p2-discount'), String(info.disc));
       onUserInput();
-      toast(info.name + ' 500M 단독 약정할인 ' + won(info.disc) + ' 넣었어요');
+      toast(info.name + ' ' + speedLabel(speed) + ' 인터넷 약정할인 ' + won(info.disc) + ' 넣었어요');
     });
     $('p3-auto').addEventListener('change', function () {
       if (this.checked) {
@@ -2022,8 +2607,12 @@
       $('p2-used').max = '36';
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
       buildTvSeg('skb', '0');
+      buildP2TvSeg('skb', '0');
       syncTvVisibility();
-      autoFee = 42900;
+      syncP2Visibility();
+      updateComboNote();
+      autoFee = 48400;
+      setBundleDiscount();
       refreshAll();
       toast('입력값을 처음 상태로 되돌렸어요');
     });
@@ -2056,10 +2645,20 @@
     activateTab: activateTab,
     effectiveCost: effectiveCost,
     internetReturn: internetReturn,
+    paytvReturn: paytvReturn,
+    deviceReturn: deviceReturn,
+    paytvRateFor: paytvRateFor,
     giftReturn: giftReturn,
     termination: termination,
     moveCompare: moveCompare,
-    planInfo: planInfo
+    planInfo: planInfo,
+    tvDiscFor: tvDiscFor,
+    bundleDiscFor: bundleDiscFor,
+    fillP2Discounts: fillP2Discounts,
+    bundleDiscount: bundleDiscount,
+    bundleDiscountParts: bundleDiscountParts,
+    homeOffset: homeOffset,
+    applyBundleDiscount: applyBundleDiscount
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
