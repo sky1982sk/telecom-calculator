@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>통신비 계산기 — 휴대폰·인터넷 요금 한 번에</title>
+<meta name="description" content="휴대폰 공시지원금·선택약정 25% 비교, 해지 위약금, 할부이자와 인터넷 실체감가·위약금·이동 손익을 한 앱에서 계산합니다.">
+<meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1120" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --text:#0f172a;
+    --text-2:#334155;
+    --muted:#64748b;
+    --line:#e4eaf2;
+    --surface-3:#f1f5f9;
+    --brand:#2563eb;
+    --brand-ink:#1d4ed8;
+    --brand-soft:#eff6ff;
+    --nav-bg:rgba(255,255,255,.96);
+    --sheet-backdrop:rgba(15,23,42,.42);
+    --shadow:0 1px 2px rgba(15,23,42,.05), 0 12px 30px -20px rgba(15,23,42,.35);
+    --ad-h:0px;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1120;
+      --card:#101a2b;
+      --text:#e8eef8;
+      --text-2:#c7d3e4;
+      --muted:#8ba0bd;
+      --line:#1e2c44;
+      --surface-3:#16233a;
+      --brand:#7cb0ff;
+      --brand-ink:#a9c8ff;
+      --brand-soft:#10233d;
+      --nav-bg:rgba(16,26,43,.96);
+      --sheet-backdrop:rgba(3,7,14,.6);
+      --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 34px -20px rgba(0,0,0,.9);
+      color-scheme:dark;
+    }
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    overflow:hidden;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+  .app{display:flex;flex-direction:column;height:100%;height:100dvh;min-height:0}
+
+  /* 두 계산기를 동시에 살려 두어 전환할 때 입력값·스크롤 위치가 그대로 남는다 */
+  .stage{position:relative;flex:1 1 auto;min-height:0;background:var(--bg)}
+  .view{
+    position:absolute;inset:0;width:100%;height:100%;
+    border:0;display:block;background:var(--bg);
+    visibility:hidden;
+  }
+  .view.is-active{visibility:visible;z-index:1}
+
+  /* 하단 계산기 전환 탭 */
+  .tabbar{
+    flex:none;display:flex;align-items:stretch;gap:4px;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    background:var(--nav-bg);
+    border-top:1px solid var(--line);
+    box-shadow:0 -8px 24px -22px rgba(15,23,42,.55);
+    -webkit-backdrop-filter:saturate(1.4) blur(8px);
+    backdrop-filter:saturate(1.4) blur(8px);
+    z-index:10;
+  }
+  .tablist{display:flex;flex:1 1 auto;gap:4px;min-width:0}
+  .tab{
+    flex:1 1 0;min-width:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:7px 4px 6px;border-radius:13px;
+    color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+    transition:background .16s,color .16s;
+  }
+  .tab svg{width:23px;height:23px;display:block}
+  .tab[aria-selected="true"]{color:var(--brand-ink);background:var(--brand-soft)}
+  .tab:active{transform:scale(.98)}
+  .tab--info{flex:0 0 46px;color:var(--muted)}
+  .tab--info[aria-expanded="true"]{color:var(--brand-ink);background:var(--brand-soft)}
+
+  /* AdMob 배너가 실제로 로드됐을 때만 자리를 차지한다 */
+  .ad-slot{display:none;flex:none;height:var(--ad-h);background:var(--bg);overflow:hidden}
+  body.has-ad .ad-slot{display:flex;align-items:center;justify-content:center}
+
+  /* 앱 정보 시트 */
+  .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .sheet[hidden]{display:none}
+  .sheet__backdrop{position:absolute;inset:0;background:var(--sheet-backdrop)}
+  .sheet__card{
+    position:relative;width:100%;max-width:560px;max-height:86%;
+    overflow:auto;-webkit-overflow-scrolling:touch;
+    background:var(--card);color:var(--text);
+    border-radius:20px 20px 0 0;border-top:1px solid var(--line);
+    padding:18px 20px calc(20px + env(safe-area-inset-bottom));
+    box-shadow:0 -18px 40px -24px rgba(15,23,42,.7);
+    transform:translateY(6px);
+  }
+  .sheet__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .sheet__title{font-size:16px;font-weight:800;letter-spacing:-.03em}
+  .sheet__close{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted);background:var(--surface-3);font-size:15px;font-weight:800}
+  .sheet__sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .kv{display:grid;gap:9px;margin:0 0 14px;padding:13px 14px;border-radius:14px;background:var(--surface-3);border:1px solid var(--line)}
+  .kv__row{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--text-2)}
+  .kv__k{flex:none;width:58px;font-weight:700;color:var(--muted)}
+  .sheet__link{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;padding:13px 14px;margin-top:8px;border-radius:13px;
+    border:1px solid var(--line);background:var(--card);
+    font-size:13px;font-weight:700;color:var(--text-2);text-align:left;
+  }
+  .sheet__link:active{background:var(--surface-3)}
+  .sheet__link span:last-child{color:var(--muted);font-weight:600;font-size:12px}
+  .sheet__foot{margin-top:14px;font-size:11.5px;line-height:1.7;color:var(--muted)}
+
+  /* 개인정보처리방침 전체 화면 */
+  .privacy{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg)}
+  .privacy[hidden]{display:none}
+  .privacy__bar{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background:var(--card);border-bottom:1px solid var(--line);
+  }
+  .privacy__bar strong{font-size:14px;font-weight:800;letter-spacing:-.02em}
+  .privacy__bar button{flex:none;font-size:12.5px;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);border-radius:10px;padding:8px 13px}
+  .privacy iframe{flex:1 1 auto;width:100%;border:0;background:var(--card)}
+
+  /* 아주 작은 화면 */
+  @media (max-height:560px){
+    .tab{padding:5px 4px}
+    .tab svg{width:20px;height:20px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+  <div class="app" id="app">
+    <main class="stage" id="stage">
+      <iframe class="view is-active" id="view-phone" src="phone.html" title="휴대폰 요금 계산기"></iframe>
+      <iframe class="view" id="view-internet" src="internet.html" title="인터넷 요금 계산기"></iframe>
+    </main>
+
+    <nav class="tabbar" aria-label="계산기 선택">
+      <div class="tablist" role="tablist" aria-label="계산기 선택">
+        <button type="button" class="tab" role="tab" id="nav-phone" data-view="phone" aria-selected="true" aria-controls="view-phone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6.5" y="2.2" width="11" height="19.6" rx="2.9"/><path d="M10.4 5.1h3.2"/><path d="M12 18.6h.01"/>
+          </svg>
+          <span>휴대폰 요금</span>
+        </button>
+        <button type="button" class="tab" role="tab" id="nav-internet" data-view="internet" aria-selected="false" aria-controls="view-internet" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.4" y="13.2" width="19.2" height="7.6" rx="2.2"/><path d="M6.2 16.9h.01M9.4 16.9h.01"/><path d="M4.8 13.2V6.6a2 2 0 0 1 2-2h10.4a2 2 0 0 1 2 2v6.6"/><path d="M8 9.6h8"/>
+          </svg>
+          <span>인터넷 요금</span>
+        </button>
+      </div>
+      <button type="button" class="tab tab--info" id="nav-info" aria-expanded="false" aria-controls="sheet" aria-label="앱 정보와 개인정보처리방침">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 11v5.2"/><path d="M12 7.9h.01"/>
+        </svg>
+      </button>
+    </nav>
+
+    <div class="ad-slot" id="adSlot" aria-hidden="true"></div>
+  </div>
+
+  <div class="privacy" id="privacy" role="dialog" aria-modal="true" aria-label="개인정보처리방침" hidden>
+    <div class="privacy__bar">
+      <strong>개인정보처리방침</strong>
+      <button type="button" id="privacy-close">닫기</button>
+    </div>
+    <iframe id="privacy-frame" title="개인정보처리방침 본문" src="about:blank"></iframe>
+  </div>
+
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet__backdrop" id="sheet-backdrop"></div>
+    <div class="sheet__card" role="document">
+      <div class="sheet__head">
+        <div>
+          <div class="sheet__title" id="sheet-title">통신비 계산기</div>
+          <div class="sheet__sub" id="sheet-version">버전 1.0.0</div>
+        </div>
+        <button type="button" class="sheet__close" id="sheet-close" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="kv">
+        <div class="kv__row"><span class="kv__k">계산</span><span>모든 계산은 이 기기 안에서만 이루어지며, 입력값은 서버로 전송되지 않습니다.</span></div>
+        <div class="kv__row"><span class="kv__k">저장</span><span>입력값은 다음에 열 때 이어 쓰실 수 있도록 기기 저장소(localStorage)에만 남습니다.</span></div>
+        <div class="kv__row"><span class="kv__k">광고</span><span>무료 제공을 위해 Google AdMob 배너 광고가 표시됩니다. 광고 식별자(Advertising ID)가 사용될 수 있습니다.</span></div>
+      </div>
+
+      <button type="button" class="sheet__link" id="link-privacy">
+        <span>개인정보처리방침</span><span>열기 ›</span>
+      </button>
+      <button type="button" class="sheet__link" id="link-ads-privacy">
+        <span>광고 개인정보 설정</span><span id="ads-privacy-note">Google 동의 관리</span>
+      </button>
+
+      <p class="sheet__foot">
+        계산 결과는 통신사·요금제·프로모션에 따라 실제 청구액과 차이가 날 수 있는 참고용 값입니다.
+        정확한 금액은 통신사 고객센터(114) 또는 매장에서 확인하세요.
+      </p>
+    </div>
+  </div>
+
+  <script src="admob.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

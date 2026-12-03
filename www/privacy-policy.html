@@ -1,0 +1,157 @@
+<!-- 이 파일은 privacy-policy.html(원본)에서 scripts/sync-privacy.py 로 복사됩니다. 직접 고치지 마세요. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 — 통신비 계산기</title>
+<meta name="description" content="통신비 계산기(휴대폰·인터넷 요금 계산기) 앱의 개인정보처리방침입니다. 개인정보를 수집하지 않으며 입력값은 기기에만 저장됩니다.">
+<meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1120" media="(prefers-color-scheme: dark)">
+<style>
+  :root{
+    --bg:#f4f7fb;--card:#ffffff;--text:#0f172a;--text-2:#334155;--muted:#64748b;
+    --line:#e4eaf2;--surface:#f8fafc;--brand:#2563eb;--brand-ink:#1d4ed8;--brand-soft:#eff6ff;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0a1120;--card:#101a2b;--text:#e8eef8;--text-2:#c7d3e4;--muted:#8ba0bd;
+      --line:#1e2c44;--surface:#0d1626;--brand:#7cb0ff;--brand-ink:#a9c8ff;--brand-soft:#10233d;color-scheme:dark;}
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:14.5px;line-height:1.75;letter-spacing:-.01em;-webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
+  header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--brand-ink);background:var(--brand-soft);display:inline-block;padding:5px 10px;border-radius:999px}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:12px 0 6px}
+  .meta{font-size:12.5px;color:var(--muted);margin:0}
+  h2{font-size:16px;font-weight:800;letter-spacing:-.025em;margin:30px 0 8px;padding-top:2px}
+  h3{font-size:14px;font-weight:800;color:var(--text-2);margin:18px 0 4px}
+  p,li{color:var(--text-2);margin:0 0 8px;word-break:keep-all}
+  ul{padding-left:18px;margin:6px 0 10px}
+  li{margin-bottom:4px}
+  a{color:var(--brand-ink);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+  .card p:last-child,.card li:last-child{margin-bottom:0}
+  .note{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13px;color:var(--muted);margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 14px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:700;width:34%}
+  .fine{font-size:12px;color:var(--muted);margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">개인정보처리방침</span>
+    <h1>통신비 계산기</h1>
+    <p class="meta">시행일: 2026년 12월 3일 · 버전 1.0.0 · 제공자: AJ통신</p>
+  </header>
+
+  <p>
+    본 방침은 「통신비 계산기」(이하 “앱”)가 이용자의 개인정보를 어떻게 다루는지 설명합니다.
+    앱은 <strong>회원가입이 없고, 계산을 위한 입력값을 서버로 보내지 않습니다.</strong>
+    표시되는 것은 이용자의 기기 안에서만 계산되고 저장되는 값입니다.
+  </p>
+
+  <h2>1. 수집하지 않는 정보</h2>
+  <p>앱은 다음 정보를 수집하거나 외부로 전송하지 않습니다.</p>
+  <ul>
+    <li>이름, 전화번호, 주민등록번호, 이메일 등 개인을 식별할 수 있는 정보</li>
+    <li>주소, 위치 정보, 연락처, 사진·파일</li>
+    <li>계산기에서 입력한 금액·요금제·통신사 등 입력값</li>
+  </ul>
+
+  <h2>2. 기기에만 저장되는 정보</h2>
+  <p>
+    앱은 다음에 열 때 이전에 입력한 내용을 그대로 이어서 쓰실 수 있도록,
+    입력값을 이용자의 기기 브라우저 저장소(localStorage)에만 저장합니다.
+  </p>
+  <div class="card">
+    <h3>저장되는 항목</h3>
+    <ul>
+      <li>휴대폰 계산기: 통신사, 출고가, 공시지원금, 매장 추가지원금, 요금제 금액, 약정·할부 기간, 계산 옵션</li>
+      <li>인터넷 계산기: 통신사·상품, 요금, 약속 기간, 사은품·설치비, 위약금 계산 조건</li>
+      <li>마지막으로 보던 계산기(휴대폰 / 인터넷)</li>
+    </ul>
+    <p>위 값은 기기 안에만 있고 개발자나 제3자에게 전송되지 않습니다.</p>
+  </div>
+  <h3>삭제 방법</h3>
+  <ul>
+    <li>앱 화면 오른쪽 위 <strong>‘입력 초기화’</strong>를 누르면 저장된 입력값이 지워집니다.</li>
+    <li>앱을 삭제(제거)하면 기기에 저장된 자료도 함께 삭제됩니다.</li>
+  </ul>
+
+  <h2>3. 광고 및 제3자 서비스</h2>
+  <p>
+    앱은 무료로 제공되며, 화면 아래에 <strong>Google AdMob</strong> 배너 광고가 표시됩니다.
+    광고를 표시하는 과정에서 Google 및 광고 파트너가 다음 정보를 처리할 수 있습니다.
+  </p>
+  <table>
+    <tr><th>항목</th><td>광고 식별자(Android Advertising ID), 기기 정보(모델·OS·화면 크기), IP 주소, 앱 실행·광고 노출 등 이용 기록, 대략적인 지역(IP 기준)</td></tr>
+    <tr><th>이용 목적</th><td>광고 게재, 광고 성과 측정, 부정 노출 방지, 광고 품질 개선</td></tr>
+    <tr><th>처리 주체</th><td>Google LLC 및 Google이 지정한 광고 파트너</td></tr>
+    <tr><th>전송 방식</th><td>광고 요청 시 암호화된 통신(HTTPS)으로 전송</td></tr>
+  </table>
+  <p>
+    Google의 개인정보 처리에 관한 자세한 내용은
+    <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a>과
+    <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google 광고 정책</a>에서 확인하실 수 있습니다.
+  </p>
+
+  <h3>맞춤 광고를 원하지 않으실 때</h3>
+  <ul>
+    <li>앱 오른쪽 아래 <strong>ⓘ → ‘광고 개인정보 설정’</strong>에서 광고 개인정보 설정을 변경할 수 있습니다.</li>
+    <li>휴대폰 <strong>설정 → Google → 광고</strong>에서 ‘광고 ID 삭제’ 또는 ‘맞춤 광고 사용 안 함’을 선택할 수 있습니다.</li>
+    <li>맞춤 광고를 끄더라도 같은 수의 광고는 표시되며, 이때는 이용자의 관심사와 무관한 광고가 게재됩니다.</li>
+  </ul>
+
+  <h2>4. 아동의 개인정보</h2>
+  <p>
+    앱은 만 14세 미만 아동을 주된 대상으로 하지 않으며, 아동의 개인정보를 알면서 수집하지 않습니다.
+    앱에서 아동의 개인정보가 처리되었다고 판단되는 경우 아래 문의처로 알려 주시면 확인 후 조치하겠습니다.
+  </p>
+
+  <h2>5. 이용자의 권리</h2>
+  <ul>
+    <li>기기에 저장된 입력값은 언제든지 ‘입력 초기화’로 직접 삭제할 수 있습니다.</li>
+    <li>광고 식별자는 기기 설정에서 재설정하거나 삭제할 수 있습니다.</li>
+    <li>개인정보 처리에 관한 문의·열람·삭제 요청은 아래 문의처로 접수하실 수 있습니다.</li>
+  </ul>
+
+  <h2>6. 보관 및 파기</h2>
+  <p>
+    앱은 개인정보를 별도로 보관하지 않습니다. 기기에 저장된 입력값은 이용자가 ‘입력 초기화’를 하거나 앱을 삭제할 때
+    즉시 사라지며, 개발자는 해당 값에 접근할 수 없습니다.
+    광고 관련 정보의 보관 기간은 Google의 정책을 따릅니다.
+  </p>
+
+  <h2>7. 계산 결과의 성격</h2>
+  <p>
+    앱이 보여 주는 요금·위약금·지원금은 통신사 요금제와 프로모션, 개통 조건에 따라 실제 청구액과 차이가 날 수 있는
+    <strong>참고용 값</strong>입니다. 정확한 금액은 통신사 고객센터(114) 또는 가입 매장에서 확인하시기 바랍니다.
+  </p>
+
+  <h2>8. 방침의 변경</h2>
+  <p>
+    법령이나 서비스 내용이 바뀌면 이 방침을 개정할 수 있습니다. 개정 시 앱 또는 스토어 등록 정보를 통해
+    시행일과 변경 내용을 알리며, 중요한 변경은 시행 7일 전에 안내합니다.
+  </p>
+
+  <h2>9. 문의처</h2>
+  <div class="card">
+    <p><strong>제공자</strong> AJ통신</p>
+    <p><strong>이메일</strong> <a href="mailto:sky1982sk@gmail.com">sky1982sk@gmail.com</a></p>
+    <p>문의는 이메일로 보내 주시면 영업일 기준 3일 이내에 답변드립니다.</p>
+  </div>
+
+  <p class="fine">
+    이 방침은 2026년 12월 3일부터 적용됩니다.
+  </p>
+</div>
+</body>
+</html>

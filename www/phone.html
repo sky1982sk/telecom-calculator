@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>휴대폰 요금 계산기 — 공시지원금 vs 선택약정 25%·위약금·할부이자</title>
+<meta name="description" content="출고가와 요금제만 입력하면 공시지원금과 선택약정 25% 중 24개월 총 납부액이 얼마나 유리한지 바로 비교해 줍니다. 약정 해지 위약금(할인반환금)과 단말기 할부이자(연 5.9% 원리금균등)도 함께 계산합니다.">
+<meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1120" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="휴대폰 요금 계산기 — 공시지원금 vs 선택약정 25% 비교">
+<meta property="og:description" content="24개월 총 납부액으로 공시지원금과 선택약정 25%를 비교하고, 해지 위약금과 단말기 할부이자까지 한 번에 계산하세요.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='10' y='6' width='12' height='20' rx='3' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f7fb;
+    --bg-grad:radial-gradient(900px 380px at 50% -140px, #dbeafe 0%, rgba(219,234,254,0) 72%);
+    --card:#ffffff;
+    --surface-2:#f8fafc;
+    --surface-3:#f1f5f9;
+    --text:#0f172a;
+    --text-2:#334155;
+    --muted:#64748b;
+    --line:#e4eaf2;
+    --line-strong:#d7dfeb;
+    --brand:#2563eb;
+    --brand-ink:#1d4ed8;
+    --brand-soft:#eff6ff;
+    --teal:#0d9488;
+    --teal-ink:#0f766e;
+    --teal-soft:#f0fdfa;
+    --good:#059669;
+    --good-ink:#065f46;
+    --good-soft:#ecfdf5;
+    --warn-soft:#fffbeb;
+    --shadow:0 1px 2px rgba(15,23,42,.05), 0 12px 30px -20px rgba(15,23,42,.35);
+    --ring:0 0 0 3px rgba(37,99,235,.14);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1120;
+      --bg-grad:radial-gradient(900px 380px at 50% -140px, #14294a 0%, rgba(20,41,74,0) 72%);
+      --card:#101a2b;
+      --surface-2:#0d1626;
+      --surface-3:#16233a;
+      --text:#e8eef8;
+      --text-2:#c7d3e4;
+      --muted:#8ba0bd;
+      --line:#1e2c44;
+      --line-strong:#2a3d5a;
+      --brand:#7cb0ff;
+      --brand-ink:#a9c8ff;
+      --brand-soft:#10233d;
+      --teal:#5eead4;
+      --teal-ink:#99f6e4;
+      --teal-soft:#0b2a2a;
+      --good:#34d399;
+      --good-ink:#a7f3d0;
+      --good-soft:#0c2a22;
+      --warn-soft:#2a2312;
+      --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 34px -20px rgba(0,0,0,.9);
+      --ring:0 0 0 3px rgba(124,176,255,.22);
+      color-scheme:dark;
+    }
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:var(--bg-grad);
+    background-repeat:no-repeat;
+    background-size:100% 420px;
+    color:var(--text);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p,dl,dd{margin:0}
+  button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;letter-spacing:inherit}
+  button:disabled{cursor:default;opacity:.5}
+  input{font:inherit;color:inherit;letter-spacing:inherit}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 16px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* header */
+  .site-head{padding:calc(16px + env(safe-area-inset-top)) 0 4px}
+  .head-inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand__mark{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#3b82f6,#1d4ed8);box-shadow:0 8px 18px -8px rgba(37,99,235,.85)}
+  h1{font-size:18px;font-weight:800;letter-spacing:-.035em}
+  .brand__text{min-width:0}
+  .brand__text p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn-ghost-sm{flex:none;font-size:12.5px;font-weight:600;color:var(--muted);padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+  .btn-ghost-sm:active{transform:scale(.97)}
+
+  @media (max-width:420px){
+    .brand__text p{display:none}
+  }
+
+  /* tabs */
+  .tabbar{position:sticky;top:0;z-index:30;padding:12px 0 10px;background-color:var(--bg)}
+  .rule-note{margin-top:12px}
+  .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-3);border:1px solid var(--line)}
+  .tab{flex:1 1 0;min-width:0;padding:10px 6px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .18s,color .18s,box-shadow .18s}
+  .tab[aria-selected="true"]{background:var(--card);color:var(--brand-ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .tab__num{display:inline-block;font-size:11px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:1px 5px;margin-right:5px;vertical-align:1px}
+  .tab[aria-selected="true"] .tab__num{background:var(--brand);color:#fff}
+
+  /* layout */
+  main{padding-bottom:8px}
+  .panel[hidden]{display:none}
+  .panel__grid{display:grid;gap:14px;align-items:start}
+  @media (min-width:768px){
+    .panel__grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+    .card--result{position:sticky;top:78px}
+    .tabs{max-width:620px}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .card + .card{margin-top:14px}
+  .panel .card + .card{margin-top:0}
+  .card__title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:-.02em;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+  .card__title .dot{width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--muted);margin-bottom:8px}
+
+  /* fields */
+  .field + .field{margin-top:16px}
+  .field__head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .field__label{font-size:13px;font-weight:700;color:var(--text-2)}
+  .field__note{font-size:11.5px;color:var(--muted)}
+  .money{display:flex;align-items:center;gap:6px;height:50px;padding:0 13px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--card);transition:border-color .15s,box-shadow .15s}
+  .money:focus-within{border-color:var(--brand);box-shadow:var(--ring)}
+  .money__in{flex:1 1 auto;width:100%;min-width:0;border:0;outline:0;background:transparent;text-align:right;font-size:17px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .money__in::placeholder{font-weight:600;color:var(--muted)}
+  .money__unit{flex:none;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .money--tall{height:54px}
+  .money--tall .money__in{font-size:20px}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield;text-align:right}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:12px;font-weight:600;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;transition:background .15s,transform .1s}
+  .chip:active{transform:scale(.96)}
+  .chip--accent{color:var(--brand-ink);background:var(--brand-soft);border-color:transparent}
+  .chip--on{color:#fff;background:var(--brand);border-color:var(--brand)}
+
+  .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface-3);border:1px solid var(--line)}
+  .seg__btn{flex:1 1 0;min-width:0;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+  .seg__btn[aria-pressed="true"]{background:var(--card);color:var(--brand-ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+
+  .switch{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--text-2)}
+  .switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .switch__track{position:relative;flex:none;width:40px;height:23px;border-radius:999px;background:var(--line-strong);transition:background .18s}
+  .switch__dot{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.3);transition:transform .18s}
+  .switch input:checked + .switch__track{background:var(--brand)}
+  .switch input:checked + .switch__track .switch__dot{transform:translateX(17px)}
+  .switch input:focus-visible + .switch__track{outline:2px solid var(--brand);outline-offset:2px}
+  .switch__text{flex:1 1 auto;min-width:0}
+  .switch.is-off{opacity:.55}
+
+  /* result */
+  .verdict{border-radius:14px;padding:15px 16px;border:1px solid transparent}
+  .verdict--brand{background:var(--brand-soft);border-color:rgba(37,99,235,.28);color:var(--brand-ink)}
+  .verdict--teal{background:var(--teal-soft);border-color:rgba(13,148,136,.3);color:var(--teal-ink)}
+  .verdict--neutral{background:var(--surface-2);border-color:var(--line);color:var(--text-2)}
+  .verdict--warn{background:var(--warn-soft);border-color:rgba(245,158,11,.35);color:#b45309}
+  @media (prefers-color-scheme: dark){.verdict--warn{color:#fcd34d}}
+  .verdict__label{display:block;font-size:11.5px;font-weight:700;opacity:.9}
+  .verdict__main{display:block;font-size:19px;font-weight:800;letter-spacing:-.035em;line-height:1.35;margin-top:3px;word-break:keep-all}
+  .verdict__sub{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:3px}
+  .verdict__num{font-size:26px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+
+  .cmp{display:grid;gap:11px;margin-top:15px}
+  .cmp__row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px}
+  .cmp__name{font-size:12.5px;font-weight:700;color:var(--text-2);display:flex;align-items:center;gap:6px}
+  .cmp__amount{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .cmp__track{grid-column:1 / -1;height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+  .cmp__fill{height:100%;width:0;border-radius:999px;transition:width .35s ease}
+  .cmp__fill--brand{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+  .cmp__fill--teal{background:linear-gradient(90deg,#5eead4,#0d9488)}
+  .cmp__fill--warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+  .dot--brand{background:#3b82f6}
+  .dot--teal{background:#14b8a6}
+  .dot--warn{background:#f59e0b}
+
+  .section-title{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin:18px 0 6px}
+  .table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .table th,.table td{padding:9px 0;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  .table thead th{font-size:11.5px;font-weight:700;color:var(--muted);padding-top:2px;border-bottom:1px solid var(--line-strong)}
+  .table th:first-child,.table td:first-child{text-align:left;font-weight:600;color:var(--text-2);white-space:nowrap;padding-right:8px}
+  .table tbody th{font-size:12px}
+  .table td{font-weight:700}
+  .table tr.is-total th,.table tr.is-total td{font-size:13.5px;font-weight:800;color:var(--text);border-bottom:0}
+  .table tr.is-total td{letter-spacing:-.02em}
+  .table tr.is-current td,.table tr.is-current th{color:var(--brand-ink)}
+  .table--p3{margin-top:4px}
+  .table .t-sub{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:1px}
+  .table caption{caption-side:top;text-align:left;font-size:11.5px;color:var(--muted);padding-bottom:6px}
+
+  #p1-fee2-wrap{margin-top:16px;margin-bottom:16px}
+  #p1-fee2-wrap[hidden]{display:none}
+  .seg--4 .seg__btn{font-size:12.5px;padding-left:2px;padding-right:2px}
+  @media (max-width:360px){.seg--4 .seg__btn{font-size:12px}}
+
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin-top:14px;font-size:12.5px}
+  .kv dt{color:var(--muted);white-space:nowrap}
+  .kv dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .hint{font-size:12px;line-height:1.65;color:var(--muted);margin-top:12px;word-break:keep-all}
+  .hint strong{color:var(--text-2)}
+  .hint + .hint{margin-top:7px}
+  .hint--warn{margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--warn-soft);border:1px solid rgba(245,158,11,.4);color:#b45309;font-weight:600}
+  .hint--warn[hidden]{display:none}
+  @media (prefers-color-scheme: dark){.hint--warn{color:#fcd34d}}
+  .formula{margin-top:12px;padding:11px 12px;border-radius:11px;background:var(--surface-2);border:1px dashed var(--line-strong);font-size:12px;line-height:1.7;color:var(--text-2);word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+
+  .chart{margin-top:14px;padding:10px 6px 2px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+  .chart svg{display:block;width:100%;height:auto}
+  .chart__cap{font-size:11.5px;color:var(--muted);padding:0 8px 8px;text-align:center}
+  .spark__axis{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 4}
+  .spark__line{fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .spark__area{fill:rgba(37,99,235,.12);stroke:none}
+  .spark__dot{fill:var(--card);stroke:var(--brand);stroke-width:2.6}
+  .spark__txt{fill:var(--muted);font-size:9px;font-weight:600}
+  .spark__txt--strong{fill:var(--brand-ink);font-weight:800}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat__k{font-size:11.5px;color:var(--muted);font-weight:600}
+  .stat__v{font-size:15px;font-weight:800;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .stat--wide{grid-column:1 / -1}
+
+  .splitbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--surface-3);margin-top:10px}
+  .splitbar__a{background:linear-gradient(90deg,#93c5fd,#3b82f6)}
+  .splitbar__b{background:linear-gradient(90deg,#fcd34d,#f59e0b)}
+  .legend{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:5px}
+
+  @media (max-width:360px){
+    .tab{font-size:12px}
+    .tab__num{display:none}
+    .card{padding:15px;border-radius:16px}
+    .verdict__main{font-size:17px}
+  }
+
+  /* guide */
+  .guide{margin-top:16px}
+  .guide h2{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+  .guide h3{font-size:13px;font-weight:800;margin:16px 0 6px;color:var(--text)}
+  .guide p,.guide li{font-size:12.5px;line-height:1.75;color:var(--muted);word-break:keep-all}
+  .guide ul{padding-left:17px;margin:6px 0 0}
+  .guide li + li{margin-top:3px}
+  details.faq{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}
+  details.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;font-size:13px;font-weight:700;color:var(--text-2)}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";font-size:16px;font-weight:700;color:var(--muted);flex:none}
+  details.faq[open] summary::after{content:"–"}
+  details.faq p{padding-bottom:6px}
+
+  /* footer */
+  .site-foot{margin-top:26px;padding:20px 0 calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
+  .site-foot p{font-size:11.5px;line-height:1.75;color:var(--muted);word-break:keep-all}
+  .site-foot p + p{margin-top:7px}
+  .site-foot strong{color:var(--text-2)}
+
+  /* mobile mini bar */
+  .mini-bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;gap:10px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 24px -18px rgba(15,23,42,.6);transform:translateY(120%);transition:transform .22s ease}
+  .mini-bar.is-on{transform:translateY(0)}
+  .mini-bar__txt{flex:1 1 auto;min-width:0}
+  .mini-bar__k{font-size:11px;font-weight:700;color:var(--brand-ink)}
+  .mini-bar__v{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .mini-bar__btn{flex:none;font-size:12.5px;font-weight:700;color:#fff;background:var(--brand);border-radius:10px;padding:9px 13px}
+  @media (min-width:768px){.mini-bar{display:none}}
+  @media (max-width:767px){body{padding-bottom:66px}}
+
+  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;background:#0f172a;color:#fff;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
+  .toast.is-on{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-color-scheme: dark){.toast{background:#e8eef8;color:#0a1120}}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+  }
+  @media print{
+    .tabbar,.mini-bar,.toast,.btn-ghost-sm,.quick{display:none !important}
+    .panel[hidden]{display:block !important}
+    .card{box-shadow:none;break-inside:avoid}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.8"/><path d="M10.7 5.4h2.6"/><path d="M12 18.3h.01"/></svg>
+      </span>
+      <div class="brand__text">
+        <h1>휴대폰 요금 계산기</h1>
+        <p>공시·선약 25%, 위약금, 할부이자 한 번에</p>
+      </div>
+    </div>
+    <button type="button" class="btn-ghost-sm" id="resetAll">입력 초기화</button>
+  </div>
+</header>
+
+<div class="tabbar">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="계산기 종류">
+      <button type="button" class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-tab="1"><span class="tab__num">1</span>공시 vs 선약</button>
+      <button type="button" class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1" data-tab="2"><span class="tab__num">2</span>해지 위약금</button>
+      <button type="button" class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1" data-tab="3"><span class="tab__num">3</span>할부이자</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+
+  <!-- ============ TAB 1 ============ -->
+  <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+    <div class="panel__grid">
+      <div class="card">
+        <div class="card__title"><span class="dot"></span>구매 조건 입력</div>
+
+        <div class="field">
+          <div class="field__head">
+            <span class="field__label" id="p1-carrier-label">통신사</span>
+            <span class="field__note">6개월 이후 최저 요금제 자동 반영</span>
+          </div>
+          <div class="seg seg--4" id="p1-carrier" data-seg="p1-carrier" data-value="skt" data-default="skt" role="group" aria-labelledby="p1-carrier-label">
+            <button type="button" class="seg__btn" data-v="skt" aria-pressed="true">SKT</button>
+            <button type="button" class="seg__btn" data-v="kt" aria-pressed="false">KT</button>
+            <button type="button" class="seg__btn" data-v="lgu" aria-pressed="false">LG U+</button>
+            <button type="button" class="seg__btn" data-v="custom" aria-pressed="false">직접입력</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p1-price">출고가</label>
+            <span class="field__note">기기 정가</span>
+          </div>
+          <div class="money money--tall">
+            <input class="money__in" id="p1-price" data-money data-default="1250000" value="1,250,000" inputmode="numeric" autocomplete="off" aria-describedby="p1-price-help">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="100000" data-target="p1-price">+10만</button>
+            <button type="button" class="chip" data-add="500000" data-target="p1-price">+50만</button>
+            <button type="button" class="chip" data-add="-100000" data-target="p1-price">−10만</button>
+            <button type="button" class="chip" data-zero="p1-price">지우기</button>
+          </div>
+          <p class="sr-only" id="p1-price-help">기기의 출고가(정가)를 입력하세요.</p>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p1-sub">공시지원금</label>
+            <span class="field__note">통신사 지원금</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p1-sub" data-money data-default="450000" value="450,000" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="100000" data-target="p1-sub">+10만</button>
+            <button type="button" class="chip" data-add="50000" data-target="p1-sub">+5만</button>
+            <button type="button" class="chip" data-add="-100000" data-target="p1-sub">−10만</button>
+            <button type="button" class="chip" data-zero="p1-sub">지우기</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p1-extra">매장 추가지원금</label>
+            <span class="field__note">단통법 폐지로 상한 없음</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p1-extra" data-money data-default="67500" value="67,500" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="100000" data-target="p1-extra">+10만</button>
+            <button type="button" class="chip" data-add="200000" data-target="p1-extra">+20만</button>
+            <button type="button" class="chip" data-add="300000" data-target="p1-extra">+30만</button>
+            <button type="button" class="chip" data-zero="p1-extra">0원</button>
+          </div>
+          <p class="hint" style="margin-top:8px">매장에서 자율로 얹어 주는 금액은 제한이 없습니다. 계약서에 적힌 지원금 총액을 그대로 넣으면 됩니다. 단통법 폐지 이후에는 선택약정으로 개통해도 이 금액을 받을 수 있습니다.</p>
+
+          <label class="switch" id="p1-extra-sel-same-wrap" for="p1-extra-sel-same">
+            <input type="checkbox" id="p1-extra-sel-same" data-default="on" checked>
+            <span class="switch__track" aria-hidden="true"><span class="switch__dot"></span></span>
+            <span class="switch__text">선택약정에도 동일 적용 <span style="color:var(--muted);font-weight:500">(선택약정 단말기 원금에서도 차감)</span></span>
+          </label>
+
+          <div id="p1-extra-sel-field" hidden>
+            <div class="field__head" style="margin-top:14px">
+              <label class="field__label" for="p1-extra-sel">선택약정 매장 추가지원금</label>
+              <span class="field__note">공시와 다른 금액</span>
+            </div>
+            <div class="money">
+              <input class="money__in" id="p1-extra-sel" data-money data-default="0" value="0" inputmode="numeric" autocomplete="off">
+              <span class="money__unit">원</span>
+            </div>
+            <div class="quick">
+              <button type="button" class="chip" data-zero="p1-extra-sel">0원</button>
+              <button type="button" class="chip" data-add="100000" data-target="p1-extra-sel">+10만</button>
+              <button type="button" class="chip" data-add="200000" data-target="p1-extra-sel">+20만</button>
+              <button type="button" class="chip" data-add="-100000" data-target="p1-extra-sel">−10만</button>
+            </div>
+            <p class="hint" style="margin-top:8px">선택약정으로 개통할 때 매장이 지원하는 금액입니다. 0원이면 선택약정 단말기 원금은 출고가 그대로이고, 금액을 넣으면 그만큼 원금과 할부이자가 함께 줄어듭니다.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p1-fee" id="p1-fee-label">초기 6개월 요금제</label>
+            <span class="field__note" id="p1-fee-note">1~6개월 유지</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p1-fee" data-money data-default="89000" value="89,000" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="11000" data-target="p1-fee">+1.1만</button>
+            <button type="button" class="chip" data-add="-11000" data-target="p1-fee">−1.1만</button>
+            <button type="button" class="chip" data-set="55000" data-target="p1-fee">5.5만</button>
+            <button type="button" class="chip" data-set="69000" data-target="p1-fee">6.9만</button>
+            <button type="button" class="chip" data-set="89000" data-target="p1-fee">8.9만</button>
+            <button type="button" class="chip" data-set="109000" data-target="p1-fee">10.9만</button>
+          </div>
+          <label class="switch" id="p1-change6-wrap" for="p1-change6">
+            <input type="checkbox" id="p1-change6" data-default="on" checked>
+            <span class="switch__track" aria-hidden="true"><span class="switch__dot"></span></span>
+            <span class="switch__text">6개월 후 요금제 변경 반영 <span style="color:var(--muted);font-weight:500">(1~6개월 / 7개월 이후 나눠 계산)</span></span>
+          </label>
+        </div>
+
+        <div id="p1-fee2-wrap">
+          <div class="field" id="p1-plankind-field">
+            <div class="field__head">
+              <span class="field__label" id="p1-plankind-label">요금제 유형</span>
+              <span class="field__note">시니어·키즈는 하한 별도</span>
+            </div>
+            <div class="seg" id="p1-plankind" data-seg="p1-plankind" data-value="normal" data-default="normal" role="group" aria-labelledby="p1-plankind-label">
+              <button type="button" class="seg__btn" data-v="normal" aria-pressed="true">일반</button>
+              <button type="button" class="seg__btn" data-v="senior" aria-pressed="false">시니어</button>
+              <button type="button" class="seg__btn" data-v="kids" aria-pressed="false">키즈</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field__head">
+              <label class="field__label" for="p1-fee-sub2">6개월 후 공시 요금제</label>
+              <span class="field__note" id="p1-fee-sub2-note">SKT 최저 42,000원</span>
+            </div>
+            <div class="money">
+              <input class="money__in" id="p1-fee-sub2" data-money data-default="42000" value="42,000" inputmode="numeric" autocomplete="off" aria-describedby="p1-floor-warn">
+              <span class="money__unit">원</span>
+            </div>
+            <div class="quick">
+              <button type="button" class="chip chip--accent" id="p1-after-sub-auto">통신사 최저 요금제</button>
+              <button type="button" class="chip" data-set="42000" data-target="p1-fee-sub2">4.2만</button>
+              <button type="button" class="chip" data-set="47000" data-target="p1-fee-sub2">4.7만</button>
+              <button type="button" class="chip" data-set="55000" data-target="p1-fee-sub2">5.5만</button>
+            </div>
+            <p class="hint hint--warn" id="p1-floor-warn" hidden></p>
+            <p class="hint" id="p1-floor-note" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="field__head">
+              <label class="field__label" for="p1-fee-sel2">6개월 후 선택약정 요금제</label>
+              <span class="field__note">최저 요금제 · 25% 할인 적용</span>
+            </div>
+            <div class="money">
+              <input class="money__in" id="p1-fee-sel2" data-money data-default="33000" value="33,000" inputmode="numeric" autocomplete="off">
+              <span class="money__unit">원</span>
+            </div>
+            <div class="quick">
+              <button type="button" class="chip" data-set="33000" data-target="p1-fee-sel2">3.3만</button>
+              <button type="button" class="chip" data-set="39000" data-target="p1-fee-sel2">3.9만</button>
+              <button type="button" class="chip" data-set="45000" data-target="p1-fee-sel2">4.5만</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="switch" id="p1-switch18-wrap" for="p1-switch18">
+              <input type="checkbox" id="p1-switch18" data-default="on" checked>
+              <span class="switch__track" aria-hidden="true"><span class="switch__dot"></span></span>
+              <span class="switch__text">18개월 후 선택약정 25% 전환 <span style="color:var(--muted);font-weight:500">(SKT·LG U+ · 19~24개월 25% 할인)</span></span>
+            </label>
+            <p class="hint" id="p1-switch18-note" hidden></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head"><span class="field__label" id="p1-term-label">약정 기간</span></div>
+          <div class="seg" id="p1-term" data-seg="p1-term" data-value="24" data-default="24" role="group" aria-labelledby="p1-term-label">
+            <button type="button" class="seg__btn" data-v="24" aria-pressed="true">24개월</button>
+            <button type="button" class="seg__btn" data-v="12" aria-pressed="false">12개월</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head"><span class="field__label" id="p1-inst-label">할부 개월</span></div>
+          <div class="seg" id="p1-inst" data-seg="p1-inst" data-value="0" data-default="0" role="group" aria-labelledby="p1-inst-label">
+            <button type="button" class="seg__btn" data-v="0" aria-pressed="true">일시불</button>
+            <button type="button" class="seg__btn" data-v="24" aria-pressed="false">24개월</button>
+            <button type="button" class="seg__btn" data-v="36" aria-pressed="false">36개월</button>
+          </div>
+          <label class="switch" id="p1-interest-wrap" for="p1-interest">
+            <input type="checkbox" id="p1-interest" data-default="on" checked>
+            <span class="switch__track" aria-hidden="true"><span class="switch__dot"></span></span>
+            <span class="switch__text">할부이자 연 5.9% 적용 <span style="color:var(--muted);font-weight:500">(원리금균등)</span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card card--result" id="result-1">
+        <div class="verdict verdict--brand" id="p1-verdict">
+          <span class="verdict__label" id="p1-verdict-label">24개월 총 납부액 기준</span>
+          <strong class="verdict__main" id="p1-verdict-main">공시지원금이 69,000원 더 유리해요</strong>
+          <span class="verdict__sub" id="p1-verdict-sub">월 평균 2,875원 차이 · 1,959,500원 vs 2,028,500원</span>
+        </div>
+
+        <div class="cmp">
+          <div class="cmp__row">
+            <span class="cmp__name"><i class="dot dot--brand"></i>공시지원금</span>
+            <span class="cmp__amount" id="p1-total-sub">1,959,500원</span>
+            <div class="cmp__track"><div class="cmp__fill cmp__fill--brand" id="p1-bar-sub" style="width:97%"></div></div>
+          </div>
+          <div class="cmp__row">
+            <span class="cmp__name"><i class="dot dot--teal"></i>선택약정 25%</span>
+            <span class="cmp__amount" id="p1-total-sel">2,028,500원</span>
+            <div class="cmp__track"><div class="cmp__fill cmp__fill--teal" id="p1-bar-sel" style="width:100%"></div></div>
+          </div>
+        </div>
+
+        <div class="section-title">항목별 비교</div>
+        <table class="table">
+          <caption class="sr-only">공시지원금과 선택약정 25%의 약정 기간 총 납부액 비교</caption>
+          <thead>
+            <tr><th scope="col">항목</th><th scope="col">공시지원금</th><th scope="col">선택약정</th></tr>
+          </thead>
+          <tbody id="p1-tbody">
+            <tr><th scope="row">단말기 납부액</th><td id="p1-td-dev-sub">732,500원</td><td id="p1-td-dev-sel">1,182,500원</td></tr>
+            <tr><th scope="row">요금 1~6개월</th><td id="p1-td-fee1-sub">534,000원</td><td id="p1-td-fee1-sel">400,500원</td></tr>
+            <tr><th scope="row">요금 7~18개월</th><td id="p1-td-fee2-sub">504,000원</td><td id="p1-td-fee2-sel">297,000원</td></tr>
+            <tr><th scope="row">요금 19~24개월 <span class="t-sub">선약 25% 전환</span></th><td id="p1-td-fee3-sub">189,000원</td><td id="p1-td-fee3-sel">148,500원</td></tr>
+            <tr><th scope="row">요금 합계</th><td id="p1-td-fee-sub">1,227,000원</td><td id="p1-td-fee-sel">846,000원</td></tr>
+            <tr><th scope="row">할부이자</th><td id="p1-td-int-sub">0원</td><td id="p1-td-int-sel">0원</td></tr>
+            <tr class="is-total"><th scope="row">합계</th><td id="p1-td-total-sub">1,959,500원</td><td id="p1-td-total-sel">2,028,500원</td></tr>
+            <tr><th scope="row">월 평균</th><td id="p1-td-month-sub">81,646원</td><td id="p1-td-month-sel">84,521원</td></tr>
+          </tbody>
+        </table>
+
+        <div class="section-title">월 납부 요약</div>
+        <table class="table">
+          <caption class="sr-only">구간별 월 요금과 단말기 할부금을 포함한 월 납부액</caption>
+          <thead>
+            <tr><th scope="col">구간</th><th scope="col">공시지원금</th><th scope="col">선택약정</th></tr>
+          </thead>
+          <tbody id="p1-month-tbody"></tbody>
+        </table>
+
+        <p class="hint" id="p1-support-line"></p>
+        <p class="hint" id="p1-monthly-line"></p>
+        <p class="hint" id="p1-breakeven"></p>
+        <p class="hint" id="p1-rule-line" hidden></p>
+      </div>
+    </div>
+
+    <!-- 애드센스 광고 영역 (배포 시 삽입) -->
+  </section>
+
+  <!-- ============ TAB 2 ============ -->
+  <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+    <div class="panel__grid">
+      <div class="card">
+        <div class="card__title"><span class="dot" style="background:var(--teal)"></span>약정 정보 입력</div>
+
+        <div class="field">
+          <div class="field__head"><span class="field__label" id="p2-type-label">약정 유형</span></div>
+          <div class="seg" id="p2-type" data-seg="p2-type" data-value="sub" data-default="sub" role="group" aria-labelledby="p2-type-label">
+            <button type="button" class="seg__btn" data-v="sub" aria-pressed="true">공시지원금</button>
+            <button type="button" class="seg__btn" data-v="selective" aria-pressed="false">선택약정 25%</button>
+          </div>
+        </div>
+
+        <div class="field" id="p2-sub-field">
+          <div class="field__head">
+            <label class="field__label" for="p2-sub">공시지원금</label>
+            <span class="field__note">통신사 지원금</span>
+          </div>
+          <div class="money money--tall">
+            <input class="money__in" id="p2-sub" data-money data-default="450000" value="450,000" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="100000" data-target="p2-sub">+10만</button>
+            <button type="button" class="chip" data-add="50000" data-target="p2-sub">+5만</button>
+            <button type="button" class="chip" data-add="-100000" data-target="p2-sub">−10만</button>
+            <button type="button" class="chip" data-zero="p2-sub">지우기</button>
+          </div>
+        </div>
+
+        <div class="field" id="p2-extra-field">
+          <div class="field__head">
+            <label class="field__label" for="p2-extra">매장 추가지원금</label>
+            <span class="field__note">상한 없음 · 반환금에 합산</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p2-extra" data-money data-default="67500" value="67,500" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="100000" data-target="p2-extra">+10만</button>
+            <button type="button" class="chip" data-add="50000" data-target="p2-extra">+5만</button>
+            <button type="button" class="chip" data-add="-100000" data-target="p2-extra">−10만</button>
+            <button type="button" class="chip" data-zero="p2-extra">0원</button>
+          </div>
+          <p class="hint" id="p2-total-line" style="margin-top:8px"></p>
+        </div>
+
+        <div class="field" id="p2-amount-field" hidden>
+          <div class="field__head">
+            <label class="field__label" for="p2-amount">월 할인액</label>
+            <span class="field__note">요금제 × 25%</span>
+          </div>
+          <div class="money money--tall">
+            <input class="money__in" id="p2-amount" data-money data-default="17250" value="17,250" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-set="17250" data-target="p2-amount">1.7만</button>
+            <button type="button" class="chip" data-add="10000" data-target="p2-amount">+1만</button>
+            <button type="button" class="chip" data-add="-10000" data-target="p2-amount">−1만</button>
+          </div>
+        </div>
+
+        <div class="field" id="p2-fee-field" hidden>
+          <div class="field__head">
+            <label class="field__label" for="p2-fee">요금제 월정액</label>
+            <span class="field__note">월 할인액 = 월정액 × 25%</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p2-fee" data-money data-default="69000" value="69,000" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip chip--accent" id="p2-fee-auto">25% 할인액 넣기</button>
+            <button type="button" class="chip" data-set="69000" data-target="p2-fee">6.9만</button>
+            <button type="button" class="chip" data-set="89000" data-target="p2-fee">8.9만</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head"><span class="field__label" id="p2-term-label">약정 기간</span></div>
+          <div class="seg" id="p2-term" data-seg="p2-term" data-value="24" data-default="24" role="group" aria-labelledby="p2-term-label">
+            <button type="button" class="seg__btn" data-v="24" aria-pressed="true">24개월</button>
+            <button type="button" class="seg__btn" data-v="12" aria-pressed="false">12개월</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p2-days" id="p2-days-label">사용한 일수</label>
+            <span class="field__note" id="p2-days-note">24개월 약정 = 730일</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p2-days" data-plain data-default="365" type="number" inputmode="numeric" min="0" max="730" step="1" value="365">
+            <span class="money__unit">일</span>
+          </div>
+          <div class="seg" id="p2-mode" style="margin-top:8px" data-seg="p2-mode" data-value="used" data-default="used" role="group" aria-label="일수 입력 기준">
+            <button type="button" class="seg__btn" data-v="used" aria-pressed="true">사용 일수</button>
+            <button type="button" class="seg__btn" data-v="remain" aria-pressed="false">남은 일수</button>
+          </div>
+          <div class="quick" id="p2-chips"></div>
+        </div>
+      </div>
+
+      <div class="card card--result" id="result-2">
+        <div class="eyebrow">해지 시 예상 반환금</div>
+        <div class="verdict verdict--warn" id="p2-verdict">
+          <span class="verdict__label" id="p2-verdict-label">공시지원금 반환금(위약금)</span>
+          <strong class="verdict__num" id="p2-penalty">343,432원</strong>
+          <span class="verdict__sub" id="p2-verdict-sub">약정 24개월 중 12개월 사용 · 잔여 365일</span>
+        </div>
+
+        <dl class="kv">
+          <dt id="p2-base-label">지원금 합계</dt><dd id="p2-base">517,500원</dd>
+          <dt>적용 비율</dt><dd id="p2-ratio">66.4%</dd>
+          <dt>잔여 약정일</dt><dd id="p2-remain">365일</dd>
+          <dt>약정 경과</dt><dd id="p2-elapsed">약 12개월</dd>
+        </dl>
+
+        <p class="formula" id="p2-formula"></p>
+
+        <div class="chart">
+          <div id="p2-chart"></div>
+          <p class="chart__cap">개월별 예상 위약금 (현재 입력 기준)</p>
+        </div>
+
+        <p class="hint" id="p2-hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3 ============ -->
+  <section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+    <div class="panel__grid">
+      <div class="card">
+        <div class="card__title"><span class="dot" style="background:#f59e0b"></span>할부 조건 입력</div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p3-principal">할부 원금</label>
+            <span class="field__note">지원금을 뺀 기기값</span>
+          </div>
+          <div class="money money--tall">
+            <input class="money__in" id="p3-principal" data-money data-default="732500" value="732,500" inputmode="numeric" autocomplete="off">
+            <span class="money__unit">원</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-add="100000" data-target="p3-principal">+10만</button>
+            <button type="button" class="chip" data-add="500000" data-target="p3-principal">+50만</button>
+            <button type="button" class="chip" data-add="-100000" data-target="p3-principal">−10만</button>
+            <button type="button" class="chip" data-zero="p3-principal">지우기</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head"><span class="field__label" id="p3-months-label">할부 개월</span></div>
+          <div class="seg" id="p3-months" data-seg="p3-months" data-value="24" data-default="24" role="group" aria-labelledby="p3-months-label">
+            <button type="button" class="seg__btn" data-v="12" aria-pressed="false">12</button>
+            <button type="button" class="seg__btn" data-v="24" aria-pressed="true">24</button>
+            <button type="button" class="seg__btn" data-v="30" aria-pressed="false">30</button>
+            <button type="button" class="seg__btn" data-v="36" aria-pressed="false">36</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="p3-rate">연 이자율</label>
+            <span class="field__note">통신 3사 공통 5.9%</span>
+          </div>
+          <div class="money">
+            <input class="money__in" id="p3-rate" data-plain data-default="5.9" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="5.9">
+            <span class="money__unit">%</span>
+          </div>
+          <div class="quick">
+            <button type="button" class="chip" data-set-plain="5.9" data-target="p3-rate">5.9%</button>
+            <button type="button" class="chip" data-set-plain="0" data-target="p3-rate">무이자 0%</button>
+          </div>
+        </div>
+
+        <p class="hint">통신사 단말기 할부는 <strong>원리금균등 상환</strong> 방식이라 매달 청구액이 같습니다. 갚아 나갈수록 남은 원금이 줄어 이자도 함께 줄어듭니다.</p>
+      </div>
+
+      <div class="card card--result" id="result-3">
+        <div class="eyebrow">월 할부금 (원리금균등)</div>
+        <div class="verdict verdict--neutral">
+          <span class="verdict__label">매달 청구되는 단말기 할부금</span>
+          <strong class="verdict__num" id="p3-monthly">32,432원</strong>
+          <span class="verdict__sub" id="p3-summary">원금 732,500원 · 24개월 · 연 5.9%</span>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><div class="stat__k">총 할부이자</div><div class="stat__v" id="p3-interest">45,864원</div></div>
+          <div class="stat"><div class="stat__k">총 납부액</div><div class="stat__v" id="p3-total">778,364원</div></div>
+          <div class="stat stat--wide"><div class="stat__k">일시불로 살 때보다 더 내는 금액</div><div class="stat__v" id="p3-extra">45,864원</div></div>
+        </div>
+
+        <div class="splitbar" role="img" aria-label="총 납부액에서 원금과 이자가 차지하는 비율">
+          <span class="splitbar__a" id="p3-bar-principal" style="width:94%"></span>
+          <span class="splitbar__b" id="p3-bar-interest" style="width:6%"></span>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#3b82f6"></i>원금</span>
+          <span><i class="dot" style="background:#f59e0b"></i>이자 비중 <b id="p3-pct" style="color:var(--text-2);font-weight:700">5.9%</b></span>
+        </div>
+
+        <div class="section-title">개월 수별 비교 (같은 원금·이자율)</div>
+        <table class="table table--p3">
+          <caption class="sr-only">할부 개월 수별 월 납부액, 총 납부액, 총 이자</caption>
+          <thead><tr><th scope="col">개월</th><th scope="col">월 납부</th><th scope="col">총 이자</th></tr></thead>
+          <tbody id="p3-tbody"></tbody>
+        </table>
+        <p class="hint">할부 기간을 늘리면 월 부담은 줄지만 총 이자는 늘어납니다. 개통한 달 안에 남은 금액을 한 번에 내면 그 뒤로는 이자가 붙지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 공통 안내 ============ -->
+  <section class="card guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">계산 기준과 꼭 알아둘 점</h2>
+    <p>이 계산기는 2026년 12월 기준 통신 3사(SKT·KT·LG U+)의 공개된 안내를 바탕으로 만든 <strong>참고용 계산기</strong>입니다. 실제 청구 금액은 가입 시점의 조건, 요금제 변경, 일시정지 이력에 따라 달라집니다.</p>
+
+    <h3>1. 공시지원금 vs 선택약정 25%</h3>
+    <p>공시지원금은 기기값에서 바로 깎아 주는 돈이고, 선택약정은 매달 요금의 25%를 할인해 주는 제도입니다. 통신사 공시지원금과 선택약정 25%는 함께 받을 수 없어 하나를 골라야 하지만, <strong>매장 추가지원금은 어느 쪽으로 개통해도 받을 수 있습니다.</strong> 판단 기준은 <strong>24개월 동안 실제로 내는 총액</strong>입니다.</p>
+    <ul>
+      <li>공시지원금 개통 = 통신사 공시지원금 + 매장 추가지원금. 2025년 7월 단통법 폐지로 추가지원금 상한이 없어졌고, 매장이 자율로 정합니다.</li>
+      <li>선택약정 25% = 월 요금제의 25% × 약정 개월 수만큼 요금이 줄어듭니다. 여기에 매장 추가지원금을 받으면 그만큼 단말기 원금이 빠지고, 할부로 사면 할부이자도 줄어듭니다. 위 입력 화면의 ‘선택약정에도 동일 적용’이 기본으로 켜져 있는 이유입니다.</li>
+      <li>간단한 판단법: 지원금 합계가 <strong>월 요금제 × 6</strong>보다 크면 공시지원금, 작으면 선택약정이 유리한 경우가 많습니다. 다만 6개월 이후 요금제를 낮추는 실제 조건에서는 위 입력 화면의 ‘6개월 후 요금제 변경 반영’을 켜고 비교하세요.</li>
+    </ul>
+
+    <h3>2. 해지 위약금(반환금)</h3>
+    <p>약정 중간에 해지하거나 번호이동하면 이미 받은 혜택의 일부를 돌려줘야 합니다. 2025년 7월 단말기유통법 폐지 이후 가입분은 계약서의 조건이 우선이므로, 아래 산식은 <strong>기존 공시지원금·선택약정 약정의 일반적인 구조</strong>로 이해해 주세요.</p>
+    <ul>
+      <li>공시지원금: <strong>지원금 합계(공시지원금 + 매장 추가지원금)</strong> × 잔여 약정일 ÷ (약정일 − 180일). 180일 이내 해지하면 전액 반환.</li>
+      <li>선택약정 25%: 누적 할인액 × 잔여 약정일 ÷ (약정일 − 180일). 24개월 약정은 6개월, 12개월 약정은 90일 이내 해지 시 전액 반환.</li>
+      <li>누적 할인이 쌓이는 만큼 반환금은 24개월 약정 기준 12개월 무렵에 가장 커졌다가 줄어듭니다.</li>
+      <li>기기 할부 잔금은 위약금과 별개로 계속 남습니다.</li>
+      <li>매장에서 지원받은 추가지원금 역시 공시지원금 약정 해지 시 반환금에 합산 청구됩니다. 탭 2에서 공시지원금과 추가지원금을 따로 넣으면 자동으로 합산해 계산합니다.</li>
+    </ul>
+
+    <h3>3. 단말기 할부이자</h3>
+    <p>통신 3사 모두 연 5.9%의 할부이자를 <strong>원리금균등 상환</strong> 방식으로 적용합니다. 매달 내는 금액은 같지만, 초기에는 이자 비중이 크고 후반에는 원금 비중이 커집니다. 일시불로 사면 이자가 없습니다.</p>
+
+    <h3>4. 6개월 이후 요금제 변경과 18개월 선택약정 전환</h3>
+    <p>공시지원금과 선택약정 모두 <strong>개통 후 6개월</strong>은 가입한 요금제를 유지해야 합니다. 7개월 차부터 내릴 수 있는 하한선은 다음과 같습니다(2026년 12월 기준, 프로모션에 따라 달라질 수 있음).</p>
+    <ul>
+      <li><strong>공시지원금</strong>: 6개월 유지 후 통신사별 최저 요금제까지 낮출 수 있고, 그보다 낮은 요금제로 바꾸면 위약금이 발생합니다. <strong>SKT 42,000원 · KT 47,000원 · LG U+ 47,000원</strong></li>
+      <li><strong>시니어·키즈 요금제 하한</strong>: SKT는 시니어·키즈도 <strong>42,000원</strong>까지, KT는 시니어 <strong>45,000원</strong>·키즈 <strong>47,000원</strong>까지, LG U+는 시니어 <strong>33,000원</strong>·키즈 <strong>29,000원</strong>까지 6개월 이후에도 위약금 없이 쓸 수 있습니다. 위 입력 화면의 ‘요금제 유형’에서 일반·시니어·키즈를 고르면 하한이 바뀝니다.</li>
+      <li><strong>선택약정 25%</strong>: 6개월 유지 후에는 가장 낮은 요금제로 바꿔도 약정이 유지되고, 바꾼 요금제의 25%를 계속 할인받습니다.</li>
+      <li><strong>18개월 선택약정 전환</strong>: SKT와 LG U+는 공시지원금으로 개통했어도 18개월이 지나면 남은 6개월(19~24개월)을 선택약정 25%로 전환해 가입할 수 있습니다. KT는 적용되지 않습니다.</li>
+      <li>그래서 실제 총액은 <strong>1~6개월</strong>, <strong>7~18개월</strong>, (전환 시) <strong>19~24개월</strong>로 나눠 계산해야 맞습니다. 위 입력 화면의 ‘6개월 후 요금제 변경 반영’을 켜면 이 방식으로 계산합니다.</li>
+      <li>6개월 이내에 요금제를 낮추면 지원금 반환·할인 중단 조건이 붙을 수 있으니 계약서를 확인하세요.</li>
+    </ul>
+
+    <details class="faq">
+      <summary>매장 추가지원금에 상한이 있나요?</summary>
+      <p>없습니다. 예전 단말기유통법에서는 판매점이 공시지원금의 최대 15%까지만 추가로 지원할 수 있었지만, 2025년 7월 22일 단통법이 폐지되면서 사전 공시 의무와 추가지원금 상한이 사라졌습니다. 지금은 매장이 자율로 정하므로 계약서에 적힌 지원금 총액을 그대로 넣으면 됩니다. 매장 추가지원금이 출고가보다 큰 경우 이 계산기는 단말기 원금을 0원으로 처리합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>선택약정으로 개통해도 기기값이 할인되나요?</summary>
+      <p>됩니다. 예전 단통법에서는 선택약정(요금할인)을 고르면 판매점 추가지원금을 받을 수 없었지만, 2025년 7월 22일 폐지 이후에는 그 제한이 없습니다. 선택약정으로 개통해도 매장 추가지원금을 받을 수 있고, 그 금액만큼 단말기 원금이 줄어 할부이자도 함께 줄어듭니다. 이 계산기는 ‘선택약정에도 동일 적용’을 기본으로 켜 두고, 매장마다 조건이 다를 때는 토글을 끄고 선택약정 금액을 따로 넣을 수 있게 했습니다.</p>
+    </details>
+    <details class="faq">
+      <summary>18개월 후 선택약정 전환이 뭔가요?</summary>
+      <p>SKT와 LG U+에서 공시지원금으로 개통한 경우, 18개월이 지난 뒤 남은 6개월(19~24개월)은 선택약정 25% 요금할인으로 전환해 가입할 수 있는 제도입니다. 지원금 반환 없이 남은 기간 요금을 25% 할인받습니다. KT는 이 전환이 적용되지 않아 계산기에서도 7~24개월 전체를 할인 없이 계산합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>12개월 약정이 유리한가요?</summary>
+      <p>선택약정은 12개월 약정도 고를 수 있고, 할인율은 24개월과 같은 25%입니다. 1년 뒤 기기를 바꾸거나 통신사를 옮길 가능성이 있다면 12개월 약정의 위약금이 절반 수준이라 유리합니다. 다만 만료 후 재약정하지 않으면 할인이 멈추므로 만료일을 꼭 확인하세요.</p>
+    </details>
+    <details class="faq">
+      <summary>계산 결과와 실제 청구서가 다른 이유는?</summary>
+      <p>요금제를 중간에 바꾸면 할인액과 위약금 기준이 달라지고, 일시정지 기간은 약정 기간에서 제외됩니다. 결합할인·복지할인·프로모션이 적용되면 실제 요금도 달라집니다. 최종 금액은 통신사 고객센터(114)나 스마트초이스에서 확인하세요.</p>
+    </details>
+    <details class="faq">
+      <summary>입력한 정보는 어디에 저장되나요?</summary>
+      <p>모든 계산은 이 브라우저 안에서만 이루어집니다. 입력값은 다음에 열었을 때 편하게 쓰실 수 있도록 브라우저 저장소(localStorage)에만 남고, 서버로 전송되거나 수집되지 않습니다. ‘입력 초기화’를 누르면 저장된 값도 지워집니다.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p><strong>참고용 계산기입니다.</strong> 실제 납부액과 위약금은 통신사 약관, 가입 시점, 요금제 변경 및 일시정지 이력에 따라 달라질 수 있습니다. 계약 전 통신사 고객센터(114) 또는 스마트초이스에서 최종 금액을 확인하세요.</p>
+    <p>입력값은 이 브라우저에만 저장되며 서버로 전송되지 않습니다. · 2026년 12월 기준 요금·제도 반영</p>
+    <p>© 2026 휴대폰 요금 계산기</p>
+  </div>
+</footer>
+
+<div class="mini-bar" id="miniBar" aria-hidden="true">
+  <div class="mini-bar__txt">
+    <div class="mini-bar__k" id="mb-k">공시지원금이 69,000원 유리</div>
+    <div class="mini-bar__v" id="mb-v">공시 1,959,500원 · 선약 2,028,500원</div>
+  </div>
+  <button type="button" class="mini-bar__btn" id="mb-btn">결과 보기</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript style="display:block;padding:16px;background:#fff3cd;color:#664d03;font-size:13px">계산을 하려면 자바스크립트를 켜 주세요. 결과 없이 입력 화면만 보입니다.</noscript>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"휴대폰 요금 계산기","applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"ko","description":"공시지원금과 선택약정 25%의 24개월 총 납부액 비교, 해지 위약금, 단말기 할부이자를 계산합니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= calc core (unit tested) ================= */
+  // calc-core:start
+  function toNum(v, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return typeof fallback === 'number' ? fallback : 0;
+    return n;
+  }
+
+  function clampNum(v, min, max) {
+    var n = toNum(v, 0);
+    if (typeof min === 'number' && n < min) n = min;
+    if (typeof max === 'number' && n > max) n = max;
+    return n;
+  }
+
+  /* 원리금균등 월 납부액: P * r / (1 - (1+r)^-n) */
+  function monthlyPayment(principal, months, annualRate) {
+    principal = Math.max(0, toNum(principal, 0));
+    months = Math.floor(toNum(months, 0));
+    annualRate = Math.max(0, toNum(annualRate, 0));
+    if (months <= 0) return principal;
+    var r = annualRate / 12;
+    if (r === 0) return principal / months;
+    var f = Math.pow(1 + r, months);
+    return (principal * r * f) / (f - 1);
+  }
+
+  function installmentPlan(principal, months, annualRate) {
+    principal = Math.max(0, toNum(principal, 0));
+    months = Math.floor(toNum(months, 0));
+    var monthly = monthlyPayment(principal, months, annualRate);
+    var total = monthly * Math.max(0, months);
+    return {
+      principal: principal,
+      months: months,
+      monthly: monthly,
+      total: total,
+      interest: Math.max(0, total - principal)
+    };
+  }
+
+  function contractDays(termMonths) { return toNum(termMonths, 24) === 12 ? 365 : 730; }
+  function graceDays(termMonths) { return toNum(termMonths, 24) === 12 ? 90 : 180; }
+
+  /* 공시지원금 반환금: 180일(12개월 약정은 90일) 이내 전액, 이후 잔여일 비례 */
+  function subsidyReturn(support, usedDays, termMonths) {
+    var total = contractDays(termMonths);
+    var grace = graceDays(termMonths);
+    support = Math.max(0, toNum(support, 0));
+    var used = clampNum(usedDays, 0, total);
+    var remaining = total - used;
+    var ratio;
+    if (used >= total) ratio = 0;
+    else if (used <= grace) ratio = 1;
+    else ratio = remaining / (total - grace);
+    return {
+      base: support,
+      ratio: ratio,
+      penalty: support * ratio,
+      usedDays: used,
+      remaining: remaining,
+      totalDays: total,
+      graceDays: grace,
+      termMonths: toNum(termMonths, 24)
+    };
+  }
+
+  /* 선택약정 할인반환금: 누적 할인액 × 잔여일/(약정일-180일), 6개월(12개월 약정은 90일) 이내 전액 */
+  function selectiveReturn(monthlyDiscount, usedDays, termMonths) {
+    var total = contractDays(termMonths);
+    var grace = graceDays(termMonths);
+    var term = toNum(termMonths, 24);
+    monthlyDiscount = Math.max(0, toNum(monthlyDiscount, 0));
+    var used = clampNum(usedDays, 0, total);
+    var monthsUsed = used / (total / term);
+    var accumulated = monthlyDiscount * Math.min(monthsUsed, term);
+    var remaining = total - used;
+    var ratio;
+    if (used >= total) ratio = 0;
+    else if (used <= grace) ratio = 1;
+    else ratio = remaining / (total - grace);
+    return {
+      accumulated: accumulated,
+      monthsUsed: monthsUsed,
+      ratio: ratio,
+      penalty: accumulated * ratio,
+      usedDays: used,
+      remaining: remaining,
+      totalDays: total,
+      graceDays: grace,
+      termMonths: term
+    };
+  }
+
+  /* ===== 6개월 요금제 변경 / 18개월 선택약정 전환 규칙 (2026-12 기준) ===== */
+  var CHANGE_KEEP_MONTHS = 6;          // 공시·선약 모두 1~6개월은 가입 요금제 유지
+  var SWITCH_MONTH = 19;               // SKT·LG U+ 공시 개통 시 19개월 차부터 선약 25% 전환
+  var SWITCH_MONTHS = 6;               // 19~24개월 6개월 할인
+  /* 공시지원금 6개월 이후 요금제 하한 (2026-12 매장 실전 기준)
+     - 일반: SKT 42,000 / KT 47,000 / LG U+ 47,000
+     - 시니어·키즈: SKT 시니어·키즈 42,000 / KT 시니어 45,000 · 키즈 47,000 / LG U+ 시니어 33,000 · 키즈 29,000
+     이보다 낮은 요금제로 바꾸면 위약금(지원금 반환)이 발생한다. */
+  var CARRIER_FLOORS = { skt: 42000, kt: 47000, lgu: 47000 };
+  var CARRIER_EXCEPTION_FLOORS = { skt: { senior: 42000, kids: 42000 }, kt: { senior: 45000, kids: 47000 }, lgu: { senior: 33000, kids: 29000 } };
+  var CARRIER_NAMES = { skt: 'SKT', kt: 'KT', lgu: 'LG U+' };
+  var PLAN_KIND_NAMES = { normal: '일반', senior: '시니어', kids: '키즈' };
+
+  /* 통신사·요금제 유형별 하한. floor가 null이면 확정 금액이 없어 직접 입력해야 한다. */
+  function carrierFloorInfo(carrier, kind) {
+    var base = CARRIER_FLOORS[carrier] || null;
+    var exception = kind === 'senior' || kind === 'kids';
+    var floor = base;
+    if (exception) {
+      var ex = CARRIER_EXCEPTION_FLOORS[carrier];
+      floor = ex && ex[kind] ? ex[kind] : null;
+    }
+    return { base: base, exception: exception, floor: floor };
+  }
+
+  function positiveOr(n, fallback) { return n > 0 ? n : fallback; }
+
+  /* 공시지원금 vs 선택약정 25% 약정기간 총액 비교
+     o.change6     : 1~6개월 유지 요금제 → 7개월~약정끝은 바꾼 요금제로 계산
+     o.switch18    : 24개월 약정 + SKT/LG U+ 이면 19~24개월은 공시 쪽도 25% 할인
+     o.extraSelSame: 매장 추가지원금을 선택약정 개통에도 똑같이 적용 (기본 true · 단통법 폐지 이후)
+     o.extraSel    : 매장 추가지원금을 공시와 다르게 줄 때 선택약정 쪽 금액 (extraSelSame=false) */
+  function comparePlans(o) {
+    var subsidy = Math.max(0, toNum(o.subsidy, 0));
+    var extra = Math.max(0, toNum(o.extra, 0));
+    var extraSelSame = o.extraSelSame === undefined ? true : !!o.extraSelSame;
+    var extraSel = extraSelSame ? extra : Math.max(0, toNum(o.extraSel, 0));
+    var support = subsidy + extra;          // 공시지원금 개통: 통신사 공시 + 매장 추가지원금
+    var supportSel = extraSel;              // 선택약정 개통: 매장 추가지원금(단말기 할인)
+    var price = Math.max(0, toNum(o.price, 0));
+    var fee = Math.max(0, toNum(o.fee, 0));
+    var term = toNum(o.termMonths, 24) === 12 ? 12 : 24;
+    var instMonths = Math.floor(toNum(o.installmentMonths, 0));
+    var rate = o.useInterest ? Math.max(0, toNum(o.annualRate, 0)) : 0;
+    var netDevice = Math.max(0, price - support);
+    var netDeviceSel = Math.max(0, price - supportSel);
+    var carrier = String(o.carrier || '');
+
+    var change6 = !!o.change6 && term > CHANGE_KEEP_MONTHS;
+    var keepMonths = change6 ? CHANGE_KEEP_MONTHS : term;
+    var restMonths = term - keepMonths;
+    var feeSubAfter = change6 ? positiveOr(toNum(o.feeSubAfter, fee), fee) : fee;
+    var feeSelAfter = change6 ? positiveOr(toNum(o.feeSelAfter, fee), fee) : fee;
+
+    /* SKT·LG U+ · 24개월 약정일 때만 19~24개월 선약 전환 할인 적용 */
+    var switch18 = change6 && term === 24 && !!o.switch18 &&
+      (carrier === 'skt' || carrier === 'lgu');
+    var switchMonths = switch18 ? SWITCH_MONTHS : 0;
+    var plainRest = restMonths - switchMonths;
+
+    var planSub = installmentPlan(netDevice, instMonths, rate);
+    var planSel = installmentPlan(netDeviceSel, instMonths, rate);
+
+    var deviceSub = instMonths > 0 ? planSub.total : netDevice;
+    var deviceSel = instMonths > 0 ? planSel.total : netDeviceSel;
+    var interestSub = instMonths > 0 ? planSub.interest : 0;
+    var interestSel = instMonths > 0 ? planSel.interest : 0;
+
+    var feeSubFirst = fee * keepMonths;
+    var feeSubMid = feeSubAfter * plainRest;            // 7~18개월(또는 전환 없으면 7~24개월)
+    var feeSubLast = feeSubAfter * 0.75 * switchMonths; // 19~24개월 선약 25% 전환
+    var feeSelFirst = fee * keepMonths;
+    var feeSelRest = feeSelAfter * restMonths;
+    var feeSelRaw = feeSelFirst + feeSelRest;
+    var feeSub = feeSubFirst + feeSubMid + feeSubLast;
+    var feeSel = feeSelRaw * 0.75;
+    var discount = feeSelRaw * 0.25;
+
+    var totalSub = deviceSub + feeSub;
+    var totalSel = deviceSel + feeSel;
+    var diff = Math.abs(totalSub - totalSel);
+    var winner = Math.abs(totalSub - totalSel) < 1 ? 'tie' : (totalSub < totalSel ? 'sub' : 'sel');
+
+    /* 6개월 변경 모드의 손익분기: 초기 6개월 요금제가 이보다 낮으면 공시, 높으면 선약 */
+    var breakevenFirstFee = 0;
+    if (change6) {
+      var devGap = deviceSel - deviceSub;
+      var subCoef = plainRest + 0.75 * switchMonths;   // 18개월 전체 할인 적용 여부 반영
+      breakevenFirstFee = (devGap + 0.75 * feeSelAfter * restMonths - feeSubAfter * subCoef) / (0.25 * keepMonths);
+    }
+
+    return {
+      price: price,
+      subsidy: subsidy,
+      extra: extra,
+      extraSelSame: extraSelSame,
+      extraSel: extraSel,
+      support: support,
+      supportSel: supportSel,
+      carrier: carrier,
+      fee: fee,
+      feeSubAfter: feeSubAfter,
+      feeSelAfter: feeSelAfter,
+      change6: change6,
+      switch18: switch18,
+      keepMonths: keepMonths,
+      restMonths: restMonths,
+      plainRest: plainRest,
+      switchMonths: switchMonths,
+      termMonths: term,
+      installmentMonths: instMonths,
+      netDevice: netDevice,
+      netDeviceSel: netDeviceSel,
+      deviceSub: deviceSub,
+      deviceSel: deviceSel,
+      interestSub: interestSub,
+      interestSel: interestSel,
+      feeSubFirst: feeSubFirst,
+      feeSubMid: feeSubMid,
+      feeSubLast: feeSubLast,
+      feeSelFirst: feeSelFirst,
+      feeSelRest: feeSelRest,
+      feeSub: feeSub,
+      feeSel: feeSel,
+      feeSelRaw: feeSelRaw,
+      discount: discount,
+      totalSub: totalSub,
+      totalSel: totalSel,
+      diff: diff,
+      winner: winner,
+      monthlySub: totalSub / term,
+      monthlySel: totalSel / term,
+      monthlyDeviceSub: instMonths > 0 ? planSub.monthly : 0,
+      monthlyDeviceSel: instMonths > 0 ? planSel.monthly : 0,
+      monthlyFeeSub1: fee,
+      monthlyFeeSel1: fee * 0.75,
+      monthlyFeeSub2: feeSubAfter,
+      monthlyFeeSel2: feeSelAfter * 0.75,
+      monthlyFeeSub3: feeSubAfter * 0.75,
+      /* 손익분기 요금제: 공시 쪽이 더 깎아 준 기기값 차액을 25% 할인으로 메우는 요금제
+         (지원금 차액) ÷ (요금제 × 25% × 약정 개월) */
+      breakevenFee: Math.max(0, support - supportSel) / (0.25 * term),
+      breakevenFirstFee: breakevenFirstFee
+    };
+  }
+  // calc-core:end
+
+  /* ================= helpers ================= */
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function setText(id, txt) { var el = $(id); if (el) el.textContent = txt; }
+  function fmt(n) {
+    if (!isFinite(n)) return '0';
+    var neg = n < 0;
+    var s = Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + s;
+  }
+  function won(n) { return fmt(n) + '원'; }
+  function shortWon(n) {
+    if (n >= 100000000) return String(Math.round(n / 10000000) / 10) + '억';
+    if (n >= 10000) return Math.round(n / 10000) + '만';
+    return fmt(n);
+  }
+  function pctStr(r) {
+    var v = Math.round(r * 1000) / 10;
+    return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + '%';
+  }
+  function money(id) {
+    var el = $(id);
+    if (!el) return 0;
+    return parseFloat(el.dataset.value || '0') || 0;
+  }
+  function plain(id) {
+    var el = $(id);
+    if (!el) return 0;
+    return parseFloat(el.value || '0') || 0;
+  }
+  function segVal(id) {
+    var el = $(id);
+    return el ? String(el.dataset.value) : '';
+  }
+
+  var STORE_KEY = 'phoneCalc.v1';
+  var activeTab = '1';
+  var resultVisible = false;
+  var lastTermForChips = 0;
+  var lastTotalDays = 0;
+
+  /* ================= storage ================= */
+  function saveState() {
+    try {
+      var s = { v: 2 };
+      qsa('input[data-money]').forEach(function (i) { s[i.id] = i.dataset.value || ''; });
+      qsa('input[data-plain]').forEach(function (i) { s[i.id] = i.value; });
+      qsa('input[type=checkbox]').forEach(function (i) { s[i.id] = !!i.checked; });
+      qsa('[data-seg]').forEach(function (seg) { s['seg:' + seg.id] = String(seg.dataset.value); });
+      localStorage.setItem(STORE_KEY, JSON.stringify(s));
+    } catch (e) { /* 저장소를 쓸 수 없는 환경 */ }
+  }
+
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var s;
+    try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s) return;
+    qsa('input[data-money]').forEach(function (i) {
+      if (typeof s[i.id] === 'string' && s[i.id] !== '') setMoney(i, s[i.id]);
+    });
+    qsa('input[data-plain]').forEach(function (i) {
+      if (typeof s[i.id] !== 'undefined' && s[i.id] !== '') i.value = s[i.id];
+    });
+    qsa('input[type=checkbox]').forEach(function (i) {
+      if (typeof s[i.id] === 'boolean') i.checked = s[i.id];
+    });
+    qsa('[data-seg]').forEach(function (seg) {
+      var k = 'seg:' + seg.id;
+      if (typeof s[k] !== 'undefined' && s[k] !== '') setSeg(seg, s[k]);
+    });
+    /* 2026-12-03 하한 기준 변경: 예전 기본값이 남아 있으면 새 하한으로 옮긴다 */
+    if (s.v === 1 && String(s['p1-fee-sub2']) === '49000' && String(s['seg:p1-carrier'] || 'skt') === 'skt') {
+      setMoney($('p1-fee-sub2'), '42000');
+    }
+    if (s.v === 1 && String(s['p1-fee-sub2']) === '50000' && String(s['seg:p1-carrier']) === 'kt') {
+      setMoney($('p1-fee-sub2'), '47000');
+    }
+  }
+
+  /* ================= money inputs ================= */
+  function digitsOf(str) { return String(str == null ? '' : str).replace(/[^0-9]/g, ''); }
+
+  function setMoney(el, raw) {
+    var d = digitsOf(raw);
+    if (d === '') { el.dataset.value = ''; el.value = ''; return; }
+    d = d.replace(/^0+(?=\d)/, '').slice(0, 12);
+    el.dataset.value = d;
+    el.value = fmt(parseFloat(d));
+  }
+
+  function initMoneyInputs() {
+    qsa('input[data-money]').forEach(function (el) {
+      setMoney(el, el.dataset.default || el.value || '0');
+      el.addEventListener('input', function () {
+        setMoney(el, el.value);
+        onUserInput();
+      });
+      el.addEventListener('blur', function () {
+        if (el.dataset.value === '') setMoney(el, '0');
+        onUserInput();
+      });
+    });
+    qsa('input[data-plain]').forEach(function (el) {
+      el.addEventListener('input', function () { onUserInput(); });
+      el.addEventListener('change', function () { onUserInput(); });
+    });
+  }
+
+  /* ================= segmented controls ================= */
+  function setSeg(seg, value) {
+    var found = false;
+    qsa('button[data-v]', seg).forEach(function (b) {
+      var on = String(b.dataset.v) === String(value);
+      if (on) found = true;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (found) seg.dataset.value = String(value);
+  }
+
+  function initSegs() {
+    qsa('[data-seg]').forEach(function (seg) {
+      setSeg(seg, seg.dataset.default || seg.dataset.value);
+      seg.addEventListener('click', function (e) {
+        if (!e.target || typeof e.target.closest !== 'function') return;
+        var b = e.target.closest('button[data-v]');
+        if (!b || !seg.contains(b)) return;
+        setSeg(seg, b.dataset.v);
+        onUserInput();
+      });
+    });
+  }
+
+  /* ================= quick buttons ================= */
+  function bumpMoney(id, delta) {
+    var el = $(id);
+    if (!el) return;
+    var cur = parseFloat(el.dataset.value || '0') || 0;
+    setMoney(el, String(Math.max(0, cur + delta)));
+    onUserInput();
+  }
+
+  function setMoneyTo(id, value) {
+    var el = $(id);
+    if (!el) return;
+    setMoney(el, String(Math.max(0, value)));
+    onUserInput();
+  }
+
+  function initQuick() {
+    document.addEventListener('click', function (e) {
+      if (!e.target || typeof e.target.closest !== 'function') return;
+      var b = e.target.closest('[data-add],[data-zero],[data-set],[data-set-plain]');
+      if (!b) return;
+      var id = b.dataset.target || b.dataset.zero;
+      if (b.hasAttribute('data-add')) bumpMoney(id, parseFloat(b.dataset.add) || 0);
+      else if (b.hasAttribute('data-zero')) { setMoneyTo(id, 0); }
+      else if (b.hasAttribute('data-set')) { setMoneyTo(id, parseFloat(b.dataset.set) || 0); }
+      else if (b.hasAttribute('data-set-plain')) {
+        var el = $(id);
+        if (el) { el.value = b.dataset.setPlain; onUserInput(); }
+      }
+    });
+
+    $('p2-fee-auto').addEventListener('click', function () {
+      setMoneyTo('p2-amount', Math.round(money('p2-fee') * 0.25));
+      toast('월 요금제의 25%를 할인액으로 넣었어요');
+    });
+  }
+
+  /* ================= tabs ================= */
+  function activateTab(n, focus) {
+    activeTab = n;
+    qsa('.tab').forEach(function (t) {
+      var on = t.dataset.tab === n;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    qsa('.panel').forEach(function (p) {
+      p.hidden = p.id !== 'panel-' + n;
+    });
+    updateMiniBar();
+  }
+
+  function initTabs() {
+    qsa('.tab').forEach(function (t) {
+      t.addEventListener('click', function () { activateTab(t.dataset.tab); });
+      t.addEventListener('keydown', function (e) {
+        var keys = { ArrowRight: 1, ArrowLeft: -1 };
+        if (e.key in keys) {
+          e.preventDefault();
+          var list = qsa('.tab');
+          var i = list.indexOf(t);
+          var next = list[(i + keys[e.key] + list.length) % list.length];
+          activateTab(next.dataset.tab, true);
+        } else if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault();
+          var ls = qsa('.tab');
+          activateTab((e.key === 'Home' ? ls[0] : ls[ls.length - 1]).dataset.tab, true);
+        }
+      });
+    });
+  }
+
+  /* ================= tab 1 ================= */
+  function readP1() {
+    return {
+      price: money('p1-price'),
+      subsidy: money('p1-sub'),
+      extra: money('p1-extra'),
+      extraSelSame: $('p1-extra-sel-same').checked,
+      extraSel: money('p1-extra-sel'),
+      fee: money('p1-fee'),
+      change6: $('p1-change6').checked,
+      feeSubAfter: money('p1-fee-sub2'),
+      planKind: segVal('p1-plankind') || 'normal',
+      feeSelAfter: money('p1-fee-sel2'),
+      switch18: $('p1-switch18').checked,
+      carrier: segVal('p1-carrier') || 'skt',
+      termMonths: parseInt(segVal('p1-term'), 10) || 24,
+      installmentMonths: parseInt(segVal('p1-inst'), 10) || 0,
+      useInterest: $('p1-interest').checked,
+      annualRate: 0.059
+    };
+  }
+
+  /* 월 납부 요약 셀: 요금 + (할부면 단말기 포함 금액) */
+  function monthCell(feePerMonth, deviceMonthly) {
+    return '월 ' + won(feePerMonth) +
+      '<span class="t-sub">' + (deviceMonthly > 0 ? '단말기 포함 ' + won(feePerMonth + deviceMonthly) : '단말기 일시불') + '</span>';
+  }
+
+  /* 통신사 하한선을 6개월 후 공시 요금제에 바로 넣기 */
+  function applyCarrierFloor() {
+    var c = segVal('p1-carrier');
+    var kind = segVal('p1-plankind') || 'normal';
+    var kindName = PLAN_KIND_NAMES[kind] || '일반';
+    var fi = carrierFloorInfo(c, kind);
+    if (!fi.base) return;
+    if (!fi.floor) {
+      onUserInput();
+      toast(CARRIER_NAMES[c] + ' ' + kindName + ' 예외 · 하한 금액을 직접 입력하세요');
+      return;
+    }
+    setMoney($('p1-fee-sub2'), String(fi.floor));
+    onUserInput();
+    toast(CARRIER_NAMES[c] + ' ' + (kind === 'normal' ? '' : kindName + ' ') + '최저 요금제 ' + won(fi.floor) + '을 넣었어요');
+  }
+
+  function renderP1() {
+    var o = readP1();
+    var r = comparePlans(o);
+    var t = r.termMonths;
+    var change = r.change6;
+    var carrierName = CARRIER_NAMES[o.carrier] || '';
+
+    /* --- 입력 화면: 라벨과 추가 입력 노출 --- */
+    $('p1-fee2-wrap').hidden = !o.change6;
+    $('p1-extra-sel-field').hidden = o.extraSelSame;
+    $('p1-extra-sel-same-wrap').classList.toggle('is-off', !o.extraSelSame);
+    setText('p1-fee-label', o.change6 ? '초기 6개월 요금제' : '월 요금제');
+    setText('p1-fee-note', o.change6 ? '1~6개월 이 요금제 유지' : '부가세 포함 월정액');
+    $('p1-change6-wrap').classList.toggle('is-off', !o.change6);
+
+    var switchAvailable = o.change6 && t === 24 && (o.carrier === 'skt' || o.carrier === 'lgu');
+    $('p1-switch18').disabled = !switchAvailable;
+    $('p1-switch18-wrap').classList.toggle('is-off', !switchAvailable);
+    var note = '';
+    if (o.change6) {
+      if (o.carrier === 'kt') note = 'KT는 공시지원금 개통 후 선택약정 전환이 적용되지 않아 7~24개월 모두 할인 없이 계산합니다.';
+      else if (t === 12) note = '18개월 후 전환은 24개월 약정에서만 적용됩니다.';
+      else if (o.carrier === 'custom') note = '통신사를 선택하면 18개월 후 전환 여부를 자동으로 판단합니다.';
+    }
+    $('p1-switch18-note').textContent = note;
+    $('p1-switch18-note').hidden = !note;
+    /* --- 6개월 후 공시 요금제: 통신사·요금제 유형별 하한과 위약금 경고 --- */
+    var kindName = PLAN_KIND_NAMES[o.planKind] || '일반';
+    var fi = carrierFloorInfo(o.carrier, o.planKind);
+    $('p1-plankind-field').hidden = !carrierName;
+
+    var floorNote;
+    if (!carrierName) floorNote = '직접 입력';
+    else if (fi.floor) floorNote = carrierName + (o.planKind === 'normal' ? '' : ' ' + kindName) + ' 최저 ' + won(fi.floor);
+    else floorNote = carrierName + ' ' + kindName + ' 예외 적용';
+    setText('p1-fee-sub2-note', floorNote);
+
+    var floorWarn = '';
+    if (o.change6 && carrierName && fi.floor && o.feeSubAfter > 0 && o.feeSubAfter < fi.floor) {
+      floorWarn = carrierName + (o.planKind === 'normal' ? '' : ' ' + kindName) + ' 공시지원금 개통은 6개월 이후 ' +
+        won(fi.floor) + ' 미만 요금제로 낮추면 위약금(지원금 반환)이 발생합니다. 입력한 요금제는 ' + won(o.feeSubAfter) + '입니다.';
+    }
+    $('p1-floor-warn').textContent = floorWarn;
+    $('p1-floor-warn').hidden = !floorWarn;
+
+    var floorTip = '';
+    var ex = CARRIER_EXCEPTION_FLOORS[o.carrier];
+    if (o.change6 && carrierName) {
+      if (o.planKind !== 'normal' && fi.floor && fi.floor === fi.base) {
+        floorTip = carrierName + '는 ' + kindName + ' 요금제도 일반과 같이 ' + won(fi.floor) + '까지는 위약금 없이 내려갈 수 있습니다.';
+      } else if (o.planKind !== 'normal' && fi.floor) {
+        floorTip = carrierName + ' ' + kindName + ' 요금제는 예외가 적용되어 ' + won(fi.floor) + '까지는 위약금 없이 쓸 수 있습니다.';
+      } else if (o.planKind !== 'normal') {
+        floorTip = carrierName + '도 시니어·키즈 요금제는 하한 예외가 인정됩니다. 확정 금액은 통신사(114)에서 확인한 뒤 직접 입력하세요.';
+      } else if (ex) {
+        var exParts = [];
+        var allSame = true;
+        if (ex.senior) { exParts.push('시니어 ' + won(ex.senior)); if (ex.senior !== fi.base) allSame = false; }
+        if (ex.kids) { exParts.push('키즈 ' + won(ex.kids)); if (ex.kids !== fi.base) allSame = false; }
+        floorTip = allSame
+          ? carrierName + '는 시니어·키즈 요금제도 일반과 같은 ' + won(fi.base) + '까지 내려갈 수 있습니다.'
+          : carrierName + '는 ' + exParts.join(' · ') + '까지 내려갈 수 있습니다. 위의 요금제 유형을 고르면 하한이 바뀝니다.';
+      } else {
+        floorTip = carrierName + '도 시니어·키즈 요금제는 하한 예외가 인정됩니다. 요금제 유형을 고르면 안내가 바뀝니다.';
+      }
+    }
+    $('p1-floor-note').textContent = floorTip;
+    $('p1-floor-note').hidden = !floorTip;
+
+    /* --- 결론 --- */
+    setText('p1-verdict-label', t + '개월 총 납부액 기준');
+    var v = $('p1-verdict');
+    var main, sub, cls;
+    if (r.winner === 'sub') {
+      cls = 'verdict verdict--brand';
+      main = '공시지원금이 ' + won(r.diff) + ' 더 유리해요';
+    } else if (r.winner === 'sel') {
+      cls = 'verdict verdict--teal';
+      main = '선택약정 25%가 ' + won(r.diff) + ' 더 유리해요';
+    } else {
+      cls = 'verdict verdict--neutral';
+      main = '두 조건의 총액이 같아요';
+    }
+    sub = r.diff > 0
+      ? '월 평균 ' + won(r.diff / t) + ' 차이 · ' + won(r.totalSub) + ' vs ' + won(r.totalSel)
+      : '입력값을 바꾸면 바로 다시 계산됩니다';
+    v.className = cls;
+    setText('p1-verdict-main', main);
+    setText('p1-verdict-sub', sub);
+
+    setText('p1-total-sub', won(r.totalSub));
+    setText('p1-total-sel', won(r.totalSel));
+    var maxTotal = Math.max(r.totalSub, r.totalSel, 1);
+    $('p1-bar-sub').style.width = Math.max(6, (r.totalSub / maxTotal) * 100) + '%';
+    $('p1-bar-sel').style.width = Math.max(6, (r.totalSel / maxTotal) * 100) + '%';
+
+    /* --- 항목별 비교 표 --- */
+    var rows = '';
+    var devSubCell = won(r.deviceSub) + (r.installmentMonths > 0 ? '<span class="t-sub">원금 ' + won(r.netDevice) + '</span>' : '');
+    var devSelCell = won(r.deviceSel) + (r.installmentMonths > 0 ? '<span class="t-sub">원금 ' + won(r.netDeviceSel) + '</span>' : '');
+    rows += '<tr><th scope="row">단말기 납부액</th><td id="p1-td-dev-sub">' + devSubCell + '</td><td id="p1-td-dev-sel">' + devSelCell + '</td></tr>';
+    if (change) {
+      rows += '<tr><th scope="row">요금 1~' + r.keepMonths + '개월</th><td id="p1-td-fee1-sub">' + won(r.feeSubFirst) + '</td><td id="p1-td-fee1-sel">' + won(r.feeSelFirst * 0.75) + '</td></tr>';
+      var midEnd = r.switch18 ? (SWITCH_MONTH - 1) : t;
+      rows += '<tr><th scope="row">요금 ' + (r.keepMonths + 1) + '~' + midEnd + '개월</th><td id="p1-td-fee2-sub">' + won(r.feeSubMid) + '</td><td id="p1-td-fee2-sel">' + won(r.feeSelAfter * r.plainRest * 0.75) + '</td></tr>';
+      if (r.switch18) {
+        rows += '<tr><th scope="row">요금 ' + SWITCH_MONTH + '~' + t + '개월 <span class="t-sub">선약 25% 전환</span></th><td id="p1-td-fee3-sub">' + won(r.feeSubLast) + '</td><td id="p1-td-fee3-sel">' + won(r.feeSelAfter * r.switchMonths * 0.75) + '</td></tr>';
+      }
+      rows += '<tr><th scope="row">요금 합계</th><td id="p1-td-fee-sub">' + won(r.feeSub) + '</td><td id="p1-td-fee-sel">' + won(r.feeSel) + '</td></tr>';
+    } else {
+      rows += '<tr><th scope="row">요금 ' + t + '개월</th><td id="p1-td-fee1-sub">' + won(r.feeSub) + '</td><td id="p1-td-fee1-sel">' + won(r.feeSel) + '</td></tr>';
+    }
+    rows += '<tr><th scope="row">할부이자</th><td id="p1-td-int-sub">' + won(r.interestSub) + '</td><td id="p1-td-int-sel">' + won(r.interestSel) + '</td></tr>';
+    rows += '<tr class="is-total"><th scope="row">합계</th><td id="p1-td-total-sub">' + won(r.totalSub) + '</td><td id="p1-td-total-sel">' + won(r.totalSel) + '</td></tr>';
+    rows += '<tr><th scope="row">월 평균</th><td id="p1-td-month-sub">' + won(r.monthlySub) + '</td><td id="p1-td-month-sel">' + won(r.monthlySel) + '</td></tr>';
+    $('p1-tbody').innerHTML = rows;
+
+    /* --- 월 납부 요약 --- */
+    var mrows = '';
+    if (change) {
+      mrows += '<tr><th scope="row">1~' + r.keepMonths + '개월</th><td>' + monthCell(r.monthlyFeeSub1, r.monthlyDeviceSub) + '</td><td>' + monthCell(r.monthlyFeeSel1, r.monthlyDeviceSel) + '</td></tr>';
+      if (r.switch18) {
+        mrows += '<tr><th scope="row">7~' + (SWITCH_MONTH - 1) + '개월</th><td>' + monthCell(r.monthlyFeeSub2, r.monthlyDeviceSub) + '</td><td>' + monthCell(r.monthlyFeeSel2, r.monthlyDeviceSel) + '</td></tr>';
+        mrows += '<tr><th scope="row">' + SWITCH_MONTH + '~' + t + '개월 <span class="t-sub">선약 25% 전환</span></th><td>' + monthCell(r.monthlyFeeSub3, r.monthlyDeviceSub) + '</td><td>' + monthCell(r.monthlyFeeSel2, r.monthlyDeviceSel) + '</td></tr>';
+      } else {
+        mrows += '<tr><th scope="row">' + (r.keepMonths + 1) + '~' + t + '개월</th><td>' + monthCell(r.monthlyFeeSub2, r.monthlyDeviceSub) + '</td><td>' + monthCell(r.monthlyFeeSel2, r.monthlyDeviceSel) + '</td></tr>';
+      }
+    } else {
+      mrows += '<tr><th scope="row">1~' + t + '개월</th><td>' + monthCell(r.fee, r.monthlyDeviceSub) + '</td><td>' + monthCell(r.fee * 0.75, r.monthlyDeviceSel) + '</td></tr>';
+    }
+    $('p1-month-tbody').innerHTML = mrows;
+
+    /* --- 도움말 --- */
+    var subPart = r.subsidy > 0
+      ? '공시 ' + won(r.subsidy) + (r.extra > 0 ? ' + 매장 ' + won(r.extra) : '')
+      : '매장 ' + won(r.extra);
+    var selPart = r.extraSelSame
+      ? '선택약정도 같은 매장 추가지원금 ' + won(r.extraSel)
+      : '선택약정은 매장 추가지원금 ' + won(r.extraSel);
+    if (r.support > 0 || r.extraSel > 0) {
+      setText('p1-support-line', '공시지원금은 ' + subPart + ' = ' + won(r.support) + '이 기기값에서 빠져 ' + won(r.netDevice) + ', ' +
+        selPart + '이 빠져 ' + won(r.netDeviceSel) + '입니다.');
+    } else {
+      setText('p1-support-line', '지원금을 입력하면 공시·선택약정 각각의 기기값 할인이 함께 계산됩니다.');
+    }
+
+    var instNote = '';
+    if (r.installmentMonths > 0) {
+      var interestNote = o.useInterest ? '연 5.9% 이자 포함' : '이자 없음(무이자 조건)';
+      instNote = r.installmentMonths + '개월 할부 기준 단말기 금액은 공시지원금 ' + won(r.monthlyDeviceSub) + ', 선택약정 ' + won(r.monthlyDeviceSel) + '입니다. (' + interestNote + ' · 원리금균등)';
+    } else {
+      instNote = '단말기 대금은 일시불로 개통할 때 한 번에 냅니다.';
+    }
+    if (change) {
+      var line = '7개월 이후 월 요금은 공시지원금 ' + won(r.monthlyFeeSub2);
+      if (r.switch18) line += '이고, ' + SWITCH_MONTH + '개월 차부터는 선택약정 25%로 전환해 ' + won(r.monthlyFeeSub3) + '이 됩니다.';
+      else line += '입니다.';
+      line += ' 선택약정은 7개월 이후 월 ' + won(r.monthlyFeeSel2) + '입니다. ' + instNote;
+      setText('p1-monthly-line', line);
+    } else {
+      setText('p1-monthly-line', '월 납부액은 요금제 금액(선택약정은 25% 할인)에 단말기 할부금을 더한 금액입니다. ' + instNote);
+    }
+
+    if (change) {
+      var thr = r.breakevenFirstFee;
+      if (thr <= 0) {
+        setText('p1-breakeven', '지금 조건에서는 초기 요금제와 상관없이 선택약정 25%가 유리합니다.');
+      } else if (thr > 300000) {
+        setText('p1-breakeven', '지금 조건에서는 초기 요금제가 아주 높지 않은 한 공시지원금이 유리합니다.');
+      } else {
+        setText('p1-breakeven', '초기 6개월 요금제가 월 ' + won(thr) + '보다 낮으면 공시지원금, 높으면 선택약정 25%가 유리합니다. (7개월 이후 요금제는 지금 입력값 기준)');
+      }
+    } else if (r.breakevenFee > 0) {
+      setText('p1-breakeven', '손익분기 요금제는 월 ' + won(r.breakevenFee) + '입니다. 이보다 낮은 요금제는 공시지원금, 높은 요금제는 선택약정이 유리해요. (지원금 ÷ (요금제 × 25% × ' + t + '개월))');
+    } else {
+      setText('p1-breakeven', '요금제와 지원금을 입력하면 손익분기 요금제도 알려드립니다.');
+    }
+
+    var rule = $('p1-rule-line');
+    if (change && carrierName) {
+      var txt;
+      if (fi.floor) {
+        txt = carrierName + (o.planKind === 'normal' ? '' : ' ' + kindName) + ' 기준: 공시지원금은 6개월 유지 후 최저 ' +
+          won(fi.floor) + '까지 내릴 수 있고, 그보다 낮은 요금제로 바꾸면 위약금이 발생합니다.';
+      } else {
+        txt = carrierName + ' ' + kindName + ' 요금제는 하한 예외가 적용됩니다. 정확한 금액은 통신사(114) 확인 후 직접 입력하세요.';
+      }
+      if (r.switch18) txt += ' ' + SWITCH_MONTH + '개월 차부터 남은 6개월은 선택약정 25%로 전환해 25% 할인을 받습니다.';
+      else if (o.carrier === 'kt') txt += ' KT는 18개월 후 선택약정 전환이 적용되지 않습니다.';
+      rule.textContent = txt;
+      rule.hidden = false;
+    } else {
+      rule.hidden = true;
+    }
+
+    var instWrap = $('p1-interest-wrap');
+    var instOn = r.installmentMonths > 0;
+    $('p1-interest').disabled = !instOn;
+    instWrap.classList.toggle('is-off', !instOn);
+
+    updateMiniBar(r);
+  }
+
+  /* ================= tab 2 ================= */
+  function readP2() {
+    var term = parseInt(segVal('p2-term'), 10) || 24;
+    var total = contractDays(term);
+    var mode = segVal('p2-mode') || 'used';
+    var input = clampNum(plain('p2-days'), 0, total);
+    var type = segVal('p2-type') || 'sub';
+    return {
+      type: type,
+      /* 공시지원금 반환금은 공시지원금 + 매장 추가지원금을 합산한 금액이 기준 */
+      subsidy: money('p2-sub'),
+      extra: money('p2-extra'),
+      amount: type === 'selective' ? money('p2-amount') : money('p2-sub') + money('p2-extra'),
+      termMonths: term,
+      totalDays: total,
+      mode: mode,
+      usedDays: mode === 'remain' ? total - input : input
+    };
+  }
+
+  function buildMonthChips(term) {
+    var container = $('p2-chips');
+    if (!container) return;
+    if (lastTermForChips === term) return;
+    lastTermForChips = term;
+    var months = term === 12 ? [1, 3, 6, 9, 12] : [1, 3, 6, 9, 12, 15, 18, 21];
+    container.innerHTML = '<span class="field__note" style="align-self:center;margin-right:2px">간편 선택</span>';
+    months.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = m + '개월';
+      b.addEventListener('click', function () {
+        var total = contractDays(parseInt(segVal('p2-term'), 10) || 24);
+        var termNow = parseInt(segVal('p2-term'), 10) || 24;
+        var days = Math.round((m * total) / termNow);
+        $('p2-days').value = String(days);
+        setSeg($('p2-mode'), 'used');
+        onUserInput();
+      });
+      container.appendChild(b);
+    });
+    var full = document.createElement('button');
+    full.type = 'button';
+    full.className = 'chip';
+    full.textContent = '만료';
+    full.addEventListener('click', function () {
+      $('p2-days').value = String(contractDays(parseInt(segVal('p2-term'), 10) || 24));
+      setSeg($('p2-mode'), 'used');
+      onUserInput();
+    });
+    container.appendChild(full);
+  }
+
+  function renderP2() {
+    var o = readP2();
+    var type = o.type;
+    var isSel = type === 'selective';
+
+    /* 공시지원금 모드: 공시지원금과 매장 추가지원금을 따로 받아 합산 */
+    $('p2-sub-field').hidden = isSel;
+    $('p2-extra-field').hidden = isSel;
+    $('p2-amount-field').hidden = !isSel;
+    if (!isSel) {
+      setText('p2-total-line', '반환금 기준은 지원금 합계 ' + won(o.amount) + '입니다. (공시지원금 ' + won(o.subsidy) + ' + 매장 추가지원금 ' + won(o.extra) + ')')
+    } else {
+      setText('p2-total-line', '');
+    }
+
+    // 약정 기간을 바꾸면 입력한 일수를 새 기간에 맞춰 비례 환산
+    if (lastTotalDays && lastTotalDays !== o.totalDays) {
+      var curInput = clampNum(plain('p2-days'), 0, lastTotalDays);
+      var converted = Math.round(clampNum((curInput * o.totalDays) / lastTotalDays, 0, o.totalDays));
+      $('p2-days').value = String(converted);
+      o.usedDays = o.mode === 'remain' ? o.totalDays - converted : converted;
+    }
+    lastTotalDays = o.totalDays;
+
+    var res = isSel ? selectiveReturn(o.amount, o.usedDays, o.termMonths) : subsidyReturn(o.amount, o.usedDays, o.termMonths);
+
+    buildMonthChips(o.termMonths);
+
+    // labels
+    $('p2-fee-field').hidden = !isSel;
+    setText('p2-days-note', o.termMonths + '개월 약정 = ' + o.totalDays + '일');
+    $('p2-days').max = String(o.totalDays);
+    setText('p2-days-label', o.mode === 'remain' ? '남은 일수' : '사용한 일수');
+    setText('p2-verdict-label', isSel ? '선택약정 할인반환금(위약금)' : '공시지원금·추가지원금 반환금(위약금)');
+    setText('p2-base-label', isSel ? '누적 할인액' : '지원금 합계(공시+추가)');
+
+    var penalty = Math.round(res.penalty);
+    setText('p2-penalty', won(penalty));
+    var monthsUsed = Math.round(res.usedDays / (res.totalDays / o.termMonths));
+    setText('p2-verdict-sub', '약정 ' + o.termMonths + '개월 중 ' + monthsUsed + '개월 사용 · 잔여 ' + Math.round(res.remaining) + '일');
+    setText('p2-base', won(isSel ? res.accumulated : res.base));
+    setText('p2-ratio', pctStr(res.ratio));
+    setText('p2-remain', Math.round(res.remaining) + '일');
+    setText('p2-elapsed', '약 ' + monthsUsed + '개월');
+
+    var graceLabel = res.graceDays === 90 ? '3개월' : '6개월';
+    var formula;
+    if (res.usedDays >= res.totalDays) {
+      formula = '약정이 만료된 상태예요. 반환금은 0원입니다.';
+    } else if (res.usedDays <= res.graceDays) {
+      formula = '약정 ' + graceLabel + '(' + res.graceDays + '일) 이내 해지 → ' + (isSel ? '받은 할인 전액 ' : '지원금 합계(공시+추가) 전액 ') + won(res.base || res.accumulated) + ' 반환';
+    } else if (isSel) {
+      formula = '누적 할인액 ' + won(res.accumulated) + ' × 잔여 ' + Math.round(res.remaining) + '일 ÷ (' + res.totalDays + '일 − ' + res.graceDays + '일) = ' + won(penalty);
+    } else {
+      formula = '지원금 합계 ' + won(res.base) + '(공시 ' + won(o.subsidy) + ' + 추가 ' + won(o.extra) + ') × 잔여 ' + Math.round(res.remaining) + '일 ÷ (' + res.totalDays + '일 − ' + res.graceDays + '일) = ' + won(penalty);
+    }
+    setText('p2-formula', formula);
+
+    drawCurve(o, isSel);
+
+    var hints = [];
+    hints.push('실제 부과액은 통신사 전산 조회 기준이라 날짜에 따라 조금 달라집니다. 해지 전 114에서 예상 반환금을 확인하세요.');
+    hints.push('기기 할부 잔금은 위약금과 별개로 남습니다.');
+    if (!isSel) hints.push('매장에서 지원받은 추가지원금 역시 공시지원금 약정 해지 시 반환금에 합산 청구됩니다.');
+    if (!isSel) hints.push('월 19,000원 미만 요금제 등 일부 상품은 지원금 × 잔여기간 ÷ 약정기간으로 계산될 수 있습니다.');
+    if (!isSel) hints.push('공시지원금 개통은 6개월 이후 하한(SKT 42,000원 · KT 47,000원 · LG U+ 47,000원)보다 낮은 요금제로 바꾸면 위약금이 발생합니다. 시니어·키즈 요금제는 SKT 시니어·키즈 42,000원 · KT 시니어 45,000원·키즈 47,000원 · LG U+ 시니어 33,000원·키즈 29,000원까지 가능합니다.');
+    if (isSel) hints.push('요금제를 낮추거나 할인 대상이 아닌 요금제로 바꿔도 반환금이 생길 수 있습니다.');
+    setText('p2-hint', hints.join(' '));
+  }
+
+  function drawCurve(o, isSel) {
+    var host = $('p2-chart');
+    if (!host) return;
+    var total = o.totalDays;
+    var W = 320, H = 118, padL = 38, padR = 8, padT = 12, padB = 20;
+    var steps = 60;
+    var series = [];
+    for (var i = 0; i <= steps; i++) {
+      var days = (total * i) / steps;
+      var p = isSel ? selectiveReturn(o.amount, days, o.termMonths).penalty : subsidyReturn(o.amount, days, o.termMonths).penalty;
+      series.push({ days: days, penalty: p });
+    }
+    var max = 1;
+    series.forEach(function (s) { if (s.penalty > max) max = s.penalty; });
+
+    function x(days) { return padL + (days / total) * (W - padL - padR); }
+    function y(v) { return H - padB - (v / max) * (H - padT - padB); }
+
+    var line = series.map(function (s, i) {
+      return (i ? 'L' : 'M') + x(s.days).toFixed(1) + ' ' + y(s.penalty).toFixed(1);
+    }).join(' ');
+    var area = line +
+      ' L' + x(total).toFixed(1) + ' ' + y(0).toFixed(1) +
+      ' L' + x(0).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
+
+    var curX = x(res_clamp(o.usedDays, total));
+    var curP = isSel ? selectiveReturn(o.amount, o.usedDays, o.termMonths).penalty : subsidyReturn(o.amount, o.usedDays, o.termMonths).penalty;
+    var curY = y(curP);
+
+    var midMonth = o.termMonths === 12 ? 6 : 12;
+    var svg = '' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="약정 개월에 따른 예상 위약금 곡선">' +
+      '<line class="spark__axis" x1="' + padL + '" y1="' + y(max) + '" x2="' + x(total) + '" y2="' + y(max) + '"/>' +
+      '<line class="spark__axis" x1="' + padL + '" y1="' + y(max / 2) + '" x2="' + x(total) + '" y2="' + y(max / 2) + '"/>' +
+      '<line class="spark__axis" x1="' + padL + '" y1="' + y(0) + '" x2="' + x(total) + '" y2="' + y(0) + '"/>' +
+      '<path class="spark__area" d="' + area + '"/>' +
+      '<path class="spark__line" d="' + line + '"/>' +
+      '<circle class="spark__dot" cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="3.6"/>' +
+      '<text class="spark__txt" x="2" y="' + (y(max) + 3) + '">' + shortWon(max) + '</text>' +
+      '<text class="spark__txt" x="2" y="' + (y(0) + 3) + '">0</text>' +
+      '<text class="spark__txt" x="' + padL + '" y="' + (H - 5) + '">시작</text>' +
+      '<text class="spark__txt" x="' + x(total / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + midMonth + '개월</text>' +
+      '<text class="spark__txt" x="' + x(total) + '" y="' + (H - 5) + '" text-anchor="end">' + o.termMonths + '개월</text>' +
+      '<text class="spark__txt spark__txt--strong" x="' + Math.min(curX + 6, W - 46).toFixed(1) + '" y="' + Math.max(curY - 7, 10).toFixed(1) + '">' + shortWon(curP) + '</text>' +
+      '</svg>';
+    host.innerHTML = svg;
+  }
+
+  function res_clamp(v, max) { return Math.max(0, Math.min(v, max)); }
+
+  /* ================= tab 3 ================= */
+  function renderP3() {
+    var principal = money('p3-principal');
+    var months = parseInt(segVal('p3-months'), 10) || 24;
+    var rate = plain('p3-rate') / 100;
+    var plan = installmentPlan(principal, months, rate);
+
+    setText('p3-monthly', won(Math.round(plan.monthly)));
+    setText('p3-summary', '원금 ' + won(principal) + ' · ' + months + '개월 · 연 ' + (plain('p3-rate') || 0) + '%');
+    setText('p3-interest', won(plan.interest));
+    setText('p3-total', won(plan.total));
+    setText('p3-extra', won(plan.interest));
+
+    var total = Math.max(plan.total, 1);
+    var pShare = (principal / total) * 100;
+    $('p3-bar-principal').style.width = pShare.toFixed(2) + '%';
+    $('p3-bar-interest').style.width = (100 - pShare).toFixed(2) + '%';
+    setText('p3-pct', pctStr(plan.total > 0 ? plan.interest / plan.total : 0));
+
+    var rows = '';
+    [12, 24, 30, 36].forEach(function (m) {
+      var p = installmentPlan(principal, m, rate);
+      rows += '<tr' + (m === months ? ' class="is-current"' : '') + '>' +
+        '<th scope="row">' + m + '개월</th>' +
+        '<td>' + won(p.monthly) + '</td>' +
+        '<td>' + won(p.interest) + '</td>' +
+        '</tr>';
+    });
+    $('p3-tbody').innerHTML = rows;
+  }
+
+  /* ================= mini bar / toast ================= */
+  function updateMiniBar(r) {
+    var bar = $('miniBar');
+    if (!bar) return;
+    if (r) {
+      var winnerText;
+      if (r.winner === 'sub') winnerText = '공시지원금이 ' + won(r.diff) + ' 유리';
+      else if (r.winner === 'sel') winnerText = '선택약정이 ' + won(r.diff) + ' 유리';
+      else winnerText = '두 조건 총액 동일';
+      setText('mb-k', winnerText);
+      setText('mb-v', '공시 ' + won(r.totalSub) + ' · 선약 ' + won(r.totalSel));
+    }
+    var show = activeTab === '1' && !resultVisible && window.innerWidth < 768;
+    bar.classList.toggle('is-on', show);
+    bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 1800);
+  }
+
+  /* ================= refresh ================= */
+  function refreshAll() {
+    renderP1();
+    renderP2();
+    renderP3();
+  }
+
+  function onUserInput() {
+    refreshAll();
+    saveState();
+  }
+
+  /* ================= init ================= */
+  function init() {
+    initMoneyInputs();
+    initSegs();
+    initQuick();
+    initTabs();
+    loadState();
+    lastTermForChips = 0;
+    refreshAll();
+    buildMonthChips(parseInt(segVal('p2-term'), 10) || 24);
+
+    $('p1-interest').addEventListener('change', onUserInput);
+    $('p1-change6').addEventListener('change', onUserInput);
+    $('p1-switch18').addEventListener('change', onUserInput);
+    $('p1-extra-sel-same').addEventListener('change', function () {
+      /* 토글을 끄면 지금 공시 추가지원금으로 먼저 채워 두고, 필요하면 0원이나 다른 금액으로 고쳐 쓴다 */
+      if (!this.checked && money('p1-extra-sel') === 0 && money('p1-extra') > 0) {
+        setMoney($('p1-extra-sel'), String(money('p1-extra')));
+      }
+      onUserInput();
+    });
+
+    $('p1-carrier').addEventListener('click', function (e) {
+      var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
+      if (!b) return;
+      if (!CARRIER_FLOORS[b.dataset.v]) { toast('7개월 이후 요금제를 직접 입력하세요'); return; }
+      applyCarrierFloor();
+    });
+
+    $('p1-after-sub-auto').addEventListener('click', function () {
+      if (!CARRIER_FLOORS[segVal('p1-carrier')]) { toast('통신사를 먼저 선택해 주세요'); return; }
+      applyCarrierFloor();
+    });
+
+    $('p1-plankind').addEventListener('click', function (e) {
+      var b = e.target && typeof e.target.closest === 'function' ? e.target.closest('button[data-v]') : null;
+      if (!b || !CARRIER_FLOORS[segVal('p1-carrier')]) return;
+      applyCarrierFloor();
+    });
+
+    $('resetAll').addEventListener('click', function () {
+      qsa('input[data-money]').forEach(function (i) { setMoney(i, i.dataset.default || '0'); });
+      qsa('input[data-plain]').forEach(function (i) { i.value = i.dataset.default || ''; });
+      qsa('input[type=checkbox]').forEach(function (i) { i.checked = i.dataset.default === 'on'; });
+      qsa('[data-seg]').forEach(function (seg) { setSeg(seg, seg.dataset.default || '24'); });
+      lastTermForChips = 0;
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      refreshAll();
+      buildMonthChips(parseInt(segVal('p2-term'), 10) || 24);
+      toast('입력값을 처음 상태로 되돌렸어요');
+    });
+
+    $('mb-btn').addEventListener('click', function () {
+      var el = $('result-1');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { resultVisible = en.isIntersecting; });
+        updateMiniBar();
+      }, { threshold: 0.12 });
+      io.observe($('result-1'));
+    }
+
+    window.addEventListener('resize', function () { updateMiniBar(); });
+
+    // deep link: #tab=2 등
+    var m = /tab=([123])/.exec(window.location.hash || '');
+    if (m) activateTab(m[1]);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

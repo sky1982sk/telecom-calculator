@@ -1,0 +1,13 @@
+{
+  "appId": "com.geumhwa.telecomcalc",
+  "appName": "통신비 계산기",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f4f7fb",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
