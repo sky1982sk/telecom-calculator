@@ -122,6 +122,24 @@ cd android && ./gradlew assembleDebug        # app/build/outputs/apk/debug/app-d
 그래서 `android/app/build.gradle` 을 직접 고치지 않고 `scripts/patch-android.py` 가 빌드 직전에 값을 넣습니다
 (직접 입력하려면 워크플로의 `workflow_dispatch` 입력 `version_name`·`version_code` 로도 지정할 수 있습니다).
 
+## 출시용 AAB 서명 (중요)
+
+워크플로는 키스토어가 Secret 으로 없으면 **무서명 AAB** 를 만듭니다(APK 확인용 디버그 빌드도 같이 나옵니다).
+플레이에 올릴 AAB 는 보관 키스토어로 직접 서명해야 합니다.
+
+```bash
+# 1) Actions 아티팩트(telcom-calculator-aab)에서 무서명 AAB 내려받기
+# 2) 보관 키스토어(/workspace/keys/telecom-calculator-release.jks)로 서명
+jarsigner -keystore telecom-calculator-release.jks \
+  -storepass '<키스토어 암호>' -keypass '<키 암호>' \
+  -sigalg SHA256withRSA -digestalg SHA-256 \
+  -signedjar out.aab in.aab telecom-calculator
+jarsigner -verify out.aab          # 'jar verified' + 자체서명 경고(정상)
+```
+
+2026-12-04 v1.0.2 빌드(run `47300573562`)부터는 이 방식으로 서명해 `dist/` 에 두었습니다.
+검증 결과·재현 명령은 [`store/admob-ids.md`](store/admob-ids.md) 에 있습니다.
+
 ## 검증 (2026-12-03 실행)
 
 `tests/qa_app.py` 가 정적 서버를 띄우고 Chromium(Playwright)으로 앱 화면을 직접 열어 30개 항목을 확인합니다.
