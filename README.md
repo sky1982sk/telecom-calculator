@@ -65,13 +65,14 @@ python3 android-app/telecom-calculator/scripts/sync-calculators.py
 
 ```js
 var CONFIG = {
-  adId: 'ca-app-pub-3940256099942544/6300978111', // ← 실제 배너 광고 단위 ID
-  isTesting: true,                                 // ← 실광고면 false
+  adId: 'ca-app-pub-7021579781662474/5025341671', // 실제 배너 광고 단위 ID
+  isTesting: false,                                // 실광고
   ...
 };
 ```
 
-기본값은 Google 공식 **테스트** 광고 단위라, 그대로 빌드하면 테스트 광고만 나옵니다(계정 정지 위험 없음).
+AdMob 앱 ID(`ca-app-pub-7021579781662474~1624977705`)는 `scripts/patch-android.py` 의 기본값으로 들어 있어
+Secrets 가 비어 있어도 출시 빌드에 적용됩니다. 로그에서 `- strings.xml: admob_app_id = ...` 로 확인하세요.
 
 ## 로컬 미리보기 (빌드 없이 웹으로 확인)
 

@@ -11,7 +11,7 @@
      없으면 서명 없이 빌드된다(디버그 확인용).
 
 환경변수
-  ADMOB_APP_ID        AdMob 앱 ID. 없으면 Google 공식 테스트 앱 ID를 쓴다.
+  ADMOB_APP_ID        AdMob 앱 ID. 없으면 PUBLISHED_ADMOB_APP_ID(실제 발급 ID)를 쓴다.
   APP_VERSION_NAME    versionName (없으면 package.json 의 version)
   APP_VERSION_CODE    versionCode (없으면 package.json 의 androidVersionCode, 그것도 없으면 1)
   KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD   릴리스 서명
@@ -29,6 +29,10 @@ ANDROID = ROOT / "android"
 MAIN = ANDROID / "app" / "src" / "main"
 
 TEST_ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"  # Google 공식 테스트 앱 ID
+# 실제 발급된 AdMob 앱 ID (2026-12-03, 계정 pub-7021579781662474).
+# 저장소 Secrets(ADMOB_APP_ID)가 비어 있어도 출시 빌드에 실제 ID가 들어가도록 기본값으로 쓴다.
+# (저장소가 공개여도 AdMob 앱 ID는 앱 안에서 누구나 볼 수 있는 값이라 비밀이 아니다.)
+PUBLISHED_ADMOB_APP_ID = "ca-app-pub-7021579781662474~1624977705"
 changes: list[str] = []
 
 
@@ -148,7 +152,7 @@ def main() -> int:
         print("android/ 가 없습니다. 먼저 npx cap add android 를 실행하세요.", file=sys.stderr)
         return 1
 
-    app_id = os.environ.get("ADMOB_APP_ID", "").strip() or TEST_ADMOB_APP_ID
+    app_id = os.environ.get("ADMOB_APP_ID", "").strip() or PUBLISHED_ADMOB_APP_ID
     version_name = os.environ.get("APP_VERSION_NAME", "").strip() or package_version()
     version_code = os.environ.get("APP_VERSION_CODE", "").strip() or package_version_code()
 
@@ -161,6 +165,8 @@ def main() -> int:
         print(" -", c)
     if app_id == TEST_ADMOB_APP_ID:
         print(" ! ADMOB_APP_ID 가 테스트 값입니다. 출시 빌드에서는 실제 AdMob 앱 ID를 넣으세요.")
+    else:
+        print(f" · AdMob 앱 ID: {app_id}")
     return 0
 
 

@@ -8,18 +8,19 @@
      광고가 실제로 로드된 경우에만 index.html 의 .ad-slot 높이를 엽니다.
 
    ▶ 출시 전에 바꿀 값 (아래 CONFIG)
-     adId      : AdMob 콘솔에서 만든 '배너' 광고 단위 ID
-     isTesting : 실광고로 바꿀 때 false  (지금은 Google 공식 테스트 ID라 항상 테스트 광고가 나옵니다)
-     앱 ID      : store/README 또는 scripts/patch-android.py 의 ADMOB_APP_ID 환경변수
+     adId      : AdMob 콘솔에서 만든 '배너' 광고 단위 ID (아래에 실제 발급 ID 반영됨)
+     isTesting : false = 실제 광고. 테스트 build 에서는 true 로 바꿔 쓰세요.
+     앱 ID      : scripts/patch-android.py 의 기본값(실제 발급 ID) 또는 ADMOB_APP_ID 환경변수
    ========================================================================== */
 (function () {
   'use strict';
 
   var CONFIG = {
     enabled: true,
-    /* Google 공식 테스트 배너 광고 단위 — 출시 시 실제 광고 단위 ID로 교체하세요. */
-    adId: 'ca-app-pub-3940256099942544/6300978111',
-    isTesting: true,
+    /* AdMob 발급 배너 광고 단위: '통신비계산기_하단배너' (2026-12-03 발급) */
+    adId: 'ca-app-pub-7021579781662474/5025341671',
+    /* 출시 빌드: 실제 광고 요청. 실제 ID로 반복 클릭·테스트하면 정책 위반이므로 주의. */
+    isTesting: false,
     adSize: 'ADAPTIVE_BANNER',
     position: 'BOTTOM_CENTER',
     /* 배너를 화면 맨 아래에서 띄울 때의 여백(dp). 상태바/내비바에 가리면 값을 키우세요. */
