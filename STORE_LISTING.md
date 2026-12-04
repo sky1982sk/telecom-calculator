@@ -3,6 +3,20 @@
 > Play Console → 앱 만들기 → 스토어 등록정보에 그대로 붙여 넣을 수 있게 정리했습니다.
 > 앱 이름·짧은 설명·자세한 설명은 **글자 수 제한**을 지킨 초안이며, 마음에 드는 후보를 골라 쓰시면 됩니다.
 
+## 0. 지금 올릴 파일 (2026-12-04 확인)
+
+| 올리는 곳 | 파일 |
+| --- | --- |
+| 프로덕션·비공개 테스트 → 앱 번들 | `dist/telecom-calculator-release-v1.0.2.aab` (versionCode 3 / versionName 1.0.2, 업로드 키 서명 완료) |
+| 스토어 등록정보 → 앱 아이콘 | `store/play-icon-512.png` (512×512, 32비트 PNG 알파 포함, 22KB) |
+| 스토어 등록정보 → 그래픽 이미지 | `store/feature-graphic.png` (1024×500, 24비트 PNG 알파 없음) |
+| 스토어 등록정보 → 휴대폰 스크린샷 | `store/screenshots/01~06.png` (1215×2160, 9:16, 24비트 PNG, 6장) |
+| 앱 콘텐츠 → 개인정보처리방침 | https://sky1982sk.github.io/telecom-calculator/privacy-policy.html (HTTP 200 확인) |
+| 테스트 트랙 → 출시 노트 | `store/release-notes-v1.0.2.md` |
+
+AAB SHA-256: `b94ea50d16e005efce93c8e2dc63699110e4c8babf53af6f8b6a5358e1c8a1f2`
+(사본·설치용 APK·체크섬: `/workspace/downloads/telecom-calculator-v1.0.2/`)
+
 ---
 
 ## 1. 앱 이름 (후보, 30자 이내)
@@ -22,13 +36,13 @@
 ```
 공시지원금 vs 선택약정 25%, 해지 위약금, 인터넷 실체감가까지 한 번에 계산합니다.
 ```
-(45자)
+(49자)
 
 대안:
 ```
 휴대폰 요금·위약금과 인터넷 요금을 매장 기준 그대로 계산하는 계산기입니다.
 ```
-(41자)
+(42자)
 
 ## 3. 자세한 설명 (4,000자 이내)
 
@@ -94,8 +108,8 @@
 | 휴대폰 스크린샷 | 2장 이상 (최소 320px, 최대 3840px) | `store/screenshots/` (아래 참고) |
 | 태블릿 스크린샷 | 선택 | — |
 
-스크린샷은 앱을 실제로 띄워 캡처했고, `store/screenshots/` 에 412×915 화면을 3배 해상도(**1236×2745**)로 저장해 두었습니다.
-Play Console 요구 규격(320~3840px, 세로 비율 권장)을 만족하므로 그대로 업로드할 수 있습니다.
+스크린샷은 앱을 실제로 띄워 캡처했고, `store/screenshots/` 에 405×720 화면(9:16)을 3배 해상도(**1215×2160**)로 저장해 두었습니다.
+Play Console 요구 규격(320~3840px, 알파 없는 PNG·JPEG, 긴 변이 짧은 변의 2배를 넘을 수 없음)을 만족하므로 그대로 업로드할 수 있습니다.
 
 | 파일 | 내용 |
 | --- | --- |
@@ -150,14 +164,23 @@ Play Console은 **웹 주소(URL)** 를 요구합니다. 무료로 올리는 가
 
 ## 10. 출시 전 체크리스트
 
-- [ ] **AdMob 계정·앱 등록**: AdMob 콘솔에서 앱 추가 → 앱 ID(`ca-app-pub-XXXX~YYYY`)와 배너 광고 단위 ID(`ca-app-pub-XXXX/ZZZZ`) 발급
-- [ ] `www/admob.js` 의 `CONFIG.adId` 를 실제 배너 광고 단위 ID로 교체, `isTesting: false` 로 변경
-- [ ] GitHub 저장소 Secrets 에 `ADMOB_APP_ID`, `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` 등록
-- [ ] 업로드 키스토어 생성 후 안전하게 보관
-      `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
-- [ ] 워크플로 실행 → `telecom-calculator-aab` 아티팩트 다운로드 → Play Console 내부 테스트 트랙에 업로드
+### 완료 (2026-12-04)
+
+- [x] **AdMob 계정·앱 등록** — 앱 ID `ca-app-pub-7021579781662474~1624977705`, 배너 단위 `ca-app-pub-7021579781662474/5025341671`
+- [x] `www/admob.js` 실제 배너 ID + `isTesting: false` 반영
+- [x] AdMob 앱 ID를 `scripts/patch-android.py` 기본값으로 넣어 Secret 없이도 출시 빌드에 적용
+- [x] 업로드 키스토어 생성·보관 (`/workspace/keys/telecom-calculator-release.jks`)
+- [x] 워크플로(공식 47300573562) 빌드 성공 — versionCode 3 / versionName 1.0.2
+- [x] 서명된 AAB `dist/telecom-calculator-release-v1.0.2.aab` 생성·검증 (jarsigner 통과, bundletool validate 통과)
+- [x] 스크린샷 6장 재촬영(1215×2160, 9:16) — 규격 초과 해상도 수정
+- [x] 프로모션 그래픽 알파 제거(24비트 PNG)
+- [x] 개인정보처리방침 URL 공개 확인 (HTTP 200)
+- [x] `targetSdk 36` / 64비트(arm64-v8a 포함) / minSdk 24 확인
+- [x] Play Console 등록비 25달러 결제
+
+### 남음 (성근 님 또는 본인 확인 승인 후)
+
+- [ ] Play Console **본인 확인 심사 승인** 대기 → 승인되면 AAB 업로드 가능
 - [ ] 실제 기기에서 배너 광고가 화면 아래 탭바를 가리지 않는지 확인 (가리면 `admob.js` 의 `margin` 값을 키움)
-- [ ] 스크린샷 6장 확인 (`store/screenshots/`, 이미 준비됨)
-- [ ] 개인정보처리방침 URL 호스팅 후 등록
-- [ ] targetSdk 36 / 64비트 지원 확인 (Capacitor 8 기본값: minSdk 24, targetSdk 36)
-- [ ] Play Console 등록비 25달러 결제, 신원 확인 완료
+- [ ] **AdMob 결제 프로필(지급 정보) 작성** — 미완료 상태면 광고가 채워지지 않을 수 있음
+- [ ] 비공개 테스트 트랙에 AAB 업로드 → 테스터 12명 × 14일 → 프로덕션 신청(개인 계정 규칙)

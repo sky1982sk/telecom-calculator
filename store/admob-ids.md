@@ -18,11 +18,32 @@
 - 앱: `통신비 계산기` (Android, 스토어 미등록으로 등록) — 앱 화면 https://admob.google.com/v2/apps/1624977705/overview
 - 광고 단위: `통신비계산기_하단배너` (배너) — 생성 후 광고 게재까지 최대 1시간 소요 안내
 
-### 출시 빌드 전 남은 코드 작업
+### 출시 빌드 전 남은 코드 작업 — 2026-12-04 완료
 
-1. `www/admob.js` → `CONFIG.adId` 를 위 배너 ID로, `isTesting: false` 로 변경
-2. GitHub 저장소 Secrets 에 `ADMOB_APP_ID` = `ca-app-pub-7021579781662474~1624977705` 등록
-3. (권장) 앱을 실제 기기에서 테스트할 때는 `isTesting: true` 유지 — 실제 ID로 테스트 노출하면 정책 위반 위험
+1. [x] `www/admob.js` → `CONFIG.adId` 를 위 배너 ID로, `isTesting: false` 로 변경 (v1.0.2)
+2. [x] GitHub 저장소 Secrets 에 `ADMOB_APP_ID` = `ca-app-pub-7021579781662474~1624977705` 등록
+   → **대신 코드 기본값으로 넣었음**: 이 저장소는 Secrets 목록·등록 API 가 403(연결된 GitHub 앱에 Secrets 권한 없음)이라,
+   `scripts/patch-android.py` 의 `PUBLISHED_ADMOB_APP_ID` 기본값으로 실제 ID가 들어간다(Secret이 있어도 우선).
+3. [x] 실제 기기 테스트는 `isTesting` 을 잠시 `true` 로 바꿔 빌드하거나 테스트 기기를 AdMob 테스트 기기로 등록
+
+### v1.0.2 빌드·서명 결과 (2026-12-04)
+
+- Actions run `47300573562` 성공 → 로그에 `admob_app_id = ca-app-pub-7021579781662474~1624977705`, `versionCode 3 / versionName 1.0.2`
+- Actions 는 키스토어 Secret 이 없어 **무서명** AAB 를 만든다 → 워크스페이스에서 보관 키스토어로 jarsigner 서명(아래 재현 명령)
+- 산출물: `dist/telecom-calculator-release-v1.0.2.aab` (sha256 `b94ea50d…c8a1f2`), `dist/telecom-calculator-release-v1.0.2.apk`
+
+```bash
+# AAB 서명 (JDK 필요)
+jarsigner -keystore /workspace/keys/telecom-calculator-release.jks \
+  -storepass '<키스토어 암호>' -keypass '<키 암호>' \
+  -sigalg SHA256withRSA -digestalg SHA-256 \
+  -signedjar out.aab in-unsigned.aab telecom-calculator
+
+# 확인
+jarsigner -verify out.aab
+java -jar bundletool.jar validate --bundle=out.aab
+java -jar bundletool.jar dump manifest --bundle=out.aab | head -3
+```
 
 ## Play Console (계정 없음 — 가입 중단, 결제 직전)
 

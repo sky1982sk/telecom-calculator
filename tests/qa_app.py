@@ -65,9 +65,11 @@ def main() -> int:
     errors: list[str] = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=["--no-sandbox"])
         ctx = browser.new_context(
-            viewport={"width": 412, "height": 915},
+            # 405x720 @3x = 1215x2160 (정확히 9:16) — 플레이스토어 스크린샷 규격
+            # (최소 320px·최대 3840px, 긴 변이 짧은 변의 2배를 넘을 수 없음)을 만족한다.
+            viewport={"width": 405, "height": 720},
             device_scale_factor=3,
             locale="ko-KR",
             is_mobile=True,
