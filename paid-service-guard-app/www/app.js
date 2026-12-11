@@ -221,13 +221,16 @@
   function renderHistory() {
     var list = $('histList');
     list.innerHTML = '';
-    var items = state.dets || [];
-    $('histEmpty').hidden = items.length > 0;
+    var all = state.dets || [];
+    var items = all.slice(0, 50);   // 화면에는 최근 50건만(저장은 200건까지)
+    $('histEmpty').hidden = all.length > 0;
 
     var n = weekCount();
-    $('histSub').textContent = items.length
+    $('histSub').textContent = all.length
       ? '이번 주 감지 ' + n + '건 · 눌러서 그때 화면을 다시볼 수 있어요.'
       : '눌러서 그때 화면을 다시볼 수 있어요.';
+
+    state.detsSig = all.map(function (d) { return d.id + ':' + (d.status || ''); }).join(',');
 
     items.forEach(function (d) {
       var li = document.createElement('li');
@@ -352,7 +355,8 @@
   function refreshDetections(openNew) {
     return safe(PG.getDetections(), { items: [] }).then(function (res) {
       state.dets = (res && res.items) || [];
-      renderHistory();
+      var sig = state.dets.map(function (d) { return d.id + ':' + (d.status || ''); }).join(',');
+      if (sig !== state.detsSig) renderHistory();
 
       if (!openNew) return;
       var newest = state.dets.filter(function (d) { return d.status === 'pending'; })[0];
