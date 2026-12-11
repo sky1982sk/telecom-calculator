@@ -17,6 +17,7 @@
 package com.ajtelecom.paidguard;
 
 import android.Manifest;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -262,21 +263,39 @@ public class PaidGuardPlugin extends Plugin {
     public void openNotificationAccess(PluginCall call) {
         Context ctx = getContext();
         boolean opened = false;
-        try {
-            Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ctx.startActivity(i);
-            opened = true;
-        } catch (Throwable t) {
+
+        // 안드로이드 11+ 는 이 앱의 스위치 화면으로 바로 이동할 수 있습니다.
+        if (Build.VERSION.SDK_INT >= 30) {
             try {
-                Intent fallback = new Intent(Settings.ACTION_SETTINGS);
-                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                ctx.startActivity(fallback);
+                ComponentName cn = new ComponentName(ctx, PaidNotificationListener.class);
+                Intent detail = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS);
+                detail.putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, cn.flattenToString());
+                detail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(detail);
                 opened = true;
-            } catch (Throwable t2) {
+            } catch (Throwable ignored) {
                 opened = false;
             }
         }
+
+        if (!opened) {
+            try {
+                Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(i);
+                opened = true;
+            } catch (Throwable t) {
+                try {
+                    Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    ctx.startActivity(fallback);
+                    opened = true;
+                } catch (Throwable t2) {
+                    opened = false;
+                }
+            }
+        }
+
         JSObject r = new JSObject();
         r.put("ok", opened);
         call.resolve(r);
