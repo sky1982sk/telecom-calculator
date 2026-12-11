@@ -12,7 +12,8 @@
   2) strings.xml 에 admob_app_id
   3) res/drawable/ic_stat_guard.xml (알림 작은 아이콘)
   4) 네이티브 자바 파일 복사 + MainActivity 에서 플러그인 등록
-  5) app/build.gradle 의 versionCode / versionName 과 릴리스 서명 설정
+  5) scripts/android/res/raw/siren.wav → app/src/main/res/raw/ (경보 사이렌 소리)
+  6) app/build.gradle 의 versionCode / versionName 과 릴리스 서명 설정
 
 환경변수
   ADMOB_APP_ID        AdMob 앱 ID (없으면 Google 공식 테스트 앱 ID)
@@ -239,6 +240,24 @@ def install_native_code() -> None:
     changes.append(f"native: MainActivity.java 에 {PLUGIN_CLASS} 등록")
 
 
+def install_res_raw() -> None:
+    """scripts/android/res/raw/ 의 소리 파일을 앱 res/raw/ 로 복사한다."""
+    src_dir = ROOT / "scripts" / "android" / "res" / "raw"
+    if not src_dir.exists():
+        raise SystemExit(
+            f"경보음 폴더가 없습니다: {src_dir}\n"
+            "  먼저 `python3 scripts/make-siren.py` 로 siren.wav 를 만드세요."
+        )
+    files = sorted(p for p in src_dir.iterdir() if p.is_file())
+    if not files:
+        raise SystemExit(f"경보음 파일이 없습니다: {src_dir}")
+    dst_dir = MAIN / "res" / "raw"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    for p in files:
+        shutil.copyfile(p, dst_dir / p.name)
+    changes.append("res/raw: " + ", ".join(p.name for p in files) + " 복사")
+
+
 def package_version() -> str:
     try:
         return json.loads(read(ROOT / "package.json")).get("version", "1.0.0")
@@ -316,6 +335,7 @@ def main() -> int:
     patch_strings(app_id)
     patch_manifest()
     write_small_icon()
+    install_res_raw()
     install_native_code()
     patch_gradle(version_name, version_code)
 

@@ -146,6 +146,26 @@
     }
   }
 
+  /* 네이티브 앱에서는 '삐뽀삐뽀' 사이렌(네이티브 MediaPlayer, 알람 볼륨)을 쓰고,
+     웹 미리보기에서만 AudioContext 뾱뾱 소리를 씁니다.
+     폰이 무음·진동 모드인지는 네이티브가 확인해 소리·진동을 알아서 조절합니다. */
+  function nativeApp() {
+    return !!(PG && PG.available);
+  }
+
+  function soundAlert() {
+    if (nativeApp() && PG.startSiren) {
+      safe(PG.startSiren(), null);
+      return true;
+    }
+    beep();
+    return false;
+  }
+
+  function stopAlertSound() {
+    if (PG && PG.stopSiren) safe(PG.stopSiren(), null);
+  }
+
   /* ── 감시 상태 ──────────────────────────────────────────────── */
   function paintGuard() {
     var on = !!state.settings.guard;
@@ -483,7 +503,7 @@
       // 앱이 켜져 있을 때 새로 감지된 알림만 바로 띄웁니다(지난 기록은 내역에서 확인).
       var fresh = Number(newest.ts) > Date.now() - 30 * 60 * 1000;
       lsSet(K.lastSeen, newest.id);
-      if (fresh && !state.alertOpen) openAlert(newest, { beep: false });
+      if (fresh && !state.alertOpen) openAlert(newest, { beep: true });
     });
   }
 
@@ -578,12 +598,16 @@
     // 경보 화면에는 광고를 두지 않습니다.
     if (window.PaidGuardAds && window.PaidGuardAds.hideBanner) window.PaidGuardAds.hideBanner();
 
-    if (opts.beep) { beep(); buzz(); }
+    if (opts.beep) {
+      // 네이티브: 알람 볼륨 사이렌 + (진동 설정 시) 진동까지 네이티브가 담당
+      if (!soundAlert()) buzz();
+    }
     var c = $('alertClose');
     if (c && c.focus) { try { c.focus({ preventScroll: true }); } catch (e) {} }
   }
 
   function closeAlert() {
+    stopAlertSound();
     $('alert').classList.remove('open');
     $('alert').setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -650,6 +674,7 @@
       try {
         App.addListener('appStateChange', function (s) {
           if (s && s.isActive) { refreshStatus(); refreshDetections(true); pollCheckRequest(); }
+          else { stopAlertSound(); }   // 앱이 가려지면 경보음을 멈춥니다(네이티브도 onPause 에서 멈춤).
         });
       } catch (e) {}
     }
@@ -788,6 +813,10 @@
 
     $('alertClose').addEventListener('click', closeAlert);
     $('alertClose2').addEventListener('click', closeAlert);
+    $('muteSiren').addEventListener('click', function () {
+      stopAlertSound();
+      showStatus('🔇 경보 소리를 꺼습니다. 화면은 그대로 확인하실 수 있어요.');
+    });
     $('alert').addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); closeAlert(); }
     });
@@ -795,6 +824,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.tel'), function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
+        stopAlertSound();          // 전화를 걸면 경보음을 바로 멈춥니다.
         safe(PG.dial(a.getAttribute('data-number') || '114'), null);
       });
     });
@@ -845,6 +875,7 @@
 
     $('markNormal').addEventListener('click', function () {
       if (!state.current) return;
+      stopAlertSound();            // 정상 등록을 누르면 경보음을 바로 멈춥니다.
       safe(PG.addException(state.current.id), null).then(function (res) {
         if (res && res.exceptions) state.exc = res.exceptions;
         state.dets = state.dets.map(function (d) {

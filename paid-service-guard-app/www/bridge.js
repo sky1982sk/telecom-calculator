@@ -25,6 +25,9 @@
      openStoreSearch({q})              플레이스토어 검색
      syncWeekly()                      주 1회 안심 점검 알림 예약/해제
      consumeCheckRequest()             주간 점검 알림을 눌러 들어왔는지(한 번만 true)
+     startSiren()                      경보음('삐뽀삐뽀') 재생 — 폰 무음/진동 모드·앱 설정을 네이티브가 확인
+                                       { ok, ringer: normal|vibrate|silent, siren, vibrate, reason }
+     stopSiren()                       경보음·진동 즉시 정지
    ========================================================================== */
 (function () {
   'use strict';
@@ -259,6 +262,17 @@
     syncWeekly: function () {
       if (NATIVE) return NATIVE.syncWeekly();
       return resolve({ ok: true });
+    },
+
+    startSiren: function () {
+      if (NATIVE) return NATIVE.startSiren();
+      // 미리보기에서는 app.js 가 AudioContext 뾱뾱 소리로 대신 울립니다.
+      return resolve({ ok: false, preview: true, ringer: 'normal' });
+    },
+
+    stopSiren: function () {
+      if (NATIVE) return NATIVE.stopSiren();
+      return resolve({ ok: true, preview: true });
     },
 
     consumeCheckRequest: function () {

@@ -531,6 +531,11 @@
   .alert-bottom{
     margin:16px 0 0;display:grid;gap:10px;
   }
+  .mutebtn{
+    width:100%;min-height:54px;border:2px solid rgba(255,255,255,.75);border-radius:14px;
+    background:rgba(0,0,0,.18);color:#fff;font-size:18px;font-weight:900;cursor:pointer;
+  }
+  .mutebtn:active{transform:scale(.99)}
   .close2{
     background:none;border:none;color:#fff;font-size:16px;font-weight:800;
     padding:14px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;opacity:.92;

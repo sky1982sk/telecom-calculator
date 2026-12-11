@@ -161,6 +161,10 @@ def main() -> int:
         mine = page.eval_on_selector(".tel.mine", "e => e.getAttribute('data-number')")
         ck(mine == "114", "내 통신사(SKT 114) 표시", mine)
         ck(page.eval_on_selector("body", "e => getComputedStyle(e).overflow") == "hidden", "경보 중 배경 스크롤 잠금")
+        ck(page.is_visible("#muteSiren"), "경보음 끄기 버튼 보임")
+        page.click("#muteSiren")
+        page.wait_for_timeout(250)
+        ck("경보 소리를 꺼" in page.inner_text("#statusLine"), "경보음 끄기 안내", page.inner_text("#statusLine"))
         shot(page, "03-alert.png", shots)
 
         # 통신사 KT 로 바꾸면 100 이 '내 통신사'

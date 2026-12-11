@@ -17,6 +17,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.os.Build;
 import android.provider.Settings;
 
@@ -74,14 +75,33 @@ public final class AlertNotifier {
         nm.createNotificationChannel(ch);
     }
 
-    /** 지금 설정(소리·진동)에 맞는 경보 채널. */
+    /**
+     * 지금 설정(소리·진동)과 폰 벨소리 모드에 맞는 경보 채널.
+     * 폰이 무음이면 소리·진동 없는 채널, 진동이면 소리 없는 진동 채널을 골라
+     * 무음·진동 모드에서 경보음이 새어 나오지 않게 합니다.
+     */
     public static String alertChannel(Context c) {
         boolean sound = DetectionStore.soundOn(c);
         boolean vibrate = DetectionStore.vibrateOn(c);
+        int ringer = ringerMode(c);
+        if (ringer == AudioManager.RINGER_MODE_SILENT) return CH_ALERT_SILENT;
+        if (ringer == AudioManager.RINGER_MODE_VIBRATE) {
+            return (sound || vibrate) ? CH_ALERT_VIB : CH_ALERT_SILENT;
+        }
         if (sound && vibrate) return CH_ALERT;
         if (sound) return CH_ALERT_SOUND;
         if (vibrate) return CH_ALERT_VIB;
         return CH_ALERT_SILENT;
+    }
+
+    /** 폰의 벨소리 모드(소리/진동/무음). */
+    public static int ringerMode(Context c) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            return am == null ? AudioManager.RINGER_MODE_NORMAL : am.getRingerMode();
+        } catch (Throwable t) {
+            return AudioManager.RINGER_MODE_NORMAL;
+        }
     }
 
     public static void notifyDetection(Context c, JSONObject d) {

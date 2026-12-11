@@ -11,6 +11,16 @@
  *   dial / sendSms / share / openStoreSearch
  *   syncWeekly               주 1회 안심 점검 알림 예약/해제
  *   consumeCheckRequest      주간 점검 알림을 눌러 들어왔는지(한 번만 true)
+ *   startSiren / stopSiren   경보음('삐뽀삐뽀' 사이렌) 재생·정지
+ *
+ * 경보음 규칙 (2026-12-11 사용자 요청)
+ *   · 폰이 무음(RINGER_MODE_SILENT)이면 소리·진동 모두 내지 않습니다.
+ *   · 폰이 진동(RINGER_MODE_VIBRATE)이면 소리는 내지 않고 진동만 울립니다.
+ *   · 폰이 소리(RINGER_MODE_NORMAL)이고 앱 설정의 '경보 소리'가 켜져 있을 때만
+ *     STREAM_ALARM(USAGE_ALARM)으로 재생합니다. 그래야 미디어 볼륨이 낮아도
+ *     알람 볼륨 기준으로 크게 울립니다.
+ *   · 반복 재생하되 최대 15초 뒤 스스로 멈칩니다. 화면이 닫히거나 앱이
+ *     백그라운드로 가면(handleOnPause) 즉시 멈춥니다.
  *
  * scripts/patch-android.py 가 android/app/src/main/java/com/ajtelecom/paidguard/
  * 로 복사하고 MainActivity 에 registerPlugin 합니다.
@@ -21,8 +31,17 @@ import android.Manifest;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.Settings;
 
 import androidx.core.app.NotificationManagerCompat;
@@ -48,6 +67,173 @@ import java.util.Set;
     }
 )
 public class PaidGuardPlugin extends Plugin {
+
+    /* ── 경보음(사이렌) ─────────────────────────────── */
+    private static final int SIREN_MAX_MS = 15000;
+    private static final long[] ALARM_VIBRATION = new long[] { 0, 420, 180, 420, 180, 700 };
+
+    private MediaPlayer sirenPlayer;
+    private Vibrator sirenVibrator;
+    private boolean sirenVibrating;
+    private final Handler sirenHandler = new Handler(Looper.getMainLooper());
+    private Runnable sirenStopTask;
+
+    /**
+     * 경보음 재생. 폰 벨소리 모드와 앱 설정을 함께 보고 소리·진동을 정합니다.
+     *   무음 → 아무것도 안 함 / 진동 → 진동만 / 소리 → 알람 볼륨 사이렌(+진동)
+     */
+    @PluginMethod
+    public void startSiren(PluginCall call) {
+        Context ctx = getContext();
+        int ringer = ringerMode(ctx);
+        JSObject r = new JSObject();
+        r.put("ringer", ringerName(ringer));
+        r.put("siren", false);
+        r.put("vibrate", false);
+
+        stopSirenInternal();
+
+        if (ringer == AudioManager.RINGER_MODE_SILENT) {
+            // 무음 모드 — 소리도 진동도 내지 않습니다.
+            r.put("ok", false);
+            r.put("reason", "silent_mode");
+            call.resolve(r);
+            return;
+        }
+
+        boolean soundOn = DetectionStore.soundOn(ctx);
+        boolean vibOn = DetectionStore.vibrateOn(ctx);
+        boolean vibrated = false;
+        boolean played = false;
+
+        if (ringer == AudioManager.RINGER_MODE_NORMAL && soundOn) {
+            played = playSiren(ctx);
+        }
+        if (vibOn) vibrated = startVibration(ctx);
+
+        if (played || vibrated) {
+            sirenStopTask = new Runnable() {
+                @Override public void run() { stopSirenInternal(); }
+            };
+            sirenHandler.postDelayed(sirenStopTask, SIREN_MAX_MS);
+        }
+
+        r.put("ok", played || vibrated);
+        r.put("siren", played);
+        r.put("vibrate", vibrated);
+        if (!played && !vibrated) r.put("reason", soundOn || vibOn ? "ringer_mode" : "sound_off");
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void stopSiren(PluginCall call) {
+        stopSirenInternal();
+        JSObject r = new JSObject();
+        r.put("ok", true);
+        call.resolve(r);
+    }
+
+    private boolean playSiren(Context ctx) {
+        try {
+            MediaPlayer mp = new MediaPlayer();
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            mp.setAudioAttributes(attrs);
+
+            AssetFileDescriptor afd = ctx.getResources().openRawResourceFd(R.raw.siren);
+            if (afd == null) return false;
+            try {
+                mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            } finally {
+                afd.close();
+            }
+            mp.setLooping(true);
+            mp.setVolume(1f, 1f);
+            mp.prepare();
+            mp.start();
+            sirenPlayer = mp;
+            return true;
+        } catch (Throwable t) {
+            sirenPlayer = null;
+            return false;
+        }
+    }
+
+    private boolean startVibration(Context ctx) {
+        try {
+            Vibrator vib;
+            if (Build.VERSION.SDK_INT >= 31) {
+                VibratorManager vm = (VibratorManager) ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                vib = vm == null ? null : vm.getDefaultVibrator();
+            } else {
+                vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vib == null || !vib.hasVibrator()) return false;
+            long[] pattern = ALARM_VIBRATION;
+            int repeat = 0;   // 처음부터 반복
+            if (Build.VERSION.SDK_INT >= 26) {
+                vib.vibrate(VibrationEffect.createWaveform(pattern, repeat));
+            } else {
+                vib.vibrate(pattern, repeat);
+            }
+            sirenVibrator = vib;
+            sirenVibrating = true;
+            return true;
+        } catch (Throwable t) {
+            sirenVibrator = null;
+            sirenVibrating = false;
+            return false;
+        }
+    }
+
+    private void stopSirenInternal() {
+        if (sirenStopTask != null) {
+            try { sirenHandler.removeCallbacks(sirenStopTask); } catch (Throwable ignored) {}
+            sirenStopTask = null;
+        }
+        MediaPlayer mp = sirenPlayer;
+        sirenPlayer = null;
+        if (mp != null) {
+            try { if (mp.isPlaying()) mp.stop(); } catch (Throwable ignored) {}
+            try { mp.release(); } catch (Throwable ignored) {}
+        }
+        Vibrator vib = sirenVibrator;
+        sirenVibrator = null;
+        if (vib != null && sirenVibrating) {
+            sirenVibrating = false;
+            try { vib.cancel(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static int ringerMode(Context ctx) {
+        try {
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            return am == null ? AudioManager.RINGER_MODE_NORMAL : am.getRingerMode();
+        } catch (Throwable t) {
+            return AudioManager.RINGER_MODE_NORMAL;
+        }
+    }
+
+    private static String ringerName(int mode) {
+        if (mode == AudioManager.RINGER_MODE_SILENT) return "silent";
+        if (mode == AudioManager.RINGER_MODE_VIBRATE) return "vibrate";
+        return "normal";
+    }
+
+    /** 앱이 화면에서 벗어나면(백그라운드) 경보음을 바로 멈춥니다. */
+    @Override
+    protected void handleOnPause() {
+        stopSirenInternal();
+        super.handleOnPause();
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        stopSirenInternal();
+        super.handleOnDestroy();
+    }
 
     /* ── 상태 ────────────────────────────────────────────────────── */
     @PluginMethod
