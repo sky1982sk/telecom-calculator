@@ -137,6 +137,17 @@ def main() -> int:
         ck(not page.eval_on_selector("#permOk", "e => e.hidden"), "권한 켜기 → 초록 표시")
         shot(page, "02-permission.png", shots)
 
+        # 알림 표시가 꺼졌을 때 안내
+        page.evaluate("() => localStorage.setItem('psg_mock_notif', JSON.stringify('0'))")
+        page.reload()
+        page.wait_for_timeout(400)
+        ck(not page.eval_on_selector("#permBox", "e => e.hidden"), "알림 표시 꺼짐 → 안내 보임")
+        ck("알림 표시가 꺼져" in page.inner_text("#permBox"), "알림 표시 꺼짐 문구", page.inner_text("#permBox .perm-t b"))
+        ck(page.get_attribute("#permBtn", "data-mode") == "notif", "알림 표시 모드 버튼")
+        page.click("#permBtn")
+        page.wait_for_timeout(300)
+        ck(page.eval_on_selector("#permBox", "e => e.hidden"), "알림 허용 → 안내 사라짐")
+
         # ── 3. 매장 시연: 경보 화면 ─────────────────────────────
         reset(page)
         page.click("input[name=sample][value='mic']")

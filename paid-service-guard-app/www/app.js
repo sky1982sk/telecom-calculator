@@ -171,12 +171,34 @@
   }
 
   function paintPerm() {
-    var ok = !!(state.status && state.status.notificationAccess);
-    $('permBox').hidden = ok;
-    $('permOk').hidden = !ok;
+    var access = !!(state.status && state.status.notificationAccess);
+    var notif = !(state.status && state.status.postNotifications === false);
+    var box = $('permBox');
+
+    if (access && notif) {
+      box.hidden = true;
+      $('permOk').hidden = false;
+    } else {
+      box.hidden = false;
+      $('permOk').hidden = true;
+      if (!access) {
+        box.querySelector('.perm-t b').textContent = '알림 접근 권한을 켜 주세요';
+        box.querySelector('.perm-t small').textContent =
+          '‘설정 → 알림 접근’에서 이 앱을 켜면 문자·카톡·통신사 알림을 살펴볼 수 있어요.';
+        $('permBtn').querySelector('.bigbtn-t').textContent = '알림 접근 권한 켜기';
+        $('permBtn').setAttribute('data-mode', 'access');
+      } else {
+        box.querySelector('.perm-t b').textContent = '알림 표시가 꺼져 있어요';
+        box.querySelector('.perm-t small').textContent =
+          '설정에서 이 앱의 알림을 허용해야 큰 소리 경보를 볼 수 있어요.';
+        $('permBtn').querySelector('.bigbtn-t').textContent = '알림 허용하기';
+        $('permBtn').setAttribute('data-mode', 'notif');
+      }
+    }
+
     var chip = $('chipPerm');
-    chip.textContent = ok ? '알림 권한 켜짐' : '알림 권한 필요';
-    chip.className = ok ? 'on' : 'off';
+    chip.textContent = access ? (notif ? '알림 권한 켜짐' : '알림 표시 꺼짐') : '알림 권한 필요';
+    chip.className = access && notif ? 'on' : 'off';
   }
 
   function refreshStatus() {
@@ -544,13 +566,18 @@
     });
 
     $('permBtn').addEventListener('click', function () {
-      safe(PG.openNotificationAccess(), null).then(function () {
+      var mode = $('permBtn').getAttribute('data-mode') || 'access';
+      var call = mode === 'notif' ? PG.openNotificationSettings() : PG.openNotificationAccess();
+      safe(call, null).then(function () {
         if (!window.Capacitor || !window.Capacitor.isNativePlatform || !window.Capacitor.isNativePlatform()) {
-          state.status.notificationAccess = true;
+          if (mode === 'notif') state.status.postNotifications = true;
+          else state.status.notificationAccess = true;
           paintPerm();
           toast('미리보기에서는 권한이 켜진 것으로 보여 드려요');
         } else {
-          showToastLater();
+          toast(mode === 'notif'
+            ? '설정에서 이 앱의 알림을 허용해 주세요'
+            : '알림 접근 설정에서 ‘유료 부가서비스 경보’를 켜 주세요');
         }
       });
     });
@@ -710,10 +737,6 @@
         setTimeout(closeAlert, 1400);
       });
     });
-  }
-
-  function showToastLater() {
-    toast('알림 접근 설정에서 ‘유료 부가서비스 경보’를 켜 주세요');
   }
 
   /* ── 알림 표시 권한(안드로이드 13+) ────────────────────────── */

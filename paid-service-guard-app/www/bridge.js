@@ -19,6 +19,7 @@
      testDetection({kind})             매장 시연용 기록을 하나 만듦
      clearDetections()
      openNotificationAccess()          알림 접근 권한 설정 화면 열기
+     openNotificationSettings()        이 앱의 알림 표시 설정 화면 열기
      requestNotificationPermission()   알림 표시 권한(안드로이드 13+)
      dial({number}) / sendSms({number, body}) / share({text})
      openStoreSearch({q})              플레이스토어 검색
@@ -44,7 +45,8 @@
     det: 'psg_mock_detections',
     settings: 'psg_mock_settings',
     exc: 'psg_mock_exceptions',
-    access: 'psg_mock_access'
+    access: 'psg_mock_access',
+    notif: 'psg_mock_notif'
   };
 
   function lsGet(key, fallback) {
@@ -126,7 +128,7 @@
       if (NATIVE) return NATIVE.getStatus();
       return resolve({
         notificationAccess: lsGet(MK.access, '1') !== '0',
-        postNotifications: true,
+        postNotifications: lsGet(MK.notif, '1') !== '0',
         weekly: mockSettings().weekly
       });
     },
@@ -208,6 +210,12 @@
     openNotificationAccess: function () {
       if (NATIVE) return NATIVE.openNotificationAccess();
       lsSet(MK.access, '1');
+      return resolve({ ok: true, preview: true });
+    },
+
+    openNotificationSettings: function () {
+      if (NATIVE) return NATIVE.openNotificationSettings();
+      lsSet(MK.notif, '1');
       return resolve({ ok: true, preview: true });
     },
 
