@@ -2,7 +2,7 @@
 node_modules/
 
 # `npx cap add android` 가 만드는 네이티브 프로젝트 (CI 에서 매번 새로 생성)
-android/
+/android/
 
 # 빌드 산출물
 dist/

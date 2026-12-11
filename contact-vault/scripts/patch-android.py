@@ -154,6 +154,13 @@ def install_native_code() -> None:
     changes.append(f"native: {PLUGIN_CLASS}.java 복사")
 
     main_activity = java_dir / "MainActivity.java"
+    activity_src = ROOT / "scripts" / "android" / "MainActivity.java"
+    if activity_src.exists():
+        # 뒤로가기 처리(OnBackPressedCallback + 웹 확인)가 들어 있는 원본을 그대로 쓴다
+        shutil.copyfile(activity_src, main_activity)
+        changes.append("native: MainActivity.java 복사(뒤로가기 처리 포함)")
+        return
+
     activity_java = (
         f"package {APP_ID};\n\n"
         "import android.os.Bundle;\n\n"

@@ -4,7 +4,7 @@ node_modules/
 # `npx cap add android` 가 만드는 네이티브 프로젝트 (CI에서 매번 새로 생성)
 # 네이티브 코드를 직접 고쳐 저장소에 남기려면 `git add -f android` 로 강제 추가하고
 # 워크플로의 "안드로이드 프로젝트 생성" 단계를 건너뛰게 바꾸세요.
-android/
+/android/
 
 # 빌드 산출물
 dist/
