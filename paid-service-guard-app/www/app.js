@@ -28,6 +28,8 @@
     current: null,
     currentWhen: '',
     alertOpen: false,
+    checkOpen: false,
+    checkPhase: 'idle',
     pollTimer: null
   };
 
@@ -240,6 +242,98 @@
     return state.dets.filter(function (d) { return !d.test && Number(d.ts) >= from; }).length;
   }
 
+  /** 이번 주 '아직 확인하지 않은' 유료 알림 — 점검 결과에 쓰는 수. */
+  function suspiciousThisWeek() {
+    var from = Date.now() - 7 * 24 * 3600 * 1000;
+    return state.dets.filter(function (d) {
+      return !d.test && d.status === 'pending' && Number(d.ts) >= from;
+    });
+  }
+
+  /* ── 주간 안전 점검 ──────────────────────────────────────── */
+  function openCheck() {
+    if (state.alertOpen) closeAlert();
+    state.checkOpen = true;
+    resetCheck();
+    $('checkScreen').classList.add('open');
+    $('checkScreen').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    $('checkScreen').scrollTop = 0;
+    if (window.PaidGuardAds && window.PaidGuardAds.hideBanner) window.PaidGuardAds.hideBanner();
+  }
+
+  function resetCheck() {
+    state.checkPhase = 'idle';
+    $('checkIdle').hidden = false;
+    $('checkScan').hidden = true;
+    $('checkSafe').hidden = true;
+    $('checkHead').textContent = '이번 주 안전 점검';
+    $('checkIcon').textContent = '🗓️';
+  }
+
+  function closeCheck() {
+    state.checkOpen = false;
+    $('checkScreen').classList.remove('open');
+    $('checkScreen').setAttribute('aria-hidden', 'true');
+    if (!state.alertOpen) document.body.style.overflow = '';
+    if (window.PaidGuardAds && window.PaidGuardAds.showBanner) window.PaidGuardAds.showBanner();
+  }
+
+  function runCheck() {
+    if (state.checkPhase === 'scanning') return;
+    state.checkPhase = 'scanning';
+    $('checkIdle').hidden = true;
+    $('checkSafe').hidden = true;
+    $('checkScan').hidden = false;
+
+    // 1.5~2초 동안 살펴보는 애니메이션 뒤에 결과를 보여 줍니다.
+    setTimeout(function () {
+      var list = suspiciousThisWeek();
+      if (list.length === 0) {
+        state.checkPhase = 'safe';
+        $('checkScan').hidden = true;
+        $('checkSafe').hidden = false;
+        $('checkHead').textContent = '이번 주 안전 점검 결과';
+        try { $('checkSafe').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+        return;
+      }
+
+      // 의심 1건 이상 → 빨간 경보 화면(114/100 전화 + 보호자 문의)으로
+      state.checkPhase = 'idle';
+      closeCheck();
+      openAlert(list[0], { count: list.length, fromCheck: true, beep: true });
+    }, 1800);
+  }
+
+  function safeShareText() {
+    return '부모님 폰 이번 주 유료 부가서비스 가입 0건, 안전해요!\n' +
+      '(유료 부가서비스 경보 앱으로 확인했어요) ' + fmtTime(Date.now());
+  }
+
+  function shareSafe() {
+    safe(PG.share(safeShareText()), null).then(function (r) {
+      if (r && r.copied) {
+        toast('복사했어요. 문자·카톡에 붙여넣기 하세요');
+        $('safeNote').textContent = '📋 복사했어요. 문자·카카오톡에 붙여넣기만 하면 돼요.';
+      } else if (r && r.shared === false) {
+        $('safeNote').textContent = '공유를 취소했어요. 다시 보내 볼 수 있어요.';
+      } else {
+        $('safeNote').textContent = '📤 공유 창에서 보낼 앱(문자·카카오톡 등)을 골라 주세요.';
+      }
+    });
+  }
+
+  /** 주간 점검 알림을 눌러 들어왔는지 네이티브에 물어봅니다. */
+  function pollCheckRequest() {
+    if (!PG || typeof PG.consumeCheckRequest !== 'function') return;
+    safe(PG.consumeCheckRequest(), null).then(function (r) {
+      if (r && r.open) {
+        if (state.alertOpen) closeAlert();
+        openCheck();
+      }
+    });
+  }
+
   function renderHistory() {
     var list = $('histList');
     list.innerHTML = '';
@@ -447,6 +541,7 @@
   function openAlert(d, opts) {
     opts = opts || {};
     if (!d) return;
+    if (state.checkOpen) closeCheck();
     state.current = d;
     state.currentWhen = opts.when || fmtTime(d.ts);
 
@@ -457,6 +552,10 @@
     $('sumTime').textContent = state.currentWhen;
     $('sumFrom').textContent = (d.app || '알림') + (d.test ? ' (시연)' : '');
     $('sumRaw').textContent = d.text || d.title || '알림 내용이 없어요.';
+
+    $('alertSub').textContent = opts.fromCheck
+      ? '이번 주 의심 알림 ' + (opts.count || 1) + '건 · 최근 1건을 보여 드려요'
+      : '가입한 적 없으면, 지금 바로 확인하세요';
 
     $('askGuardianLabel').textContent = guardianPhone()
       ? guardianLabel() + '에게 물어보기'
@@ -528,6 +627,7 @@
     if (now - lastBackAt < 300) return;
     lastBackAt = now;
 
+    if (state.checkOpen) { closeCheck(); return; }
     if (state.alertOpen) { closeAlert(); return; }
     exitApp();
   }
@@ -549,7 +649,7 @@
     if (App && typeof App.addListener === 'function') {
       try {
         App.addListener('appStateChange', function (s) {
-          if (s && s.isActive) { refreshStatus(); refreshDetections(true); }
+          if (s && s.isActive) { refreshStatus(); refreshDetections(true); pollCheckRequest(); }
         });
       } catch (e) {}
     }
@@ -645,6 +745,13 @@
       });
     });
 
+    // 주간 안전 점검
+    $('checkOpen').addEventListener('click', openCheck);
+    $('checkRun').addEventListener('click', runCheck);
+    $('checkClose').addEventListener('click', closeCheck);
+    $('checkAgain').addEventListener('click', resetCheck);
+    $('shareSafe').addEventListener('click', shareSafe);
+
     $('histList').addEventListener('click', function (e) {
       var delBtn = e.target.closest ? e.target.closest('.hdel') : null;
       if (delBtn) {
@@ -714,6 +821,20 @@
       });
     });
 
+    $('shareBtn').addEventListener('click', function () {
+      var body = state.current ? guardianMessage(state.current) : '';
+      safe(PG.share(body), null).then(function (r) {
+        if (r && r.copied) {
+          toast('복사했어요. 카카오톡 등에 붙여넣기 하세요');
+          showStatus('📋 복사했어요. 카카오톡·문자에 붙여넣기만 하면 돼요.');
+        } else if (r && r.shared === false) {
+          showStatus('공유를 취소했어요. (복사하기로도 보낼 수 있어요)');
+        } else {
+          showStatus('📤 공유 창에서 보낼 앱(카카오톡 등)을 골라 주세요.');
+        }
+      });
+    });
+
     $('copyBtn').addEventListener('click', function () {
       var body = state.current ? guardianMessage(state.current) : '';
       safe(PG.copy(body), false).then(function () {
@@ -762,16 +883,20 @@
     }).then(function () {
       // 앱을 처음 열 때, 최근(30분) 새 감지가 있으면 바로 경보로 보여 줍니다.
       return refreshDetections(true);
+    }).then(function () {
+      // 주간 점검 알림을 눌러 들어왔으면 점검 화면을 바로 보여 줍니다.
+      return pollCheckRequest();
     }).catch(function (e) {
       try { console.warn(e); } catch (x) {}
     });
 
     state.pollTimer = setInterval(function () {
       refreshDetections(true);
+      pollCheckRequest();
     }, 4000);
 
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) { refreshStatus(); refreshDetections(true); }
+      if (!document.hidden) { refreshStatus(); refreshDetections(true); pollCheckRequest(); }
     });
 
     window.addEventListener('focus', function () { refreshDetections(true); });

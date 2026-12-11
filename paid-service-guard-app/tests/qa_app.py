@@ -230,6 +230,11 @@ def main() -> int:
         page.click("#copyBtn")
         page.wait_for_timeout(250)
         ck("복사" in page.inner_text("#statusLine"), "복사 안내", page.inner_text("#statusLine"))
+        ck(page.is_visible("#shareBtn"), "다른 앱으로 공유 버튼 보임")
+        page.click("#shareBtn")
+        page.wait_for_timeout(300)
+        ck("공유" in page.inner_text("#statusLine") or "복사" in page.inner_text("#statusLine"),
+           "공유 안내", page.inner_text("#statusLine"))
 
         # ── 7. 설정 저장(새로 열어도 남는지) ─────────────────────
         page.click("#alertClose")
@@ -299,6 +304,59 @@ def main() -> int:
         ck("월 5,500원" in page.inner_text("#sumFee"), "자동 경보 금액", page.inner_text("#sumFee"))
         page.evaluate("() => window.__pgBack()")
         page.wait_for_timeout(320)
+
+        # ── 9-2. 주간 안전 점검: 큰 [점검하기] 버튼과 결과 ──────
+        ck(page.is_visible("#checkOpen"), "평상시 화면에 점검하기 버튼")
+        ck("점검하기" in page.inner_text("#checkOpen"), "점검하기 문구", page.inner_text("#checkOpen").strip())
+
+        # 주간 점검 알림을 눌러 들어온 경우 → 점검 화면이 바로 열린다
+        page.evaluate("() => localStorage.setItem('psg_mock_check_request', '1')")
+        page.reload()
+        page.wait_for_timeout(900)
+        ck(page.eval_on_selector("#checkScreen", "e => e.classList.contains('open')"), "알림으로 들어오면 점검 화면 열림")
+        ck(page.is_visible("#checkRun"), "점검 화면의 큰 점검하기 버튼")
+        settle(page, 2600)
+        shot(page, "07-check-idle.png", shots)
+
+        # 의심 1건이 남아 있는 상태에서 점검 → 빨간 경보
+        page.click("#checkRun")
+        page.wait_for_timeout(400)
+        ck(page.is_visible("#checkScan"), "점검 중 애니메이션")
+        page.wait_for_timeout(1900)
+        ck(alert_open(page), "의심 1건 → 빨간 경보 화면")
+        ck("이번 주 의심 알림 1건" in page.inner_text("#alertSub"), "경보에 이번 주 건수", page.inner_text("#alertSub"))
+        ck(page.is_visible(".tel.mine"), "경보에 114/100 전화")
+        page.click("#alertClose")
+        page.wait_for_timeout(300)
+
+        # 의심 0건 → 초록 안전해요 + 자녀에게 안심 소식 보내기
+        page.evaluate("() => localStorage.setItem('psg_mock_detections', '[]')")
+        page.reload()
+        page.wait_for_timeout(500)
+        page.click("#checkOpen")
+        page.wait_for_timeout(300)
+        page.click("#checkRun")
+        page.wait_for_timeout(2100)
+        ck(page.is_visible("#checkSafe"), "0건 → 안전 화면")
+        ck("안전해요" in page.inner_text("#checkSafe"), "안전해요 문구")
+        ck("0건" in page.inner_text("#checkSafe"), "0건 표시")
+        ck(page.is_visible("#shareSafe"), "자녀에게 안심 소식 보내기 버튼")
+        settle(page, 2600)
+        shot(page, "08-check-safe.png", shots)
+        page.click("#shareSafe")
+        page.wait_for_timeout(400)
+        note = page.inner_text("#safeNote")
+        ck("복사" in note or "공유" in note, "안심 소식 보내기 안내", note)
+
+        # 다시 점검하기 → 처음 화면으로
+        page.click("#checkAgain")
+        page.wait_for_timeout(250)
+        ck(page.is_visible("#checkIdle"), "다시 점검하기 → 처음 화면")
+        # 뒤로 가기: 점검 화면만 닫힌다
+        page.evaluate("() => window.__pgBack()")
+        page.wait_for_timeout(350)
+        ck(not page.eval_on_selector("#checkScreen", "e => e.classList.contains('open')"), "뒤로가기 → 점검 화면 닫힘")
+        ck(page.evaluate("() => window.__pgExitCount || 0") == 0, "뒤로가기 → 앱 종료 안 함")
 
         # ── 10. 추천 앱 영역 ────────────────────────────────────
         page.locator("#promoCard").scroll_into_view_if_needed()

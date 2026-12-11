@@ -662,3 +662,78 @@ body.ad-hidden .ad-slot{display:none}
   color:var(--muted);line-height:1.6;
 }
 .madeby a{color:var(--muted)}
+
+/* 보호자에게 '다른 앱으로 공유' 링크 */
+.gcard .sharebtn{
+  display:block;width:100%;margin-top:10px;padding:10px 8px;min-height:44px;
+  background:none;border:none;cursor:pointer;
+  color:#1d4ed8;font-family:inherit;font-size:14.5px;font-weight:800;
+  text-align:center;text-decoration:underline;text-underline-offset:3px;
+}
+.gcard .sharebtn:active{opacity:.7}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   주간 안전 점검 — 큰 [점검하기] 버튼과 밝은 점검 화면
+   ═══════════════════════════════════════════════════════════════════════ */
+.bigbtn.green{
+  background:linear-gradient(160deg,#10b981,#047857);
+  box-shadow:0 14px 30px -16px rgba(4,120,87,.95), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.bigbtn.xl{min-height:92px;font-size:clamp(20px,6vw,24px);border-radius:22px}
+
+.checkcard{border:2px solid var(--ok-line);background:
+  radial-gradient(520px 200px at 100% 0%, rgba(16,185,129,.14), rgba(16,185,129,0) 70%), var(--card);}
+
+.check{
+  position:fixed;inset:0;z-index:98;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:var(--bg);background-image:var(--bg-grad);background-repeat:no-repeat;
+  padding:calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+}
+.check.open{display:block;animation:alertIn .2s ease-out}
+.check-inner{max-width:560px;margin:0 auto;position:relative;padding-top:6px}
+.check-close{
+  position:absolute;top:0;right:0;width:52px;height:52px;border-radius:50%;
+  border:2px solid var(--line-2);background:var(--card);color:var(--text);
+  font-size:22px;display:grid;place-items:center;cursor:pointer;
+}
+.check-head{text-align:center;padding:44px 0 0}
+.check-ico{
+  width:84px;height:84px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  font-size:42px;background:var(--ok-soft);border:2px solid var(--ok-line);
+}
+.check-head h2{margin:0;font-size:clamp(22px,6vw,27px);font-weight:900;letter-spacing:-.6px}
+.check-sub{margin:6px 0 0;font-size:15px;font-weight:800;color:var(--muted)}
+
+.check-bigbox,.check-scan,.check-safe{
+  margin-top:20px;background:var(--card);border:1px solid var(--line);
+  border-radius:22px;box-shadow:var(--shadow);padding:22px 18px;
+}
+.check-lead{margin:2px 0 18px;text-align:center;font-size:19px;font-weight:800;line-height:1.5;color:var(--text-2)}
+.check-lead b{color:var(--text)}
+.check-note{margin:12px 0 0;text-align:center;font-size:14px;font-weight:700;color:var(--muted)}
+
+.check-scan,.check-safe{text-align:center}
+.scan-ring{
+  width:96px;height:96px;margin:8px auto 18px;border-radius:50%;
+  border:7px solid var(--brand-soft);border-top-color:var(--brand);
+  animation:pgspin 1s linear infinite;
+}
+@keyframes pgspin{to{transform:rotate(360deg)}}
+.check-scan h3,.check-safe h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.3px}
+.check-scan p{margin:8px 0 2px;font-size:15px;font-weight:700;color:var(--muted);line-height:1.5}
+
+.check-safe .safe-ico{
+  width:100px;height:100px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  font-size:54px;background:var(--ok-soft);border:3px solid var(--ok-line);
+  animation:pulse 1.7s ease-in-out infinite;
+}
+.check-safe h3{font-size:clamp(30px,8.5vw,36px);color:var(--ok);letter-spacing:-.9px}
+.safe-count{margin:10px 0 0;font-size:19px;font-weight:800;color:var(--text-2)}
+.safe-count b{color:var(--ok);font-size:23px}
+.safe-sub{margin:8px 0 20px;font-size:15px;font-weight:700;color:var(--muted);line-height:1.5}
+.linkbtn{
+  margin-top:14px;background:none;border:none;cursor:pointer;
+  color:var(--muted);font-family:inherit;font-size:15px;font-weight:800;
+  text-decoration:underline;text-underline-offset:3px;padding:10px;
+}
+.safe-note{margin:10px 0 0;font-size:13.5px;font-weight:700;color:var(--muted)}

@@ -24,6 +24,7 @@
      dial({number}) / sendSms({number, body}) / share({text})
      openStoreSearch({q})              플레이스토어 검색
      syncWeekly()                      주 1회 안심 점검 알림 예약/해제
+     consumeCheckRequest()             주간 점검 알림을 눌러 들어왔는지(한 번만 true)
    ========================================================================== */
 (function () {
   'use strict';
@@ -258,6 +259,16 @@
     syncWeekly: function () {
       if (NATIVE) return NATIVE.syncWeekly();
       return resolve({ ok: true });
+    },
+
+    consumeCheckRequest: function () {
+      if (NATIVE) return NATIVE.consumeCheckRequest();
+      var flag = false;
+      try {
+        flag = localStorage.getItem('psg_mock_check_request') === '1';
+        if (flag) localStorage.removeItem('psg_mock_check_request');
+      } catch (e) {}
+      return resolve({ open: flag });
     }
   };
 

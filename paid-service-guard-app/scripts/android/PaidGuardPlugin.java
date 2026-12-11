@@ -10,6 +10,7 @@
  *   requestNotificationPermission  안드로이드 13+ 알림 표시 권한
  *   dial / sendSms / share / openStoreSearch
  *   syncWeekly               주 1회 안심 점검 알림 예약/해제
+ *   consumeCheckRequest      주간 점검 알림을 눌러 들어왔는지(한 번만 true)
  *
  * scripts/patch-android.py 가 android/app/src/main/java/com/ajtelecom/paidguard/
  * 로 복사하고 MainActivity 에 registerPlugin 합니다.
@@ -436,6 +437,19 @@ public class PaidGuardPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("ok", true);
         r.put("weekly", DetectionStore.weeklyOn(ctx));
+        call.resolve(r);
+    }
+
+    /** 주간 점검 알림을 눌러 앱이 열렸으면 true 를 한 번만 돌려준다. */
+    @PluginMethod
+    public void consumeCheckRequest(PluginCall call) {
+        Context ctx = getContext();
+        boolean pending = DetectionStore.prefs(ctx).getBoolean("open_check_pending", false);
+        if (pending) {
+            DetectionStore.prefs(ctx).edit().putBoolean("open_check_pending", false).apply();
+        }
+        JSObject r = new JSObject();
+        r.put("open", pending);
         call.resolve(r);
     }
 

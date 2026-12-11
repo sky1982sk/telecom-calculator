@@ -50,8 +50,8 @@ public final class AlertNotifier {
         createAlertChannel(nm, CH_ALERT_SILENT, "유료 서비스 경보 (무음)", false, false);
 
         NotificationChannel weekly = new NotificationChannel(
-            CH_WEEKLY, "주 1회 안심 점검", NotificationManager.IMPORTANCE_DEFAULT);
-        weekly.setDescription("매주 한 번, 이번 주 유료 부가서비스 의심 알림 건수를 알려 드려요.");
+            CH_WEEKLY, "주 1회 안전 점검", NotificationManager.IMPORTANCE_DEFAULT);
+        weekly.setDescription("매주 일요일 오전 10시에 이번 주 유료 부가서비스 가입을 점검하도록 알려 드려요.");
         nm.createNotificationChannel(weekly);
     }
 
@@ -129,21 +129,22 @@ public final class AlertNotifier {
             if (!nm.areNotificationsEnabled()) return;
 
             String text = count > 0
-                ? "이번 주 유료 부가서비스 의심 알림 " + count + "건"
-                : "이번 주는 조용했어요 (의심 알림 0건)";
+                ? "이번 주 유료 부가서비스 의심 알림 " + count + "건 — 눌러서 점검해 보세요"
+                : "이번 주는 아직 조용해요 — 눌러서 점검해 보세요";
 
             Intent intent = new Intent(c, MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            intent.putExtra("open_check", true);
             PendingIntent pi = PendingIntent.getActivity(
                 c, REQ_WEEKLY, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_WEEKLY)
                 .setSmallIcon(R.drawable.ic_stat_guard)
-                .setContentTitle("🗓️ 이번 주 안심 점검")
+                .setContentTitle("이번 주 안전 점검할까요?")
                 .setContentText(text)
                 .setStyle(new NotificationCompat.BigTextStyle()
-                    .bigText(text + "\n앱을 열어 감지 내역을 확인해 보세요."))
+                    .bigText(text + "\n앱을 열어 [점검하기]를 눌러 주세요."))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(pi);
