@@ -47,15 +47,6 @@ APP_BLOCK = """        <!-- 휴대폰 매장 고객관리: D-Day 반복 알람 -
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/store_file_paths" />
-        </provider>
 """
 
 changes: list[str] = []
@@ -106,9 +97,27 @@ def patch_manifest() -> None:
         if not m:
             raise SystemExit("AndroidManifest.xml 에 </application> 이 없습니다.")
         text = text[: m.start()] + APP_BLOCK + text[m.start() :]
-        changes.append("manifest: 리시버 2개 · FileProvider 추가")
+        changes.append("manifest: 리시버 2개 추가")
 
     write(path, text)
+
+
+def patch_file_paths() -> None:
+    """백업 파일을 공유할 수 있게 FileProvider 경로에 캐시 폴더를 넣는다.
+
+    Capacitor 템플릿은 <cache-path name="my_cache_images" path="." /> 를 이미 넣으므로
+    보통은 손댈 것이 없다. 템플릿이 바뀌어 캐시 경로가 없을 때만 덧붙인다.
+    """
+    path = MAIN / "res" / "xml" / "file_paths.xml"
+    if not path.exists():
+        changes.append("file_paths.xml 없음 — 템플릿 그대로 사용")
+        return
+    text = read(path)
+    if "cache-path" in text:
+        return
+    text = text.replace("</paths>", '    <cache-path name="store_backup" path="backup/" />\n</paths>')
+    write(path, text)
+    changes.append("file_paths.xml: 캐시 경로 추가")
 
 
 def patch_strings() -> None:
@@ -180,6 +189,7 @@ def main() -> int:
 
     copy_native()
     patch_manifest()
+    patch_file_paths()
     patch_strings()
     patch_gradle(version_name, version_code)
 

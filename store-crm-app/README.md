@@ -25,7 +25,7 @@ store-crm-app/
 │  │  ├─ DdayAlarmReceiver.java      알람이 울릴 때
 │  │  ├─ BootReceiver.java           재부팅·앱 업데이트 뒤 재예약
 │  │  └─ DdayTask.java               일정 한 건
-│  └─ res/                       알림 아이콘(단색) · FileProvider 경로
+│  └─ res/                       알림 아이콘(단색)
 ├─ scripts/
 │  ├─ sync-web.py                원본 미니앱 → www/index.html (패치 4곳)
 │  ├─ patch-android.py           네이티브 코드 복사 · 매니페스트/문자열/버전/서명 주입
