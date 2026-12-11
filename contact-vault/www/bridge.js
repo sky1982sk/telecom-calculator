@@ -9,7 +9,8 @@
    네이티브 플러그인(android/.../ContactVaultPlugin.java)이 제공하는 메서드
      readContacts()                 → { contacts: [{name, number, norm}] }
      addContacts({contacts:[...]})  → { added, skipped, failed }
-     shareBackup({filename, content, mimeType, subject, text})
+     shareBackup({filename, content, mimeType})
+                                  ※ 파일만 보낸다(글·제목을 넣으면 카카오톡이 글만 보낸다)
      shareText({text, subject})     안심 소식을 공유 시트(카톡 등)로 보내기
      getItem({key}) / setItem({key, value}) / removeItem({key})
      getWeeklyState() / setWeeklyCheck({enabled}) / requestNotificationPermission()
@@ -35,6 +36,6 @@
   window.ContactVaultNative = plugin;
   window.ContactVaultBridge = {
     available: !!plugin,
-    version: '1.0.2'
+    version: '1.0.3'
   };
 })();

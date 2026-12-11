@@ -26,6 +26,8 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -52,6 +54,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -112,6 +115,12 @@ public class ContactVaultPlugin extends Plugin {
 
     private void doReadContacts(PluginCall call) {
         JSArray arr = new JSArray();
+        /* 전화번호 하나를 한 사람으로 센다.
+         * 안드로이드 주소록(CommonDataKinds.Phone)은 같은 번호가 구글·삼성·카카오 계정마다
+         * 따로 들어 있으면 여러 줄로 나온다. 그래서 줄 수(805)가 실제 번호 수(680)보다 컸다.
+         * 금고는 normalize 한 번호를 하나로 저장하므로, 읽을 때도 같은 기준으로 합쳐야
+         * 화면의 '내 폰 연락처' 와 '금고 보관 중' 숫자가 같아진다. */
+        LinkedHashMap<String, JSObject> byNumber = new LinkedHashMap<>();
         Cursor c = null;
         try {
             ContentResolver cr = getContext().getContentResolver();
@@ -130,13 +139,20 @@ public class ContactVaultPlugin extends Plugin {
                     String name = nameIdx >= 0 ? c.getString(nameIdx) : "";
                     String number = numIdx >= 0 ? c.getString(numIdx) : "";
                     if (number == null || number.trim().isEmpty()) continue;
-                    JSObject o = new JSObject();
-                    o.put("name", name == null ? "" : name.trim());
-                    o.put("number", number.trim());
-                    o.put("norm", normalize(number));
-                    try {
-                        arr.put(o);
-                    } catch (Exception ignored) { }
+                    String key = normalize(number);
+                    if (key.length() < 4) continue;   /* www/index.html 과 같은 기준(4자리 미만 제외) */
+                    String niceName = name == null ? "" : name.trim();
+                    JSObject got = byNumber.get(key);
+                    if (got == null) {
+                        JSObject o = new JSObject();
+                        o.put("name", niceName);
+                        o.put("number", number.trim());
+                        o.put("norm", key);
+                        byNumber.put(key, o);
+                    } else if (got.optString("name", "").isEmpty() && !niceName.isEmpty()) {
+                        /* 이름 없는 줄이 먼저 잡혔으면 이름 있는 줄의 이름을 쓴다 */
+                        got.put("name", niceName);
+                    }
                 }
             }
         } catch (Exception e) {
@@ -144,6 +160,11 @@ public class ContactVaultPlugin extends Plugin {
             return;
         } finally {
             if (c != null) c.close();
+        }
+        for (JSObject o : byNumber.values()) {
+            try {
+                arr.put(o);
+            } catch (Exception ignored) { }
         }
         JSObject ret = new JSObject();
         ret.put("contacts", arr);
@@ -264,8 +285,6 @@ public class ContactVaultPlugin extends Plugin {
         String filename = call.getString("filename", "contact-vault-backup.txt");
         String content = call.getString("content", "");
         String mime = call.getString("mimeType", "text/plain");
-        String subject = call.getString("subject", "어르신 연락처 안전금고 백업");
-        String text = call.getString("text", "");
 
         try {
             File dir = new File(getContext().getCacheDir(), "backup");
@@ -281,15 +300,34 @@ public class ContactVaultPlugin extends Plugin {
             String authority = getContext().getPackageName() + ".fileprovider";
             Uri uri = FileProvider.getUriForFile(getContext(), authority, out);
 
+            /* 카카오톡은 같은 인텐트에 EXTRA_TEXT 가 들어 있으면 그 글만 보내고
+             * EXTRA_STREAM 파일은 버린다(텍스트만 가던 원인).
+             * 파일을 보낼 때는 EXTRA_TEXT·EXTRA_SUBJECT 를 넣지 않고
+             * EXTRA_STREAM + ClipData + 읽기 권한만 넘긴다. */
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType(mime);
             send.putExtra(Intent.EXTRA_STREAM, uri);
-            send.putExtra(Intent.EXTRA_SUBJECT, subject);
-            if (text != null && !text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
-            send.setClipData(ClipData.newRawUri("", uri));
+            send.setClipData(ClipData.newUri(getContext().getContentResolver(), safeName, uri));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
+            /* 공유 시트에 뜨는 앱들에 파일 읽기 권한을 미리 준다
+             * (클립데이터로도 전달되지만 삼성 파일·구글 드라이브 등은 미리 줘야 열린다) */
+            try {
+                PackageManager pm = getContext().getPackageManager();
+                List<ResolveInfo> targets = pm.queryIntentActivities(send, 0);
+                for (ResolveInfo ri : targets) {
+                    if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
+                        getContext().grantUriPermission(
+                            ri.activityInfo.packageName,
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        );
+                    }
+                }
+            } catch (Exception ignored) { }
+
             final Intent chooser = Intent.createChooser(send, "보낼 앱 선택");
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
             Activity activity = getActivity();
             if (activity == null) {

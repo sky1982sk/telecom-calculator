@@ -518,7 +518,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.2';
+  var APP_VERSION = '1.0.3';
   var K_VAULT = 'cvault.contacts.v1';
   var K_TIME = 'cvault.lastSaved.v1';
   var K_PIN = 'cvault.pin.v1';
@@ -548,8 +548,10 @@
   var native = window.ContactVaultNative;
 
   /* ── 공통 유틸 ─────────────────────────────────────────── */
+  /* 전화번호 비교용 키 — 네이티브(ContactVaultPlugin.normalize)와 똑같이 맞춘다.
+     숫자만 남기고, 국가번호 82로 시작하면 0으로 바꾼다. */
   function norm(raw) {
-    var d = String(raw == null ? '' : raw).replace(/[^0-9+]/g, '').replace(/^\+/, '');
+    var d = String(raw == null ? '' : raw).replace(/[^0-9]/g, '');
     if (d.indexOf('82') === 0 && d.length >= 11) d = '0' + d.slice(2);
     return d;
   }
@@ -669,6 +671,29 @@
   }
 
   /* ── 비교 ─────────────────────────────────────────────── */
+  /* 같은 번호는 한 사람으로 합친다(폰 연락처·금고 모두 같은 기준).
+     안드로이드 주소록에는 같은 번호가 구글·삼성·카카오 계정마다 여러 줄로 들어 있어
+     합치지 않으면 '내 폰 연락처 805명' vs '금고 보관 중 680명'처럼 숫자가 어긋난다. */
+  function dedupeContacts(list) {
+    var seen = {};
+    var out = [];
+    (list || []).forEach(function (c) {
+      if (!c) return;
+      var k = norm(c.number);
+      if (k.length < 4) return;
+      var name = String(c.name == null ? '' : c.name).trim() || '이름 없음';
+      if (seen[k]) {
+        /* 이름 없는 줄이 먼저 잠혔으면 이름 있는 줄의 이름을 쓴다 */
+        if (seen[k].name === '이름 없음' && name !== '이름 없음') seen[k].name = name;
+        return;
+      }
+      var row = { name: name, number: prettyNumber(c.number) };
+      seen[k] = row;
+      out.push(row);
+    });
+    return out;
+  }
+
   function mapByNumber(list) {
     var m = new Map();
     (list || []).forEach(function (c) {
@@ -796,7 +821,11 @@
     if (rawVault) {
       try {
         var arr = JSON.parse(rawVault);
-        if (Array.isArray(arr)) state.vault = arr.filter(function (c) { return c && norm(c.number); });
+        if (Array.isArray(arr)) {
+          state.vault = dedupeContacts(arr);
+          /* 1.0.2까지 중복으로 쌓인 금고는 한 번 정리해 둔다 */
+          if (state.vault.length !== arr.length) await storeSet(K_VAULT, JSON.stringify(state.vault));
+        }
       } catch (e) {}
     }
     state.lastSaved = (await storeGet(K_TIME)) || '';
@@ -846,15 +875,13 @@
   async function readPhone(quiet) {
     if (!native) {
       state.phoneRead = true;
-      if (!state.phone.length) state.phone = demoContacts();
+      if (!state.phone.length) state.phone = dedupeContacts(demoContacts());
       return true;
     }
     try {
       var res = await native.readContacts();
       var list = (res && res.contacts) || [];
-      state.phone = list.map(function (c) {
-        return { name: (c.name || '').trim() || '이름 없음', number: String(c.number || '').trim() };
-      }).filter(function (c) { return norm(c.number).length >= 4; });
+      state.phone = dedupeContacts(list);
       state.phoneRead = true;
       return true;
     } catch (e) {
@@ -895,9 +922,7 @@
       okClass: 'is-vault',
       items: d.added,
       onOk: async function () {
-        state.vault = state.vault.concat(d.added.map(function (c) {
-          return { name: c.name || '이름 없음', number: prettyNumber(c.number) };
-        }));
+        state.vault = dedupeContacts(state.vault.concat(d.added));
         state.lastSaved = stampText(new Date()) + ' 저장';
         await persist();
         render();
@@ -1003,9 +1028,8 @@
         await native.shareBackup({
           filename: filename,
           content: content,
-          mimeType: mime,
-          subject: '어르신 연락처 안전금고 백업',
-          text: '연락처 안전금고 백업 파일입니다. (' + state.vault.length + '명)'
+          mimeType: mime
+          /* 제목·글은 넣지 않는다 — 카카오톡이 글이 있으면 파일을 빼고 글만 보낸다 */
         });
         busy(false);
         toast('보낼 앱을 고르는 화면이 나옵니다. 카카오톡을 눌러 주세요.', { ms: 3400 });
@@ -1133,7 +1157,7 @@
       okClass: 'is-ok',
       items: fresh,
       onOk: async function () {
-        state.vault = state.vault.concat(fresh);
+        state.vault = dedupeContacts(state.vault.concat(fresh));
         state.lastSaved = stampText(new Date()) + ' 불러옴';
         await persist();
 
