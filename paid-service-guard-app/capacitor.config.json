@@ -1,0 +1,13 @@
+{
+  "appId": "com.ajtelecom.paidguard",
+  "appName": "유료 부가서비스 경보",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f4f6fb",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

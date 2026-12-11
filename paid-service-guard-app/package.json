@@ -1,0 +1,28 @@
+{
+  "name": "paid-service-guard",
+  "version": "1.0.0",
+  "androidVersionCode": 1,
+  "private": true,
+  "description": "유료 부가서비스 경보 — 모르고 가입되는 유료 서비스를 폰 안에서 감지해 큰 글씨·큰 소리로 알려 주는 안드로이드 앱 (Capacitor + NotificationListenerService + AdMob)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "add:android": "cap add android",
+    "sync": "cap sync android",
+    "assets": "capacitor-assets generate --android",
+    "build:debug": "cd android && ./gradlew assembleDebug",
+    "build:release": "cd android && ./gradlew assembleRelease bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3"
+  }
+}

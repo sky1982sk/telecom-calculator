@@ -1,0 +1,173 @@
+/* 유료 부가서비스 경보 — 알림 띄우기
+ * ---------------------------------------------------------------------------
+ *   · 유료 알림을 찾으면 큰 소리·진동으로 '경보' 알림을 띄웁니다.
+ *   · 매주 한 번 '이번 주 안심 점검' 알림을 띄웁니다.
+ *   · 알림을 누르면 앱이 열리고, 앱이 그 기록을 빨간 경보 화면으로 보여 줍니다.
+ *
+ * 안드로이드 8+ 는 알림 소리·진동을 '채널' 단위로 정하고, 한 번 만든 채널의
+ * 소리·진동은 앱이 나중에 바꿀 수 없습니다. 그래서 앱 설정(소리/진동) 조합마다
+ * 채널을 미리 만들어 두고, 알릴 때 맞는 채널을 골라 씁니다.
+ */
+package com.ajtelecom.paidguard;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioAttributes;
+import android.os.Build;
+import android.provider.Settings;
+
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+
+import org.json.JSONObject;
+
+public final class AlertNotifier {
+
+    public static final String CH_ALERT = "paid_alert";             // 소리 + 진동
+    public static final String CH_ALERT_SOUND = "paid_alert_sound"; // 소리만
+    public static final String CH_ALERT_VIB = "paid_alert_vibrate"; // 진동만
+    public static final String CH_ALERT_SILENT = "paid_alert_silent"; // 무음
+    public static final String CH_WEEKLY = "weekly_check";
+
+    private static final int REQ_ALERT = 1001;
+    private static final int REQ_WEEKLY = 1002;
+    private static final long[] VIBRATION = new long[] { 0, 320, 130, 320, 130, 560 };
+
+    private AlertNotifier() {}
+
+    public static void ensureChannels(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+
+        createAlertChannel(nm, CH_ALERT, "유료 서비스 경보", true, true);
+        createAlertChannel(nm, CH_ALERT_SOUND, "유료 서비스 경보 (소리만)", true, false);
+        createAlertChannel(nm, CH_ALERT_VIB, "유료 서비스 경보 (진동만)", false, true);
+        createAlertChannel(nm, CH_ALERT_SILENT, "유료 서비스 경보 (무음)", false, false);
+
+        NotificationChannel weekly = new NotificationChannel(
+            CH_WEEKLY, "주 1회 안심 점검", NotificationManager.IMPORTANCE_DEFAULT);
+        weekly.setDescription("매주 한 번, 이번 주 유료 부가서비스 의심 알림 건수를 알려 드려요.");
+        nm.createNotificationChannel(weekly);
+    }
+
+    private static void createAlertChannel(
+            NotificationManager nm, String id, String name, boolean sound, boolean vibrate) {
+        NotificationChannel ch = new NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("모르는 유료 부가서비스·소액결제가 가입되면 알려 드리는 경보입니다.");
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        if (sound) {
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            ch.setSound(Settings.System.DEFAULT_NOTIFICATION_URI, attrs);
+        } else {
+            ch.setSound(null, null);
+        }
+        ch.enableVibration(vibrate);
+        ch.setVibrationPattern(VIBRATION);
+        nm.createNotificationChannel(ch);
+    }
+
+    /** 지금 설정(소리·진동)에 맞는 경보 채널. */
+    public static String alertChannel(Context c) {
+        boolean sound = DetectionStore.soundOn(c);
+        boolean vibrate = DetectionStore.vibrateOn(c);
+        if (sound && vibrate) return CH_ALERT;
+        if (sound) return CH_ALERT_SOUND;
+        if (vibrate) return CH_ALERT_VIB;
+        return CH_ALERT_SILENT;
+    }
+
+    public static void notifyDetection(Context c, JSONObject d) {
+        try {
+            ensureChannels(c);
+            NotificationManagerCompat nm = NotificationManagerCompat.from(c);
+            if (!nm.areNotificationsEnabled()) return;   // 권한이 없으면 기록만 남깁니다.
+
+            String name = d.optString("name", "유료 알림");
+            String fee = feeLabel(d);
+            String raw = d.optString("text", "");
+
+            Intent intent = new Intent(c, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            intent.putExtra("alert_id", d.optString("id", ""));
+            PendingIntent pi = PendingIntent.getActivity(
+                c, REQ_ALERT, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, alertChannel(c))
+                .setSmallIcon(R.drawable.ic_stat_guard)
+                .setContentTitle("🚨 유료 서비스가 가입됐어요")
+                .setContentText(name + " · " + fee)
+                .setStyle(new NotificationCompat.BigTextStyle()
+                    .bigText(name + " · " + fee + "\n" + raw))
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .setWhen(System.currentTimeMillis())
+                .setShowWhen(true);
+
+            nm.notify(notificationId(d.optString("id", "")), b.build());
+        } catch (SecurityException se) {
+            // 알림 표시 권한이 없을 때 — 기록은 이미 저장돼 있습니다.
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void notifyWeekly(Context c, int count) {
+        try {
+            ensureChannels(c);
+            NotificationManagerCompat nm = NotificationManagerCompat.from(c);
+            if (!nm.areNotificationsEnabled()) return;
+
+            String text = count > 0
+                ? "이번 주 유료 부가서비스 의심 알림 " + count + "건"
+                : "이번 주는 조용했어요 (의심 알림 0건)";
+
+            Intent intent = new Intent(c, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent pi = PendingIntent.getActivity(
+                c, REQ_WEEKLY, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_WEEKLY)
+                .setSmallIcon(R.drawable.ic_stat_guard)
+                .setContentTitle("🗓️ 이번 주 안심 점검")
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle()
+                    .bigText(text + "\n앱을 열어 감지 내역을 확인해 보세요."))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setContentIntent(pi);
+
+            nm.notify(REQ_WEEKLY, b.build());
+        } catch (SecurityException se) {
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static String feeLabel(JSONObject d) {
+        String amount = d.optString("amount", "");
+        if (amount.isEmpty()) return "금액 확인 필요";
+        String period = d.optString("period", "");
+        String digits = amount.replaceAll("[^0-9]", "");
+        String shown = digits;
+        try {
+            shown = String.format("%,d", Long.parseLong(digits));
+        } catch (Exception ignored) {}
+        return (period.isEmpty() ? "" : period + " ") + shown + "원";
+    }
+
+    private static int notificationId(String id) {
+        if (id == null || id.isEmpty()) return 9001;
+        return 9001 + Math.abs(id.hashCode() % 500);
+    }
+}

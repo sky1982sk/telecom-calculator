@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>유료 부가서비스 경보</title>
+<meta name="description" content="어르신 폰에 모르는 유료 부가서비스·소액결제가 가입되면 큰 글씨·큰 소리로 알려 드리는 앱입니다.">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d92d20'/%3E%3Cpath d='M16 6l8 3v7c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V9l8-3z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M16 11v6M16 20.5v.5' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="logo" aria-hidden="true">🚨</div>
+    <div class="mt">
+      <h1>유료 부가서비스 경보</h1>
+      <p>모르고 가입되는 유료 서비스를 큰 소리로 알려 드려요</p>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- ───────── 왼쪽: 상태·시험·설정 ───────── -->
+    <div class="col">
+
+      <!-- 상단 상태 배너 -->
+      <section class="guard" id="guardCard" aria-labelledby="guardTitle">
+        <div class="guard-top">
+          <div class="guard-shield" aria-hidden="true" id="guardShield">🛡️</div>
+          <div class="guard-txt">
+            <h2 class="guard-title" id="guardTitle">유료 결제·부가서비스 <span class="nw">감시 중</span></h2>
+            <p class="guard-desc" id="guardDesc">지금 새로 가입되면 바로 알려 드려요</p>
+          </div>
+        </div>
+
+        <div class="power">
+          <span class="power-l"><span aria-hidden="true">🔔</span> 감시 켜기</span>
+          <div class="switch">
+            <input type="checkbox" id="guardToggle" checked aria-label="유료 결제 감시 켜기 끄기">
+            <label class="track" for="guardToggle"></label>
+            <span class="lbl" id="guardLbl">켜짐</span>
+          </div>
+        </div>
+
+        <div class="statechips" aria-hidden="true">
+          <span id="chipGuard" class="on">감시 켜짐</span>
+          <span id="chipPerm" class="off">알림 권한 필요</span>
+          <span id="chipWeekly" class="on">주 1회 점검</span>
+        </div>
+
+        <!-- 알림 접근 권한 안내 -->
+        <div class="perm" id="permBox">
+          <div class="perm-t">
+            <span class="pi" aria-hidden="true">⚠️</span>
+            <div>
+              <b>알림 접근 권한을 켜 주세요</b>
+              <small>‘설정 → 알림 접근’에서 이 앱을 켜면 문자·카톡·통신사 알림을 살펴볼 수 있어요.</small>
+            </div>
+          </div>
+          <button type="button" class="bigbtn red" id="permBtn">
+            <span class="b-ico" aria-hidden="true">🔓</span>
+            <span>알림 접근 권한 켜기</span>
+          </button>
+        </div>
+        <div class="perm ok" id="permOk" hidden>
+          <span class="pk" aria-hidden="true">✅</span>
+          <span class="ptx">알림 접근 권한 켜짐<small>문자·카톡·통신사 알림을 폰 안에서만 살펴봐요</small></span>
+        </div>
+
+        <p class="off-warn" role="status"><span>⚠️ 지금은 감시가 <b>꺼져</b> 있어요. 새로 가입해도 알려 드리지 못해요.</span></p>
+
+        <p class="kw-label">👀 이 말이 보이면 알려 드려요</p>
+        <div class="kw" aria-label="감시 키워드">
+          <span>유료</span><span>부가서비스</span><span>월정액</span>
+          <span>정기결제</span><span>소액결제</span><span>가입완료</span>
+          <span>유료전환</span><span>구독</span><span>결제</span>
+        </div>
+        <p class="guard-note">📩 통신사 문자·알림톡·앱 알림을 폰 안에서만 살펴봐요. <b>밖으로 보내지 않아요.</b></p>
+      </section>
+
+      <!-- 매장 시연 -->
+      <section class="card" aria-labelledby="testTitle">
+        <h2 id="testTitle">🧪 어르신께 보여 드리는 시험</h2>
+        <p class="sub">아래 예시를 고르고 버튼을 누르면, 실제 경보 화면이 그대로 나와요.</p>
+
+        <div class="pick" role="radiogroup" aria-label="경보 예시 고르기">
+          <label>
+            <input type="radio" name="sample" value="yt" checked>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="pt">
+              <span class="pt-t">📺 유튜브 광고 잘못 눌림</span>
+              <span class="pt-s">OO안심 서비스 가입 문자</span>
+            </span>
+            <span class="pt-fee">월 5,500원</span>
+          </label>
+          <label>
+            <input type="radio" name="sample" value="mic">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="pt">
+              <span class="pt-t">💸 소액결제가 승인됨</span>
+              <span class="pt-s">게임·앱 결제 승인 문자</span>
+            </span>
+            <span class="pt-fee">19,800원</span>
+          </label>
+          <label>
+            <input type="radio" name="sample" value="tel">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="pt">
+              <span class="pt-t">📱 통신사 부가서비스 가입</span>
+              <span class="pt-s">지니뮤직 스마트음악 가입 문자</span>
+            </span>
+            <span class="pt-fee">월 4,900원</span>
+          </label>
+        </div>
+
+        <button type="button" class="bigbtn red" id="testBtn">
+          <span class="b-ico" aria-hidden="true">🚨</span>
+          <span>가짜 유료가입 경보 시험해 보기</span>
+        </button>
+        <p class="test-hint">소리와 진동도 함께 울려요 (휴대폰이 지원할 때)</p>
+      </section>
+
+      <!-- 내 정보 저장 -->
+      <section class="card" aria-labelledby="setTitle">
+        <h2 id="setTitle">⚙️ 내 정보 저장</h2>
+        <p class="sub">한 번만 넣어 두면, 경보 화면에서 바로 전화하고 물어볼 수 있어요.</p>
+
+        <div class="field">
+          <span class="lab">내 통신사</span>
+          <div class="seg" role="radiogroup" aria-label="내 통신사">
+            <label><input type="radio" name="carrier" value="skt" checked><span>SKT</span></label>
+            <label><input type="radio" name="carrier" value="kt"><span>KT</span></label>
+            <label><input type="radio" name="carrier" value="lgu"><span>LGU+</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lab" for="gname">보호자 이름 <small>자녀·매장 사장님</small></label>
+          <input class="txt" id="gname" type="text" inputmode="text" autocomplete="off" placeholder="예) 아들 호연" maxlength="20">
+        </div>
+
+        <div class="field" style="margin-bottom:8px">
+          <label class="lab" for="gphone">보호자 전화번호</label>
+          <input class="txt" id="gphone" type="tel" inputmode="numeric" autocomplete="off" placeholder="예) 010-1234-5678" maxlength="20">
+        </div>
+
+        <div class="opt">
+          <div class="opt-row">
+            <span class="ot"><b>🔊 경보 소리</b><small>경보가 뜰 때 큰 소리로 울려요</small></span>
+            <span class="mini-switch">
+              <input type="checkbox" id="soundOpt" checked aria-label="경보 소리">
+              <label class="mt2" for="soundOpt"></label>
+            </span>
+          </div>
+          <div class="opt-row">
+            <span class="ot"><b>📳 진동</b><small>손에 차고 있어도 알 수 있어요</small></span>
+            <span class="mini-switch">
+              <input type="checkbox" id="vibOpt" checked aria-label="진동">
+              <label class="mt2" for="vibOpt"></label>
+            </span>
+          </div>
+          <div class="opt-row">
+            <span class="ot"><b>🗓️ 주 1회 안심 점검</b><small>매주 일요일 오전 10시에 이번 주 의심 알림 건수를 알려 드려요</small></span>
+            <span class="mini-switch">
+              <input type="checkbox" id="weeklyOpt" checked aria-label="주 1회 안심 점검 알림">
+              <label class="mt2" for="weeklyOpt"></label>
+            </span>
+          </div>
+        </div>
+        <div class="saved" id="savedFlag" role="status">✓ 저장했어요</div>
+        <p class="set-note">🔒 저장한 정보는 이 휴대폰 안에만 있어요.</p>
+      </section>
+    </div>
+
+    <!-- ───────── 오른쪽: 내역·홍보·안내 ───────── -->
+    <div class="col">
+
+      <!-- 최근 감지 내역 -->
+      <section class="card" aria-labelledby="histTitle">
+        <div class="hist-head">
+          <h2 id="histTitle" style="margin:0">🕘 최근 감지 내역</h2>
+          <button type="button" class="clr" id="clearHist">전체 지우기</button>
+        </div>
+        <p class="sub" id="histSub">눌러서 그때 화면을 다시볼 수 있어요.</p>
+        <ul class="hist" id="histList"></ul>
+        <p class="hist-empty" id="histEmpty" hidden>아직 감지된 알림이 없어요. 새 유료 알림이 오면 여기에 쌓여요.</p>
+
+        <div class="callout">
+          <span class="ci" aria-hidden="true">💡</span>
+          <p>‘내가 직접 가입한 거 맞아요’를 누르면 <b>정상 등록 목록</b>에 담겨 다시는 경보가 울리지 않아요.</p>
+        </div>
+
+        <div id="excBox">
+          <p class="kw-label" style="margin-bottom:4px">✅ 정상 등록한 서비스</p>
+          <p class="exc-none" id="excNone">아직 없어요.</p>
+          <div class="exc-list" id="excList"></div>
+        </div>
+      </section>
+
+      <!-- AJ통신 추천 앱 (자사 앱 홍보 창구) -->
+      <section class="card" aria-labelledby="promoTitle" id="promoCard">
+        <h2 id="promoTitle">📣 AJ통신 추천 앱</h2>
+        <p class="sub">매장에서 만든 앱이에요. 필요할 때 눌러 보세요.</p>
+        <div class="promo-list">
+          <div class="promo-item">
+            <span class="pico" aria-hidden="true">🧮</span>
+            <div class="pm"><b>1호 통신비 계산기</b><small>휴대폰·인터넷 요금과 위약금 계산</small></div>
+            <span class="pbadge">출시 준비 중</span>
+          </div>
+          <div class="promo-item">
+            <span class="pico" aria-hidden="true">🏪</span>
+            <div class="pm"><b>2호 휴대폰 매장 고객관리</b><small>사장님용 해지·수금 일정 관리</small></div>
+            <span class="pbadge">출시 준비 중</span>
+          </div>
+          <div class="promo-item">
+            <span class="pico" aria-hidden="true">🔐</span>
+            <div class="pm"><b>3호 어르신 연락처 안전금고</b><small>지워진 전화번호를 되살려 드려요</small></div>
+            <span class="pbadge">출시 준비 중</span>
+          </div>
+        </div>
+        <button type="button" class="whitebtn ghost" id="storeSearch" style="margin-top:11px;background:var(--brand-soft);color:var(--brand-ink);border:2px solid var(--brand-line);box-shadow:none;min-height:56px">
+          <span aria-hidden="true">🔎</span>
+          <span>플레이스토어에서 ‘AJ통신’ 찾기</span>
+        </button>
+        <p class="promo-note">아직 플레이스토어 출시 전이에요. 출시되면 이 자리에서 바로 받을 수 있게 바뀌어요.</p>
+      </section>
+
+      <!-- 작동 방식 -->
+      <section class="foot" style="margin:0">
+        <div class="howto">
+          <h3>이렇게 작동해요</h3>
+          <ol>
+            <li>폰에 오는 문자·카톡·통신사 알림에서 <b>‘유료’, ‘부가서비스’, ‘소액결제’</b> 같은 말을 찾아요.</li>
+            <li>찾으면 <b>큰 소리 알림</b>을 보내고, 앱을 열면 <b>큰 글씨 빨간 화면</b>으로 보여 드려요.</li>
+            <li><b>114 전화</b> 한 번, 또는 <b>자녀에게 문자</b>로 물어보면 해결돼요.</li>
+          </ol>
+        </div>
+        <a class="feedback" href="mailto:sky1982sk@gmail.com?subject=%5B%EC%9C%A0%EB%A3%8C%20%EB%B6%80%EA%B0%80%EC%84%9C%EB%B9%84%EC%8A%A4%20%EA%B2%BD%EB%B3%B4%5D%20%EA%B3%A0%EC%B9%98%EA%B3%A0%20%EC%8B%B6%EC%9D%80%20%EB%B6%80%EB%B6%84">
+          ✏️ 이 앱에서 고치고 싶은 부분 알려 주기
+        </a>
+        <p class="preview-note">알림 내용은 <b>기기 안에서만</b> 살펴보고, 어디로도 보내지 않아요.</p>
+      </section>
+    </div>
+  </main>
+
+  <p class="madeby">만든 곳 · AJ통신 (<a href="mailto:sky1982sk@gmail.com">sky1982sk@gmail.com</a>)</p>
+</div>
+
+<!-- 광고 자리 (평상시 화면에만, 경보 화면에서는 숨김) -->
+<div class="ad-slot" id="adSlot" aria-hidden="true"><div class="ad-tag">광고</div></div>
+
+<!-- ══════════ 빨간 경보 화면 ══════════ -->
+<div class="alert" id="alert" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+  <div class="alert-inner">
+    <button type="button" class="alert-close" id="alertClose" aria-label="경보 화면 닫기">✕</button>
+
+    <div class="alert-head">
+      <div class="warn-ico" aria-hidden="true">⚠️</div>
+      <h2 id="alertTitle">잠깐! 돈 나가는 서비스가 가입됐어요!</h2>
+      <p class="alert-sub">가입한 적 없으면, 지금 바로 확인하세요</p>
+    </div>
+
+    <!-- 감지 내용 요약 -->
+    <div class="sum" aria-label="감지된 내용">
+      <div class="sum-top">
+        <span class="si" id="sumIcon" aria-hidden="true">📩</span>
+        <div style="min-width:0">
+          <p class="sum-name" id="sumName">OO안심 (유튜브 제휴)</p>
+          <span class="sum-tag" id="sumTag">부가서비스</span>
+        </div>
+      </div>
+
+      <div class="sum-fee">
+        <span class="fl">💰 나가는 돈</span>
+        <span class="fv" id="sumFee">월 5,500원</span>
+      </div>
+
+      <p class="meta"><span class="ml">🕒 감지 시각</span><span id="sumTime">12월 4일 (금) 오후 2:31</span></p>
+      <p class="meta"><span class="ml">📱 온 곳</span><span id="sumFrom">문자</span></p>
+
+      <div class="raw">
+        <span class="rl">📩 폰에 온 알림 내용</span>
+        <div class="rawtxt" id="sumRaw">[Web발신]
+유튜브 제휴 OO안심 서비스 가입완료
+월 5,500원 정기결제
+해지 문의 1544-0000</div>
+      </div>
+    </div>
+
+    <!-- 초대형 버튼 3개 -->
+    <div class="act">
+
+      <!-- 1) 통신사 고객센터 -->
+      <div class="act-group">
+        <p class="act-h"><span class="n">1</span> 통신사 고객센터 바로 전화</p>
+        <a class="tel" id="telSkt" href="tel:114" data-carrier="skt" data-number="114">
+          <span class="tel-ico" aria-hidden="true">📞</span>
+          <span class="tel-n">SKT 고객센터</span>
+          <span class="tel-num">114</span>
+        </a>
+        <a class="tel" id="telKt" href="tel:100" data-carrier="kt" data-number="100">
+          <span class="tel-ico" aria-hidden="true">📞</span>
+          <span class="tel-n">KT 고객센터</span>
+          <span class="tel-num">100</span>
+        </a>
+        <a class="tel" id="telLgu" href="tel:114" data-carrier="lgu" data-number="114">
+          <span class="tel-ico" aria-hidden="true">📞</span>
+          <span class="tel-n">LGU+ 고객센터</span>
+          <span class="tel-num">114</span>
+        </a>
+        <p class="act-note">내 통신사를 누르면 바로 연결돼요. “모르는 유료 서비스가 가입됐다”고 말하면 해지해 줘요.</p>
+      </div>
+
+      <!-- 2) 자녀·사장님께 물어보기 -->
+      <div class="act-group">
+        <p class="act-h"><span class="n">2</span> 자녀·매장 사장님께 바로 물어보기</p>
+        <button type="button" class="whitebtn" id="askGuardian">
+          <span aria-hidden="true">👨‍👩‍👧</span>
+          <span id="askGuardianLabel">자녀에게 물어보기</span>
+        </button>
+
+        <div class="gpanel" id="gpanel">
+          <div class="gcard">
+            <div class="gwho">
+              <span aria-hidden="true">👤</span>
+              <b id="gWhoName">보호자</b>
+              <span class="gnum" id="gWhoNum">번호를 넣어 주세요</span>
+            </div>
+            <p class="gmsg" id="gMsg"></p>
+            <p class="ghint">👆 위 글을 <b>길게 누르면</b> 복사할 수 있어요</p>
+            <div class="dup">
+              <button type="button" class="whitebtn" id="smsBtn">💬 문자로 보내기</button>
+              <button type="button" class="whitebtn ghost" id="copyBtn">📋 복사하기</button>
+            </div>
+            <p class="gnote">문자 앱이 열리면 <b>보내기</b>만 누르면 돼요.<br>번호가 없으면 위 ⚙️ 내 정보 저장에서 넣어 주세요.</p>
+          </div>
+        </div>
+        <p class="act-note">혼자 판단하기 어려우면 물어보세요. 이 화면 내용을 그대로 보내 드려요.</p>
+      </div>
+
+      <!-- 3) 정상 등록 -->
+      <div class="act-group">
+        <p class="act-h"><span class="n">3</span> 내가 직접 가입한 거예요</p>
+        <button type="button" class="whitebtn warnbtn" id="markNormal">
+          <span aria-hidden="true">✅</span>
+          <span>내가 직접 가입한 거 맞아요</span>
+        </button>
+        <p class="act-note">누르면 이 서비스는 다시 경보하지 않아요.</p>
+      </div>
+    </div>
+
+    <p class="statusline" id="statusLine" role="status"></p>
+
+    <div class="alert-bottom">
+      <button type="button" class="close2" id="alertClose2">나중에 할게요 · 닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="bridge.js"></script>
+<script src="admob.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
