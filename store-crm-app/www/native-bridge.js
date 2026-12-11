@@ -216,7 +216,22 @@
       state.lastStatus = st;
       renderStatus(st);
       applyInsets(st);
+      maybeAskPermission(st);
     }).catch(function () { });
+  }
+
+  /** 앱을 처음 열었는데 알림이 꺼져 있으면 한 번만 권한을 요청한다. */
+  function maybeAskPermission(st) {
+    if (!st || st.notifications) return;
+    try {
+      if (localStorage.getItem('crmNativeAskNotif') === '1') return;
+      localStorage.setItem('crmNativeAskNotif', '1');
+    } catch (e) { return; }
+    setTimeout(function () {
+      call('requestNotifications').then(function (next) {
+        if (next) { state.lastStatus = next; renderStatus(next); }
+      }).catch(function () { });
+    }, 1200);
   }
 
   /* ── 5. 백업: 공유 시트 / 파일 선택기 ────────────────────── */

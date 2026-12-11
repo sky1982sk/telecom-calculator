@@ -82,6 +82,11 @@ window.Capacitor = {
 """
 
 
+NATIVE_MOCK_NO_NOTIF = NATIVE_MOCK.replace('notifications: true', 'notifications: false').replace(
+    "requestNotifications: function () { rec('requestNotifications'); return Promise.resolve(window.__status); }",
+    "requestNotifications: function () { rec('requestNotifications'); window.__status.notifications = true; return Promise.resolve(window.__status); }")
+
+
 def calls(page):
     return page.evaluate("window.__calls || []")
 
@@ -255,6 +260,23 @@ def main() -> int:
         overflow = page2.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         ck(overflow <= 1, "가로 스크롤 넘침 없음", f"{overflow}px")
 
+        # ───────── C. 앱 모드 (알림 꺼짐) — 첫 실행에 권한을 한 번만 묻는지 ─────────
+        ctx3 = browser.new_context(
+            viewport={"width": 405, "height": 720},
+            device_scale_factor=2,
+            locale="ko-KR",
+            is_mobile=True,
+            has_touch=True,
+        )
+        page3 = ctx3.new_page()
+        page3.add_init_script(NATIVE_MOCK_NO_NOTIF)
+        page3.goto(base + "/index.html", wait_until="networkidle")
+        page3.wait_for_timeout(2600)
+        names3 = [c["name"] for c in calls(page3)]
+        ck("requestNotifications" in names3, "알림이 꺼져 있으면 첫 실행에 권한을 요청", names3[:8])
+        ck(page3.locator("#crmNotifBanner").is_hidden(), "권한을 허용하면 안내 배너가 사라짐")
+
+        ctx3.close()
         ctx2.close()
         ctx.close()
         browser.close()
