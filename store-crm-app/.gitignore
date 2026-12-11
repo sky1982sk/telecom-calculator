@@ -1,0 +1,15 @@
+# 의존성·빌드 산출물
+node_modules/
+android/
+dist/*.apk
+dist/*.aab
+!.gitkeep
+
+# Capacitor 가 만드는 것들
+.capacitor/
+*.log
+
+# 로컬 테스트 산출물
+tests/screenshots/*.png
+__pycache__/
+*.pyc

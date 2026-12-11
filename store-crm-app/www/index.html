@@ -1,0 +1,3778 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>휴대폰 매장 고객관리</title>
+<meta name="description" content="휴대폰 판매점 사장님을 위한 고객 사후관리 도구. 개통일만 입력하면 부가서비스·보험 해지, 요금제 변경, 18개월 선택약정 전환 안내일을 매장 기준으로 자동 계산해 D-Day로 보여 줍니다.">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Crect x='11' y='6' width='10' height='20' rx='2.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M14 24h4' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --bg-grad:radial-gradient(820px 360px at 50% -160px, #e0e7ff 0%, rgba(224,231,255,0) 72%);
+    --card:#ffffff;
+    --card-2:#f9fafb;
+    --surface-3:#f2f4f7;
+    --text:#101828;
+    --text-2:#344054;
+    --muted:#667085;
+    --muted-2:#98a2b3;
+    --line:#e4e7ec;
+    --line-2:#d0d5dd;
+    --brand:#4f46e5;
+    --brand-ink:#4338ca;
+    --brand-soft:#eef2ff;
+    --brand-line:#c7d2fe;
+    --danger:#d92d20;
+    --danger-ink:#b42318;
+    --danger-soft:#fef3f2;
+    --danger-line:#fecdca;
+    --warn:#b54708;
+    --warn-soft:#fffaeb;
+    --warn-line:#fedf89;
+    --ok:#067647;
+    --ok-soft:#ecfdf3;
+    --ok-line:#abefc6;
+    --teal:#0e9384;
+    --teal-soft:#f0fdfa;
+    --shadow-sm:0 1px 2px rgba(16,24,40,.06);
+    --shadow:0 1px 3px rgba(16,24,40,.07), 0 12px 28px -22px rgba(16,24,40,.45);
+    --ring:0 0 0 3px rgba(79,70,229,.16);
+    --r:16px;
+    --r-sm:12px;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1020;
+      --bg-grad:radial-gradient(820px 360px at 50% -160px, #1b2450 0%, rgba(27,36,80,0) 72%);
+      --card:#131a2b;
+      --card-2:#0f1626;
+      --surface-3:#1a2337;
+      --text:#e8ecf7;
+      --text-2:#c3cce0;
+      --muted:#8f9db8;
+      --muted-2:#6b7a96;
+      --line:#222d45;
+      --line-2:#2e3b57;
+      --brand:#a5b4fc;
+      --brand-ink:#c7d2fe;
+      --brand-soft:#1a2145;
+      --brand-line:#313c6b;
+      --danger:#fda29b;
+      --danger-ink:#fecdca;
+      --danger-soft:#2a1615;
+      --danger-line:#5b2723;
+      --warn:#fec84b;
+      --warn-soft:#2a2110;
+      --warn-line:#53421a;
+      --ok:#75e0a7;
+      --ok-soft:#0d2419;
+      --ok-line:#1d4a31;
+      --teal:#5eead4;
+      --teal-soft:#0a2a28;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+      --shadow:0 1px 3px rgba(0,0,0,.55), 0 14px 30px -22px rgba(0,0,0,.9);
+      --ring:0 0 0 3px rgba(165,180,252,.22);
+      color-scheme:dark;
+    }
+  }
+  [hidden]{display:none !important}
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:var(--bg-grad);
+    background-repeat:no-repeat;
+    background-size:100% 460px;
+    color:var(--text);
+    font-family:Pretendard,"Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    letter-spacing:-.012em;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+  ul,ol{padding:0;list-style:none}
+  button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;letter-spacing:inherit;text-align:inherit}
+  input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .ic{width:18px;height:18px;flex:none;display:block}
+  .ic--sm{width:15px;height:15px}
+  .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 16px}
+
+  /* ── header ─────────────────────────────────────── */
+  .topbar{padding:calc(16px + env(safe-area-inset-top)) 0 6px}
+  .topbar__inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;row-gap:8px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand__mark{
+    flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(150deg,#6366f1 0%,#4338ca 100%);
+    box-shadow:0 10px 20px -12px rgba(67,56,202,.9);
+  }
+  .brand__mark .ic{width:23px;height:23px}
+  .brand__text{min-width:0}
+  h1{font-size:18px;font-weight:800;letter-spacing:-.04em;line-height:1.25}
+  .brand__text p{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head-chip{
+    flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--brand-ink);
+    background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:999px;padding:6px 10px;
+  }
+  .head-chip .ic{width:13px;height:13px}
+  @media (max-width:430px){ .head-chip span{display:none} .head-chip{padding:7px} }
+
+  /* ── tabs ───────────────────────────────────────── */
+  .tabbar{
+    position:sticky;top:0;z-index:40;
+    padding:calc(8px + env(safe-area-inset-top)) 0 8px;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-3);border:1px solid var(--line)}
+  .tab{
+    flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 6px;border-radius:10px;font-size:13.5px;font-weight:700;color:var(--muted);
+    white-space:nowrap;overflow:hidden;transition:background .16s,color .16s,box-shadow .16s;
+  }
+  .tab[aria-selected="true"]{background:var(--card);color:var(--brand-ink);box-shadow:var(--shadow-sm)}
+  .tab .ic{width:17px;height:17px}
+  .tab__count{
+    min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-grid;place-items:center;
+    font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;
+    background:var(--line);color:var(--text-2);
+  }
+  .tab__count--alert{background:var(--danger);color:#fff}
+  .tab__count--ok{background:var(--ok-soft);color:var(--ok)}
+  .tab[aria-selected="true"] .tab__count{background:var(--brand-soft);color:var(--brand-ink)}
+  .tab[aria-selected="true"] .tab__count--alert{background:var(--danger);color:#fff}
+  .tab__label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tab__short{display:none}
+  @media (max-width:430px){ .tab__long{display:none} .tab__short{display:inline} }
+  @media (max-width:380px){ .tab{font-size:12.5px;gap:4px} .tab .ic{display:none} }
+
+  /* ── shared bits ────────────────────────────────── */
+  main{padding:16px 0 calc(22px + env(safe-area-inset-bottom))}
+  .panel[hidden]{display:none}
+  .panel__intro{margin-bottom:14px}
+  .panel__title{font-size:16px;font-weight:800;letter-spacing:-.03em}
+  .panel__desc{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 14px;border-radius:11px;border:1px solid var(--line-2);background:var(--card);
+    font-size:13.5px;font-weight:700;color:var(--text-2);transition:transform .12s,background .16s,border-color .16s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn .ic{width:16px;height:16px}
+  .btn--primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 8px 18px -12px rgba(79,70,229,.9)}
+  .btn--primary:active{background:var(--brand-ink)}
+  .btn--ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn--danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn--danger-ghost{color:var(--danger);border-color:var(--danger-line);background:var(--danger-soft)}
+  .btn--wide{width:100%}
+  .btn--sm{padding:8px 11px;font-size:12.5px;border-radius:10px}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.45}
+  .req{color:var(--danger);font-weight:800}
+  .pill{
+    display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+    font-size:11.5px;font-weight:800;background:var(--brand-soft);color:var(--brand-ink);
+    font-variant-numeric:tabular-nums;
+  }
+
+  .badge{
+    display:inline-flex;align-items:center;flex:none;
+    padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:-.01em;
+    border:1px solid transparent;white-space:nowrap;
+  }
+  .badge--skt{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+  .badge--kt{color:#b93815;background:#fff6ed;border-color:#fed7aa}
+  .badge--lgu{color:#a21caf;background:#fdf4ff;border-color:#f5d0fe}
+  .badge--mvno{color:#0f766e;background:#f0fdfa;border-color:#99f6e4}
+  @media (prefers-color-scheme: dark){
+    .badge--skt{color:#fda4af;background:rgba(190,18,60,.16);border-color:rgba(190,18,60,.38)}
+    .badge--kt{color:#fdba74;background:rgba(194,65,12,.16);border-color:rgba(194,65,12,.38)}
+    .badge--lgu{color:#f0abfc;background:rgba(162,28,175,.16);border-color:rgba(162,28,175,.38)}
+    .badge--mvno{color:#5eead4;background:rgba(15,118,110,.18);border-color:rgba(15,118,110,.4)}
+  }
+
+  .type{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border-radius:6px;
+    font-size:11.5px;font-weight:700;background:var(--surface-3);color:var(--text-2);white-space:nowrap;
+  }
+  .type .ic{width:13px;height:13px}
+  .type--addon{background:#eef2ff;color:#4338ca}
+  .type--insurance{background:#f5f3ff;color:#6d28d9}
+  .type--plan{background:#f0fdfa;color:#0f766e}
+  .type--selective{background:#fffaeb;color:#b54708}
+  .type--renewal{background:#ecfdf5;color:#047857}
+  .type--receivable{background:#fff1f2;color:#be123c}
+  @media (prefers-color-scheme: dark){
+    .type--addon{background:rgba(99,102,241,.18);color:#c7d2fe}
+    .type--insurance{background:rgba(139,92,246,.18);color:#ddd6fe}
+    .type--plan{background:rgba(13,148,136,.2);color:#99f6e4}
+    .type--selective{background:rgba(245,158,11,.16);color:#fcd34d}
+    .type--renewal{background:rgba(16,185,129,.18);color:#a7f3d0}
+    .type--receivable{background:rgba(244,63,94,.16);color:#fda4af}
+  }
+
+  .dday{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    min-width:44px;padding:2px 7px;border-radius:6px;
+    font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  }
+  .dday--over{background:var(--danger);color:#fff}
+  .dday--today{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line)}
+  .dday--soon{background:var(--brand-soft);color:var(--brand-ink);border:1px solid var(--brand-line)}
+  .dday--later{background:var(--surface-3);color:var(--muted);border:1px solid var(--line)}
+  .dday--done{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line)}
+  @media (prefers-color-scheme: dark){ .dday--over{color:#2a0e0b} }
+
+  .shift-tag{
+    display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:5px;
+    font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);border:1px dashed var(--warn-line);
+    white-space:nowrap;
+  }
+  .tag-sample{
+    display:inline-flex;padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:800;
+    color:var(--muted);background:var(--surface-3);border:1px dashed var(--line-2);white-space:nowrap;
+  }
+
+  /* ── 결합 상태 ──────────────────────────────────── */
+  .bundle-badge{
+    display:inline-flex;align-items:center;flex:none;padding:2px 6px;border-radius:6px;
+    font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;border:1px solid transparent;
+  }
+  .bundle--solo{color:#475467;background:#f2f4f7;border-color:#e4e7ec}
+  .bundle--family{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+  .bundle--combo{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
+  .bundle-note{
+    display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;
+    font-size:11px;color:var(--muted);line-height:1.4;
+  }
+  .bundle-note .ic{width:12px;height:12px;flex:none;color:var(--muted-2)}
+  .bundle-note > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .task__bundle{margin-top:1px}
+  .cust__bundle{margin-top:3px}
+  @media (prefers-color-scheme: dark){
+    .bundle--solo{color:#c3cce0;background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.34)}
+    .bundle--family{color:#6ee7b7;background:rgba(5,150,105,.18);border-color:rgba(5,150,105,.42)}
+    .bundle--combo{color:#c4b5fd;background:rgba(109,40,217,.22);border-color:rgba(109,40,217,.48)}
+  }
+
+  /* ── 번호 가림 토글 · 미성년 배지 · 대리인 ──────── */
+  .topbar__tools{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+  .mask-btn{background:var(--card);border:1px solid var(--line);color:var(--text-2);cursor:pointer}
+  .mask-btn[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+  .mask-btn .ic{width:14px;height:14px}
+  @media (max-width:430px){ .mask-btn span{display:inline} .mask-btn{padding:6px 9px;font-size:11px} .mask-btn .ic{width:13px;height:13px} }
+  @media (max-width:359px){ .mask-btn{padding:5px 7px;font-size:10.5px} }
+  .badge--minor{color:#b54708;background:var(--warn-soft);border-color:var(--warn-line)}
+  .kind-badge{
+    display:inline-flex;align-items:center;flex:none;padding:2px 6px;border-radius:6px;
+    font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;border:1px solid transparent;
+  }
+  .kind--new{color:#0f766e;background:#f0fdfa;border-color:#99f6e4}
+  .kind--mnp{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+  .kind--change{color:#6d28d9;background:#f5f3ff;border-color:#ddd6fe}
+  .kind--used{color:#475467;background:#f2f4f7;border-color:#e4e7ec}
+  .kind--usim{color:#b54708;background:var(--warn-soft);border-color:var(--warn-line)}
+  @media (prefers-color-scheme: dark){
+    .kind--new{color:#5eead4;background:rgba(13,148,136,.2);border-color:rgba(13,148,136,.42)}
+    .kind--mnp{color:#bfdbfe;background:rgba(37,99,235,.22);border-color:rgba(37,99,235,.46)}
+    .kind--change{color:#ddd6fe;background:rgba(109,40,217,.22);border-color:rgba(109,40,217,.48)}
+    .kind--used{color:#c3cce0;background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.34)}
+    .kind--usim{color:#fcd34d;background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.4)}
+  }
+  .guardian-line{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;font-size:11px;font-weight:700;color:var(--teal)}
+  .guardian-line .ic{width:12px;height:12px;flex:none}
+  .guardian-line > span{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+  .guardian-num{white-space:nowrap}
+  .cust__guardian{margin-top:3px}
+  .task__name{font-size:11.5px;font-weight:800;color:var(--text-2);min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+  .cust__phone{font-variant-numeric:tabular-nums}
+  .num-mask{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+  .guardian-fields{padding:11px 12px;border-radius:12px;border:1px dashed var(--teal);background:var(--teal-soft);margin:-4px 0 11px}
+  .guardian-fields .field{margin-bottom:0}
+  .guardian-fields .field-row{gap:10px}
+
+  /* ── 3사 부가서비스 프리셋 칩 ───────────────────── */
+  .preset{margin:0 0 12px;padding:11px 12px 12px;border-radius:12px;border:1px solid var(--brand-line);background:var(--brand-soft)}
+  .preset__head{display:flex;align-items:center;gap:6px;margin-bottom:9px;min-width:0}
+  .preset__title{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--brand-ink);white-space:nowrap;min-width:0;overflow:hidden}
+  .preset__title .ic{width:14px;height:14px}
+  .preset__sub{margin-left:auto;min-width:0;flex:0 1 auto;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .preset__chips{display:flex;flex-wrap:wrap;gap:6px}
+  .preset__empty{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .pchip{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;
+    border:1px solid var(--line-2);background:var(--card);color:var(--text-2);
+    font-size:12px;font-weight:700;transition:background .15s,border-color .15s,color .15s,transform .12s;
+  }
+  .pchip:active{transform:scale(.97)}
+  .pchip__name{white-space:nowrap}
+  .pchip__when{
+    font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:5px;
+    background:var(--surface-3);color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .pchip__tick{width:12px;height:12px;display:none}
+  .pchip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .pchip[aria-pressed="true"] .pchip__when{background:rgba(255,255,255,.22);color:#fff}
+  .pchip[aria-pressed="true"] .pchip__tick{display:block}
+  .preset__hint{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+  @media (max-width:430px){ .preset__sub{display:none} .seg__opt span{white-space:normal;line-height:1.2;padding:7px 3px;word-break:keep-all} }
+  @media (prefers-color-scheme: dark){
+    .preset{border-color:var(--brand-line);background:rgba(99,102,241,.12)}
+  }
+
+  /* ── tab 1 : todo ───────────────────────────────── */
+  .todo-grid{display:grid;gap:16px;align-items:start}
+  .todo-grid.is-empty{grid-template-columns:minmax(0,1fr);max-width:560px;margin:0 auto}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .stat{
+    display:flex;flex-direction:column;gap:2px;align-items:flex-start;
+    padding:12px 13px 11px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+    box-shadow:var(--shadow-sm);transition:border-color .16s,box-shadow .16s,transform .12s;
+    min-width:0;
+  }
+  .stat:active{transform:scale(.99)}
+  .stat__top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+  .stat__label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .stat__icon{
+    width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;
+    background:var(--surface-3);color:var(--muted);
+  }
+  .stat__icon .ic{width:13px;height:13px}
+  .stat__num{font-size:23px;font-weight:800;letter-spacing:-.05em;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat__unit{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:2px;letter-spacing:0}
+  .stat__hint{font-size:10.5px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .stat--over .stat__num{color:var(--danger-ink)}
+  .stat--over .stat__icon{background:var(--danger-soft);color:var(--danger)}
+  .stat--today .stat__num{color:var(--warn)}
+  .stat--today .stat__icon{background:var(--warn-soft);color:var(--warn)}
+  .stat--week .stat__num{color:var(--brand-ink)}
+  .stat--week .stat__icon{background:var(--brand-soft);color:var(--brand-ink)}
+  .stat--all .stat__num{color:var(--text)}
+  .stat--all .stat__icon{background:var(--teal-soft);color:var(--teal)}
+  .stat.is-active{border-color:var(--brand);box-shadow:var(--ring)}
+  @media (prefers-color-scheme: dark){
+    .stat--over .stat__num{color:var(--danger)}
+    .stat--today .stat__num{color:var(--warn)}
+  }
+
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+  .fchip{
+    padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+    font-size:12px;font-weight:700;color:var(--muted);transition:background .16s,color .16s,border-color .16s;
+  }
+  .fchip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+  .fchip--recv[aria-pressed="true"]{background:var(--danger);border-color:var(--danger);color:#fff}
+
+  .task-col{min-width:0}
+  .tsec{margin-bottom:16px}
+  .tsec__head{display:flex;align-items:baseline;gap:8px;padding:0 2px 7px}
+  .tsec__head h2{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .tsec__count{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .tsec__hint{margin-left:auto;font-size:11px;color:var(--muted-2)}
+  .tsec__empty{
+    padding:16px;border-radius:var(--r-sm);border:1px dashed var(--line-2);
+    color:var(--muted);font-size:12.5px;text-align:center;background:var(--card-2);
+  }
+  .tasks{display:grid;gap:8px}
+
+  .task{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:flex-start;
+    padding:11px 11px 11px 12px;border-radius:13px;background:var(--card);border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  }
+  .task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line)}
+  .task--over::before{background:var(--danger)}
+  .task--today::before{background:var(--warn-line)}
+  .task.is-done{background:var(--card-2)}
+  .task.is-done::before{background:var(--ok-line)}
+  .task.is-done .task__main{opacity:.6}
+  .task.is-done .custname{text-decoration:line-through;text-decoration-thickness:1.5px}
+
+  .check{
+    flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line-2);background:var(--card);
+    display:grid;place-items:center;color:transparent;margin-top:1px;
+    transition:background .16s,border-color .16s,transform .12s;
+  }
+  .check .ic{width:15px;height:15px;stroke-width:2.6}
+  .check:hover{border-color:var(--brand)}
+  .check:active{transform:scale(.92)}
+  .check[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+  .check--sm{width:24px;height:24px;border-width:2px}
+  .check--sm .ic{width:12px;height:12px}
+
+  .task__main{min-width:0;display:flex;flex-direction:column;gap:3px}
+  .task__line1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .custname{
+    font-size:14px;font-weight:800;letter-spacing:-.03em;padding:0;border-radius:5px;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .custname:hover{text-decoration:underline}
+  .task__line1 .dday{margin-left:auto}
+  .task__line2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .task__date{font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}
+  .task__amount{font-weight:800;color:var(--danger-ink);font-variant-numeric:tabular-nums}
+  .task__note{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .task__actions{display:flex;gap:5px;flex:none}
+  .iconbtn{
+    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    border:1px solid var(--line);background:var(--card-2);color:var(--text-2);
+    transition:background .16s,color .16s,border-color .16s,transform .12s;
+  }
+  .iconbtn .ic{width:17px;height:17px}
+  .iconbtn--phone{color:var(--brand-ink);background:var(--brand-soft);border-color:var(--brand-line)}
+  .iconbtn:active{transform:scale(.94)}
+  @media (max-width:359px){ .iconbtn{width:32px;height:32px} }
+
+  .done-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);
+    font-size:12.5px;font-weight:700;color:var(--text-2);
+  }
+  .done-toggle .ic{transition:transform .18s}
+  .done-toggle[aria-expanded="true"] .ic{transform:rotate(180deg)}
+
+  .empty{
+    text-align:center;padding:30px 18px;border-radius:var(--r);border:1px solid var(--line);
+    background:var(--card);box-shadow:var(--shadow-sm);
+  }
+  .empty--start{background:linear-gradient(180deg,var(--card) 0%,var(--card) 100%)}
+  .empty__icon{
+    width:52px;height:52px;border-radius:16px;margin:0 auto 12px;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand-ink);border:1px solid var(--brand-line);
+  }
+  .empty__icon .ic{width:26px;height:26px}
+  .empty h2{font-size:16.5px;font-weight:800;letter-spacing:-.03em}
+  .empty p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55;max-width:430px;margin-left:auto;margin-right:auto}
+  .empty__actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .steps{display:grid;gap:7px;margin:16px auto 0;max-width:400px;text-align:left}
+  .steps li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--text-2);background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .steps b{flex:none;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:11px;font-weight:800}
+  .steps span{min-width:0}
+  .empty__foot{font-size:11px;color:var(--muted-2);margin-top:14px}
+
+  /* ── tab 2 : form ───────────────────────────────── */
+  .new-grid{display:grid;gap:14px;align-items:start}
+  .form{padding:4px 14px 14px}
+  .fset{border:0;padding:0;margin:0}
+  .fset + .fset{margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+  .fset__legend{font-size:12px;font-weight:800;color:var(--brand-ink);letter-spacing:.01em;padding:12px 0 8px;display:block;width:100%}
+  .fset__desc{font-size:11.5px;color:var(--muted);margin:-2px 0 10px;line-height:1.5}
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:11px;min-width:0}
+  .field > label,.field > .label{font-size:12px;font-weight:700;color:var(--text-2)}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:359px){ .field-row{grid-template-columns:1fr} }
+  input[type=text],input[type=tel],input[type=date],input[type=number],input[type=search],select,textarea{
+    width:100%;min-width:0;padding:10px 11px;border-radius:10px;border:1px solid var(--line-2);
+    background:var(--card);color:var(--text);font-size:14px;appearance:none;-webkit-appearance:none;
+  }
+  input[type=date]{min-height:42px}
+  textarea{resize:vertical;min-height:56px;line-height:1.45}
+  input::placeholder,textarea::placeholder{color:var(--muted-2)}
+  input[type=search]::-webkit-search-cancel-button,
+  input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:var(--ring)}
+  select{
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 19px,calc(100% - 10px) 19px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px;
+  }
+  .seg{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface-3);border:1px solid var(--line)}
+  .seg__opt{flex:1 1 0;min-width:0;position:relative;display:block;cursor:pointer}
+  .seg__opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+  .seg__opt span{
+    display:block;text-align:center;padding:8px 4px;border-radius:8px;font-size:12.5px;font-weight:700;
+    color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .16s,color .16s,box-shadow .16s;
+  }
+  .seg__opt input:checked + span{background:var(--card);color:var(--brand-ink);box-shadow:var(--shadow-sm)}
+  .seg__opt input:focus-visible + span{outline:2px solid var(--brand);outline-offset:1px}
+  .quickrow{display:flex;gap:6px;margin:-6px 0 10px;flex-wrap:wrap}
+  .chip-btn{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);font-size:11.5px;font-weight:700;color:var(--muted)}
+  .chip-btn:active{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand-line)}
+
+  .sched{display:grid;gap:8px}
+  .srow{
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;
+    padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);
+  }
+  .srow > input[type=checkbox]{
+    width:19px;height:19px;margin:3px 0 0;accent-color:var(--brand);flex:none;cursor:pointer;
+  }
+  .srow__body{min-width:0;display:flex;flex-direction:column;gap:7px}
+  .srow__top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .srow__label{display:flex;align-items:center;min-width:0;cursor:pointer}
+  .srow__date{
+    margin-left:auto;font-size:11.5px;font-weight:800;color:var(--text-2);font-variant-numeric:tabular-nums;
+    padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line);white-space:nowrap;
+  }
+  .srow__date.is-off{color:var(--muted-2);font-weight:600;border-style:dashed}
+  .srow__date.is-shift{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}
+  .srow.is-off .srow__body{opacity:.62}
+  .srow__ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .srow__ctrl select{width:auto;min-width:130px;flex:1 1 130px;font-size:12.5px;padding:7px 26px 7px 9px;background-position:calc(100% - 14px) 16px,calc(100% - 9px) 16px;min-height:36px}
+  .srow__ctrl input[type=date]{width:auto;flex:1 1 130px;font-size:12.5px;padding:7px 9px;min-height:36px}
+  .srow__ctrl input[type=text]{width:auto;flex:1 1 100px;font-size:12.5px;padding:7px 9px}
+  .inline-days{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+  .inline-days input{width:62px !important;flex:none !important;text-align:center}
+  .money{position:relative;display:inline-flex;align-items:center;flex:1 1 110px}
+  .money input{padding-right:22px !important;text-align:right;font-variant-numeric:tabular-nums}
+  .money span{position:absolute;right:9px;font-size:11.5px;color:var(--muted);pointer-events:none}
+  .srow__hint{font-size:10.5px;color:var(--muted-2);line-height:1.4}
+  .srow--disabled{background:var(--surface-3)}
+  .srow--disabled .srow__label,.srow--disabled .srow__hint{color:var(--muted-2)}
+
+  .switch{
+    display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px 12px;
+    border-radius:12px;border:1px solid var(--line);background:var(--card-2);cursor:pointer;position:relative;
+  }
+  .switch input{position:absolute;opacity:0;width:38px;height:22px;margin:0;left:12px;top:11px;cursor:pointer;z-index:1}
+  .switch__track{
+    flex:none;width:38px;height:22px;border-radius:999px;background:var(--line-2);position:relative;
+    transition:background .18s;margin-top:1px;
+  }
+  .switch__track::after{
+    content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(16,24,40,.3);transition:transform .18s;
+  }
+  .switch input:checked + .switch__track{background:var(--brand)}
+  .switch input:checked + .switch__track::after{transform:translateX(16px)}
+  .switch input:focus-visible + .switch__track{box-shadow:var(--ring)}
+  .switch__text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .switch__text strong{font-size:12.5px;font-weight:800}
+  .switch__text small{font-size:11px;color:var(--muted);line-height:1.4}
+
+  .form__foot{margin-top:14px}
+  .form-err{
+    display:none;margin:0 0 10px;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:700;
+    color:var(--danger-ink);background:var(--danger-soft);border:1px solid var(--danger-line);
+  }
+  .form-err.is-on{display:block}
+  .form__foot .hint{text-align:center;margin-top:9px}
+
+  details.rules{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+  details.rules summary{
+    list-style:none;cursor:pointer;padding:10px 12px;font-size:12px;font-weight:800;color:var(--text-2);
+    display:flex;align-items:center;gap:7px;
+  }
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary::after{content:"+";margin-left:auto;font-size:15px;color:var(--muted);font-weight:700}
+  details.rules[open] summary::after{content:"–"}
+  details.rules ul{padding:0 12px 12px;display:grid;gap:6px}
+  details.rules li{font-size:11.5px;color:var(--muted);line-height:1.5;padding-left:11px;position:relative}
+  details.rules li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:var(--brand-line)}
+
+  .preview{padding:14px;position:relative}
+  .preview__head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .preview__head h3{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+  .preview__sub{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+  .preview__list{display:grid;gap:7px}
+  .pitem{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;
+    padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);
+  }
+  .pitem .type{justify-self:start;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .pitem__date{grid-column:1;font-size:11.5px;color:var(--text-2);font-weight:600;font-variant-numeric:tabular-nums}
+  .pitem .dday{grid-row:1 / span 2;grid-column:2}
+  .pitem__tag{grid-column:1;font-size:10.5px;color:var(--warn)}
+  .preview__empty{font-size:12px;color:var(--muted);padding:14px 10px;text-align:center;border:1px dashed var(--line-2);border-radius:10px;background:var(--card-2);line-height:1.5}
+  .preview__note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+  .preview__note b{color:var(--text-2)}
+
+  /* ── tab 3 : customers ──────────────────────────── */
+  .panel__intro.row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .searchbar{position:relative;display:flex;align-items:center;margin-bottom:12px}
+  .searchbar__icon{position:absolute;left:12px;color:var(--muted);pointer-events:none}
+  .searchbar__icon .ic{width:17px;height:17px}
+  .searchbar input{padding:12px 40px 12px 37px;border-radius:12px;background:var(--card);box-shadow:var(--shadow-sm)}
+  .searchbar__clear{
+    position:absolute;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface-3);color:var(--muted);
+  }
+  .searchbar__clear .ic{width:13px;height:13px}
+  .banner{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:11px;padding:9px 11px;
+    border-radius:10px;border:1px dashed var(--line-2);background:var(--card-2);font-size:11.5px;color:var(--muted);
+  }
+  .banner button{margin-left:auto;font-weight:800;color:var(--brand-ink);font-size:11.5px;text-decoration:underline}
+  .cust-list{display:grid;gap:10px;align-items:start}
+  .cust{padding:0;overflow:hidden}
+  .cust__head{display:flex;flex-direction:column;gap:2px;padding:12px 13px 10px}
+  .cust__row1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .cust__name{font-size:15px;font-weight:800;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .cust__row1 .dday{margin-left:auto}
+  .cust__meta{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .cust__meta .sep{width:3px;height:3px;border-radius:50%;background:var(--line-2);flex:none}
+  .cust__memo{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+  .cust__bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 13px 12px}
+  .cust__stat{font-size:11.5px;font-weight:700;color:var(--text-2);background:var(--surface-3);border-radius:6px;padding:2px 7px}
+  .cust__stat b{font-variant-numeric:tabular-nums}
+  .cust__stat--over{background:var(--danger-soft);color:var(--danger-ink)}
+  .cust__spacer{flex:1 1 0}
+  .cust__toggle{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--brand-ink);padding:6px 8px;border-radius:8px}
+  .cust__toggle b{font-variant-numeric:tabular-nums}
+  .cust__toggle .ic{width:14px;height:14px;transition:transform .18s}
+  .cust__toggle[aria-expanded="true"] .ic{transform:rotate(180deg)}
+  .cust__body{border-top:1px solid var(--line);background:var(--card-2);padding:10px 12px 12px}
+  .cust__body[hidden]{display:none}
+  .ctasks{display:grid;gap:6px}
+  .ctask{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 9px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+  .ctask.is-done{opacity:.62}
+  .ctask.is-done .ctask__title{text-decoration:line-through}
+  .ctask__main{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .ctask__line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ctask__line .dday{margin-left:auto}
+  .ctask__title{font-size:12px;font-weight:700}
+  .ctask__meta{font-size:11px;color:var(--muted);display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}
+  .ctask__btns{display:flex;gap:2px;flex:none}
+  .mini{padding:5px 8px;border-radius:7px;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:var(--card-2)}
+  .mini:hover{background:var(--surface-3)}
+  .mini--danger:hover{background:var(--danger-soft);color:var(--danger)}
+  .cust__foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+  .cust__foot .btn--sm{padding:7px 10px;font-size:11.5px;border-radius:8px}
+  .cust__foot .spacer{flex:1 1 0}
+  .ctask-empty{font-size:11.5px;color:var(--muted);padding:8px 2px}
+  .cust-empty{text-align:center;padding:34px 18px;border-radius:var(--r);border:1px dashed var(--line-2);background:var(--card-2);color:var(--muted);font-size:12.5px}
+  .cust-empty .ic{width:28px;height:28px;margin:0 auto 8px;color:var(--muted-2)}
+
+  .tools-grid{display:grid;gap:12px;margin-top:18px}
+  .tool{padding:14px}
+  .tool h3{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .tool h3 .ic{width:15px;height:15px;color:var(--brand-ink)}
+  .tool p{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .tool__btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .tool__meta{font-size:11px;color:var(--muted-2);margin-top:9px;font-variant-numeric:tabular-nums}
+  .tool .hint{margin-top:7px}
+  .trash__row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+  .trash__row:first-child{border-top:0}
+  .trash__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .trash__txt b{font-size:12px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trash__txt small{font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+  .trash__row .mini{flex:none}
+  .mtasks{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+  .mtasks__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mtasks__head h4{font-size:12.5px;font-weight:800;color:var(--ink)}
+  .mrow{display:flex;flex-direction:column;gap:6px;padding:9px;border:1px solid var(--line);border-radius:11px;margin-top:8px;background:var(--surface-2,#faf8f4)}
+  .mrow.is-del{opacity:.45;text-decoration:line-through}
+  .mrow__top{display:flex;gap:6px;align-items:center}
+  .mrow__top select,.mrow__top input[type=date]{flex:1;min-width:0}
+  .mrow__top .mini{flex:none}
+  .mrow__bottom{display:flex;gap:6px}
+  .mrow__bottom input{flex:1;min-width:0}
+
+  .foot{padding:18px 0 calc(26px + env(safe-area-inset-bottom));text-align:center}
+  .foot p{font-size:11px;color:var(--muted-2);line-height:1.6}
+  .foot b{color:var(--muted);font-weight:700}
+
+  /* ── modal ──────────────────────────────────────── */
+  body.is-modal{overflow:hidden}
+  .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px}
+  .modal[hidden]{display:none}
+  .modal__backdrop{position:absolute;inset:0;background:rgba(16,24,40,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .modal__card{
+    position:relative;width:100%;max-width:430px;max-height:calc(100dvh - 32px);
+    display:flex;flex-direction:column;background:var(--card);border-radius:18px;
+    box-shadow:0 24px 48px -16px rgba(16,24,40,.45);border:1px solid var(--line);
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{transform:translateY(8px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+  .modal__card--wide{max-width:520px}
+  .modal__head{display:flex;align-items:center;gap:10px;padding:16px 16px 0}
+  .modal__head h2{font-size:15.5px;font-weight:800;letter-spacing:-.03em;flex:1;min-width:0}
+  .modal__x{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted);background:var(--surface-3);flex:none}
+  .modal__x .ic{width:15px;height:15px}
+  .modal__body{padding:12px 16px 2px;overflow-y:auto;overscroll-behavior:contain;font-size:13px;color:var(--text-2)}
+  .modal__body p{line-height:1.55;font-size:12.5px;color:var(--muted)}
+  .modal__body p + p{margin-top:6px}
+  .modal__body .field:last-child{margin-bottom:0}
+  .modal__actions{display:flex;gap:8px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));flex-wrap:wrap}
+  .modal__actions .btn{flex:1 1 120px}
+  .modal__actions .btn--ghost{flex:0 1 auto;min-width:70px}
+  .modal__list{display:grid;gap:6px;margin:10px 0 2px}
+  .modal__list li{display:flex;gap:8px;justify-content:space-between;font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--card-2);border:1px solid var(--line)}
+  .modal__list b{font-variant-numeric:tabular-nums}
+  .modal__note{margin-top:10px;padding:9px 11px;border-radius:9px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font-size:11.5px;line-height:1.5}
+
+  /* ── toast ──────────────────────────────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+    z-index:120;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);
+    padding:10px 12px 10px 14px;border-radius:12px;background:#101828;color:#fff;
+    font-size:12.5px;font-weight:600;box-shadow:0 16px 34px -14px rgba(0,0,0,.6);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.is-in{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
+  .toast__btn{flex:none;font-size:12px;font-weight:800;color:#a5b4fc;padding:4px 6px;border-radius:6px}
+  .toast__btn:hover{background:rgba(255,255,255,.12)}
+  @media (prefers-color-scheme: dark){
+    .toast{background:#e8ecf7;color:#101828}
+    .toast__btn{color:#4338ca}
+  }
+
+  /* ── wide ───────────────────────────────────────── */
+  @media (min-width:860px){
+    body{font-size:15px}
+    .topbar{padding-top:calc(22px + env(safe-area-inset-top))}
+    .stats{grid-template-columns:1fr 1fr}
+    .todo-grid{grid-template-columns:295px minmax(0,1fr);gap:20px}
+    .todo-side{position:sticky;top:74px}
+    .new-grid{grid-template-columns:minmax(0,1fr) 366px;gap:18px}
+    .preview{position:sticky;top:74px}
+    .cust-list{grid-template-columns:1fr 1fr;gap:12px}
+    .tools-grid{grid-template-columns:1fr 1fr;gap:14px}
+    .form{padding:6px 18px 18px}
+    .tab__label{font-size:13.5px}
+    .tabs{max-width:560px}
+    .tab{flex:0 1 auto;padding:10px 22px}
+  }
+  @media (min-width:1040px){
+    .task__note{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  }
+  /* ── 글씨 크기 조절 ─────────────────────────────── */
+  .fs-ctrl{
+    display:inline-flex;align-items:center;gap:2px;flex:none;padding:3px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-sm);
+  }
+  .fs-btn{
+    width:auto;min-width:30px;height:26px;padding:0 5px;border-radius:999px;display:grid;place-items:center;
+    font-size:12px;font-weight:800;color:var(--text-2);line-height:1;white-space:nowrap;word-break:keep-all;
+  }
+  .fs-btn:active{background:var(--surface-3)}
+  .fs-btn:disabled{opacity:.32}
+  .fs-now{font-size:10.5px;font-weight:800;color:var(--muted);padding:0 4px;white-space:nowrap}
+  @media (max-width:560px){ .fs-now{display:none} }
+  @media (max-width:430px){ .head-chip--lock{display:none} }
+  @media (max-width:359px){ .fs-btn{min-width:26px;padding:0 4px} .fs-ctrl{padding:2px} }
+
+  /* ── 글씨 크기 단계별 확대 (px 기반 UI를 배율로 확장) ── */
+  :root{--fs:1}
+  html[data-fs="lg"]{--fs:1.13}
+  html[data-fs="xl"]{--fs:1.26}
+  body{font-size:calc(15px * var(--fs))}
+  h1{font-size:calc(18px * var(--fs))}
+  .stat__num{font-size:calc(23px * var(--fs))}
+  .empty h2{font-size:calc(16.5px * var(--fs))}
+  .panel__title{font-size:calc(16px * var(--fs))}
+  .modal__head h2{font-size:calc(15.5px * var(--fs))}
+  .cust__name{font-size:calc(15px * var(--fs))}
+  .custname{font-size:calc(14px * var(--fs))}
+  input[type=text],input[type=tel],input[type=date],input[type=number],input[type=search],select,textarea{font-size:calc(14px * var(--fs))}
+  .btn{font-size:calc(13.5px * var(--fs))}
+  .tab{font-size:calc(13.5px * var(--fs))}
+  .tsec__head h2{font-size:calc(13.5px * var(--fs))}
+  .preview__head h3{font-size:calc(13.5px * var(--fs))}
+  .tool h3{font-size:calc(13px * var(--fs))}
+  .modal__body{font-size:calc(13px * var(--fs))}
+  .btn--sm{font-size:calc(12.5px * var(--fs))}
+  .seg__opt span{font-size:calc(12.5px * var(--fs))}
+  .done-toggle{font-size:calc(12.5px * var(--fs))}
+  .srow__ctrl select,.srow__ctrl input[type=date],.srow__ctrl input[type=text]{font-size:calc(12.5px * var(--fs))}
+  .switch__text strong{font-size:calc(12.5px * var(--fs))}
+  .toast{font-size:calc(12.5px * var(--fs))}
+  .cust-empty{font-size:calc(12.5px * var(--fs))}
+  .empty p{font-size:calc(12.5px * var(--fs))}
+  .steps li{font-size:calc(12.5px * var(--fs))}
+  .tsec__empty{font-size:calc(12.5px * var(--fs))}
+  .modal__body p,.modal__list li{font-size:calc(12.5px * var(--fs))}
+  .fchip{font-size:calc(12px * var(--fs))}
+  .field > label,.field > .label{font-size:calc(12px * var(--fs))}
+  .preset__title{font-size:calc(12px * var(--fs))}
+  .pchip{font-size:calc(12px * var(--fs))}
+  .ctask__title{font-size:calc(12px * var(--fs))}
+  .cust__toggle{font-size:calc(12px * var(--fs))}
+  .form-err{font-size:calc(12px * var(--fs))}
+  .fs-btn{font-size:calc(12.5px * var(--fs))}
+  details.rules summary{font-size:calc(12px * var(--fs))}
+  .inline-days{font-size:calc(12px * var(--fs))}
+  .tab__count{font-size:calc(11px * var(--fs))}
+  .badge{font-size:calc(11px * var(--fs))}
+  .type{font-size:calc(11.5px * var(--fs))}
+  .dday{font-size:calc(11.5px * var(--fs))}
+  .bundle-note{font-size:calc(11px * var(--fs))}
+  .bundle-badge{font-size:calc(10.5px * var(--fs))}
+  .kind-badge{font-size:calc(10.5px * var(--fs))}
+  .shift-tag,.tag-sample{font-size:calc(10.5px * var(--fs))}
+  .stat__label{font-size:calc(12px * var(--fs))}
+  .stat__unit{font-size:calc(11.5px * var(--fs))}
+  .stat__hint{font-size:calc(10.5px * var(--fs))}
+  .head-chip{font-size:calc(11.5px * var(--fs))}
+  .pill{font-size:calc(11.5px * var(--fs))}
+  .hint{font-size:calc(11.5px * var(--fs))}
+  .fset__desc{font-size:calc(11.5px * var(--fs))}
+  .fset__legend{font-size:calc(12px * var(--fs))}
+  .tsec__count{font-size:calc(11.5px * var(--fs))}
+  .tsec__hint{font-size:calc(11px * var(--fs))}
+  .task__line2{font-size:calc(11.5px * var(--fs))}
+  .task__note{font-size:calc(11.5px * var(--fs))}
+  .task__name{font-size:calc(11.5px * var(--fs))}
+  .cust__meta{font-size:calc(11.5px * var(--fs))}
+  .cust__memo{font-size:calc(11.5px * var(--fs))}
+  .cust__stat{font-size:calc(11.5px * var(--fs))}
+  .ctask__meta{font-size:calc(11px * var(--fs))}
+  .ctask-empty{font-size:calc(11.5px * var(--fs))}
+  .mini{font-size:calc(11px * var(--fs))}
+  .srow__date{font-size:calc(11.5px * var(--fs))}
+  .srow__hint{font-size:calc(10.5px * var(--fs))}
+  .switch__text small{font-size:calc(11px * var(--fs))}
+  .preview__sub{font-size:calc(11.5px * var(--fs))}
+  .pitem__date{font-size:calc(11.5px * var(--fs))}
+  .pitem__tag{font-size:calc(10.5px * var(--fs))}
+  .preview__note{font-size:calc(11px * var(--fs))}
+  .preview__empty{font-size:calc(12px * var(--fs))}
+  .tool p{font-size:calc(11.5px * var(--fs))}
+  .tool__meta{font-size:calc(11px * var(--fs))}
+  .foot p{font-size:calc(11px * var(--fs))}
+  .modal__note{font-size:calc(11.5px * var(--fs))}
+  .toast__btn{font-size:calc(12px * var(--fs))}
+  .guardian-line{font-size:calc(11px * var(--fs))}
+  .preset__sub{font-size:calc(11px * var(--fs))}
+  .preset__hint{font-size:calc(10.5px * var(--fs))}
+  .preset__empty{font-size:calc(11.5px * var(--fs))}
+  .pchip__when{font-size:calc(10.5px * var(--fs))}
+  .step b{font-size:calc(11px * var(--fs))}
+  details.rules li{font-size:calc(11.5px * var(--fs))}
+  .searchbar input{font-size:calc(14px * var(--fs))}
+
+  @media (max-width:430px){
+    .seg .seg__opt span{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.2;padding:7px 3px}
+  }
+
+  @media print{ .tabbar,.task__actions,.btn,.toast{display:none} }
+</style>
+</head>
+<body>
+<div class="topbar wrap">
+  <div class="topbar__inner">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>
+      </span>
+      <div class="brand__text">
+        <h1>휴대폰 매장 고객관리</h1>
+        <p id="headSub">오늘 할 일을 한눈에</p>
+      </div>
+    </div>
+    <div class="topbar__tools">
+      <div class="fs-ctrl" role="group" aria-label="글씨 크기 조절">
+        <button type="button" class="fs-btn" id="fsDown" data-action="font-down" aria-label="글씨 작게" title="글씨 작게">가−</button>
+        <span class="fs-now" id="fsNow">보통</span>
+        <button type="button" class="fs-btn" id="fsUp" data-action="font-up" aria-label="글씨 크게" title="글씨 크게">가+</button>
+      </div>
+      <button class="head-chip mask-btn" type="button" id="maskBtn" data-action="toggle-mask" aria-pressed="true" title="전화번호 가운데 자리 가림">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="m4 20 16-16"/></svg>
+        <span id="maskLabel">번호 가림</span>
+      </button>
+      <span class="head-chip head-chip--lock" title="입력한 정보는 이 기기 브라우저에만 저장됩니다">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>기기에만 저장</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="화면 전환">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="매장 고객관리 화면">
+      <button class="tab" role="tab" id="tab-todo" aria-controls="panel-todo" aria-selected="true" tabindex="0" data-action="tab" data-tab="todo">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1"/><rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="m8 13 2 2 4-4"/></svg>
+        <span class="tab__label">할 일</span>
+        <span class="tab__count" id="tabTodoCount">0</span>
+      </button>
+      <button class="tab" role="tab" id="tab-new" aria-controls="panel-new" aria-selected="false" tabindex="-1" data-action="tab" data-tab="new">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0"/><path d="M18.5 8.5v6M15.5 11.5h6"/></svg>
+        <span class="tab__label">고객 등록</span>
+      </button>
+      <button class="tab" role="tab" id="tab-customers" aria-controls="panel-customers" aria-selected="false" tabindex="-1" data-action="tab" data-tab="customers">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17.5" cy="9.5" r="2.6"/><path d="M15.5 20a5 5 0 0 1 6.7-4.6"/></svg>
+        <span class="tab__label"><span class="tab__long">고객·백업</span><span class="tab__short">고객</span></span>
+        <span class="tab__count" id="tabCustCount">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- ══ 탭 1 : 할 일 ══ -->
+  <section class="panel" id="panel-todo" role="tabpanel" aria-labelledby="tab-todo" tabindex="0">
+    <div class="todo-grid">
+      <div class="todo-side">
+        <div class="stats" id="stats" aria-label="일정 요약"></div>
+        <div class="searchbar" style="margin-top:12px">
+          <span class="searchbar__icon" aria-hidden="true">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          </span>
+          <input type="search" id="todoSearch" placeholder="이름·전화번호 뒷자리 검색" aria-label="할 일 고객 검색" autocomplete="off">
+          <button class="searchbar__clear" id="todoSearchClear" data-action="clear-todo-search" hidden aria-label="검색어 지우기">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="통신사·미수금 필터">
+          <button class="fchip" data-action="filter" data-filter="all" aria-pressed="true">전체</button>
+          <button class="fchip" data-action="filter" data-filter="SKT" aria-pressed="false">SKT</button>
+          <button class="fchip" data-action="filter" data-filter="KT" aria-pressed="false">KT</button>
+          <button class="fchip" data-action="filter" data-filter="LGU" aria-pressed="false">LGU+</button>
+          <button class="fchip" data-action="filter" data-filter="MVNO" aria-pressed="false">알뜰폰</button>
+          <button class="fchip fchip--recv" data-action="filter" data-filter="receivable" aria-pressed="false">미수금</button>
+        </div>
+        <div class="hint" style="margin-top:10px;padding:0 2px" id="filterHint"></div>
+      </div>
+      <div class="task-col" id="taskCol"></div>
+    </div>
+  </section>
+
+  <!-- ══ 탭 2 : 고객 등록 ══ -->
+  <section class="panel" id="panel-new" role="tabpanel" aria-labelledby="tab-new" hidden>
+    <div class="panel__intro">
+      <h2 class="panel__title">고객 등록</h2>
+      <p class="panel__desc">개통일만 넣으면 해지·변경 가능일을 매장 기준으로 자동 계산합니다.</p>
+    </div>
+    <div class="new-grid">
+      <form class="card form" id="newForm" novalidate>
+        <fieldset class="fset">
+          <legend class="fset__legend">고객 정보</legend>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-name">고객명 <span class="req">*</span></label>
+              <input type="text" id="f-name" maxlength="20" autocomplete="off" placeholder="예: 김하늘">
+            </div>
+            <div class="field">
+              <label for="f-phone">연락처</label>
+              <input type="tel" id="f-phone" maxlength="20" inputmode="tel" autocomplete="off" placeholder="010-0000-0000">
+            </div>
+          </div>
+          <label class="switch" for="f-minor">
+            <input type="checkbox" id="f-minor">
+            <span class="switch__track" aria-hidden="true"></span>
+            <span class="switch__text">
+              <strong>미성년자 개통(법정대리인 등록)</strong>
+              <small>학생폰·키즈폰은 해지 안내를 보호자께 드립니다. 전화·문자는 대리인 번호로 연결됩니다.</small>
+            </span>
+          </label>
+          <div class="guardian-fields" id="guardianFields" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-guardianName">법정대리인 성함</label>
+                <input type="text" id="f-guardianName" maxlength="20" autocomplete="off" placeholder="예: 홍길동">
+              </div>
+              <div class="field">
+                <label for="f-guardianPhone">법정대리인 연락처</label>
+                <input type="tel" id="f-guardianPhone" maxlength="20" inputmode="tel" autocomplete="off" placeholder="010-0000-0000">
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" id="carrierLabel">통신사</span>
+            <div class="seg" role="radiogroup" aria-labelledby="carrierLabel">
+              <label class="seg__opt"><input type="radio" name="carrier" value="SKT" checked><span>SKT</span></label>
+              <label class="seg__opt"><input type="radio" name="carrier" value="KT"><span>KT</span></label>
+              <label class="seg__opt"><input type="radio" name="carrier" value="LGU"><span>LGU+</span></label>
+              <label class="seg__opt"><input type="radio" name="carrier" value="MVNO"><span>알뜰폰</span></label>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-openDate">개통일</label>
+              <input type="date" id="f-openDate">
+            </div>
+            <div class="field">
+              <label for="f-openKind">가입유형</label>
+              <select id="f-openKind">
+                <option value="" selected>미선택</option>
+                <option value="new">신규</option>
+                <option value="mnp">번호이동</option>
+                <option value="change">기기변경</option>
+                <option value="used">중고개통</option>
+                <option value="usim">유심단독</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" id="planLabel">개통 유형</span>
+            <div class="seg" role="radiogroup" aria-labelledby="planLabel">
+              <label class="seg__opt"><input type="radio" name="planType" value="subsidy" checked><span>공시지원금</span></label>
+              <label class="seg__opt"><input type="radio" name="planType" value="selective"><span>선택약정 24</span></label>
+              <label class="seg__opt"><input type="radio" name="planType" value="selective12"><span>선택약정 12</span></label>
+            </div>
+            <span class="hint" id="planHint">선택약정은 약정 기간(24·12개월)을 구분해 주세요. 18개월 전환은 공시지원금만 해당합니다.</span>
+          </div>
+          <div class="quickrow">
+            <button type="button" class="chip-btn" data-action="date-today">오늘 개통</button>
+            <button type="button" class="chip-btn" data-action="date-yesterday">어제 개통</button>
+            <button type="button" class="chip-btn" data-action="date-lastmonth">한 달 전</button>
+          </div>
+          <div class="field">
+            <label for="f-bundleType">결합 상태</label>
+            <select id="f-bundleType">
+              <option value="unknown" selected>미확인</option>
+              <option value="solo">단독(미결합)</option>
+              <option value="family">가족결합(모바일)</option>
+              <option value="combo">유무선결합(인터넷+TV)</option>
+            </select>
+            <span class="hint">가입유형은 고객 카드 배지로 표시됩니다. 결합 상태는 요금제 변경·선택약정 전환 전에 확인해 두세요.</span>
+          </div>
+          <div class="field">
+            <label for="f-bundleNote">결합 메모 · 대표자</label>
+            <input type="text" id="f-bundleNote" maxlength="40" autocomplete="off" placeholder="예: 참쉬운가족결합 / 대표 홍길동 외 2명">
+          </div>
+          <div class="field">
+            <label for="f-memo">메모</label>
+            <textarea id="f-memo" rows="2" maxlength="200" placeholder="요금제, 가입 부가서비스 등 (선택)"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="fset">
+          <legend class="fset__legend">자동 일정</legend>
+          <div class="fset__desc">필요한 항목만 켜 두세요. 예정일은 개통일 기준으로 계산됩니다.</div>
+
+          <div class="preset" id="presetBox">
+            <div class="preset__head">
+              <span class="preset__title">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5L15 18.9l2.5-.9.9-2.5Z"/></svg>
+                부가서비스·보험 프리셋
+              </span>
+              <span class="preset__sub" id="presetSub">SKT · 공시지원금</span>
+            </div>
+            <div class="preset__chips" id="presetChips" role="group" aria-label="부가서비스 프리셋 (여러 개 선택 가능)"></div>
+            <p class="preset__hint" id="presetHint"></p>
+          </div>
+
+          <div class="sched">
+            <div class="srow" data-row="addon">
+              <input type="checkbox" id="sd-addon" aria-label="부가서비스 해지 일정 만들기">
+              <div class="srow__body">
+                <div class="srow__top">
+                  <label class="srow__label" for="sd-addon"><span class="type type--addon">부가서비스 해지</span></label>
+                  <span class="srow__date" id="out-addon">—</span>
+                </div>
+                <div class="srow__ctrl">
+                  <select id="sd-addon-mode" aria-label="부가서비스 해지 시점">
+                    <option value="D31" selected>D+31 (31일 후)</option>
+                    <option value="D93">D+93 (93일 후)</option>
+                    <option value="M1">M+1 (1개월 후)</option>
+                    <option value="M3">M+3 (3개월 후)</option>
+                    <option value="custom">직접 입력</option>
+                  </select>
+                  <span class="inline-days" id="addonDaysWrap" hidden>
+                    <input type="number" id="sd-addon-days" min="1" max="365" value="31" inputmode="numeric" aria-label="부가서비스 해지 일수">
+                    <span>일 후</span>
+                  </span>
+                </div>
+                <p class="srow__hint">위 프리셋에 없는 부가서비스만 여기서 직접 추가하세요.</p>
+              </div>
+            </div>
+
+            <div class="srow" data-row="insurance">
+              <input type="checkbox" id="sd-insurance" aria-label="보험 해지 일정 만들기">
+              <div class="srow__body">
+                <div class="srow__top">
+                  <label class="srow__label" for="sd-insurance"><span class="type type--insurance">보험 해지</span></label>
+                  <span class="srow__date" id="out-insurance">—</span>
+                </div>
+                <div class="srow__ctrl">
+                  <select id="sd-insurance-mode" aria-label="보험 해지 시점">
+                    <option value="D31" selected>D+31 (31일 후)</option>
+                    <option value="D93">D+93 (93일 후)</option>
+                    <option value="M1">M+1 (1개월 후)</option>
+                    <option value="M3">M+3 (3개월 후)</option>
+                    <option value="custom">직접 입력</option>
+                  </select>
+                  <span class="inline-days" id="insuranceDaysWrap" hidden>
+                    <input type="number" id="sd-insurance-days" min="1" max="365" value="31" inputmode="numeric" aria-label="보험 해지 일수">
+                    <span>일 후</span>
+                  </span>
+                </div>
+                <p class="srow__hint" id="insuranceHint">통신사 프리셋에 맞춰 자동으로 켜지고 시점도 맞춰집니다.</p>
+              </div>
+            </div>
+
+            <div class="srow" data-row="plan">
+              <input type="checkbox" id="sd-plan" checked aria-label="요금제 변경 일정 만들기">
+              <div class="srow__body">
+                <div class="srow__top">
+                  <label class="srow__label" for="sd-plan"><span class="type type--plan">요금제 변경</span></label>
+                  <span class="srow__date" id="out-plan">—</span>
+                </div>
+                <div class="srow__ctrl">
+                  <span class="srow__hint">6개월 유지 후 하향 가능 (공시·선택약정 공통 실전 기준)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="srow" data-row="sel18">
+              <input type="checkbox" id="sd-sel18" aria-label="18개월 선택약정 전환 일정 만들기">
+              <div class="srow__body">
+                <div class="srow__top">
+                  <label class="srow__label" for="sd-sel18"><span class="type type--selective">18개월 선택약정 전환</span></label>
+                  <span class="srow__date" id="out-sel18">—</span>
+                </div>
+                <div class="srow__ctrl">
+                  <span class="srow__hint" id="sel18Hint">SKT·LGU+ 공시지원금이면 자동 제안됩니다.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="srow" data-row="renewal">
+              <input type="checkbox" id="sd-renewal" aria-label="약정 만료 안내 일정 만들기">
+              <div class="srow__body">
+                <div class="srow__top">
+                  <label class="srow__label" for="sd-renewal"><span class="type type--renewal">약정 만료 안내</span></label>
+                  <span class="srow__date" id="out-renewal">—</span>
+                </div>
+                <div class="srow__ctrl">
+                  <span class="srow__hint" id="renewalHint">선택약정 12개월 → 12개월 뒤 만료·재약정 안내</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="srow" data-row="recv">
+              <input type="checkbox" id="sd-recv" aria-label="미수금 수금 일정 만들기">
+              <div class="srow__body">
+                <div class="srow__top">
+                  <label class="srow__label" for="sd-recv"><span class="type type--receivable">미수금·선납 수금</span></label>
+                  <span class="srow__date" id="out-recv">—</span>
+                </div>
+                <div class="srow__ctrl">
+                  <span class="money"><input type="text" id="sd-recv-amount" inputmode="numeric" placeholder="금액" aria-label="미수금 금액"><span>원</span></span>
+                  <input type="date" id="sd-recv-date" aria-label="수금 예정일">
+                  <input type="text" id="sd-recv-note" maxlength="30" placeholder="내용 (예: 선납 요금)" aria-label="수금 항목">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <label class="switch" for="sd-weekend">
+            <input type="checkbox" id="sd-weekend" checked>
+            <span class="switch__track" aria-hidden="true"></span>
+            <span class="switch__text">
+              <strong>주말 자동 이월</strong>
+              <small>계산된 예정일이 토·일요일이면 다음 월요일로 옮깁니다.</small>
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="form__foot">
+          <p class="form-err" id="formErr" role="alert"></p>
+          <button type="submit" class="btn btn--primary btn--wide">고객 등록하고 일정 만들기</button>
+          <p class="hint">입력한 정보는 이 기기 브라우저에만 저장되며 서버로 보내지 않습니다.</p>
+        </div>
+
+        <details class="rules">
+          <summary>자동 계산 기준 보기</summary>
+          <ul>
+            <li>부가서비스·보험 해지 가능일은 개통일 기준 D+31, 또는 M+1·M+3으로 계산합니다.</li>
+            <li>요금제 하향은 6개월 유지 후 가능한 것을 기준으로 잡습니다(공시·선택약정 공통).</li>
+            <li>SKT·LGU+ 공시지원금은 18개월 뒤 남은 6개월 선택약정 전환을 제안합니다. KT는 적용되지 않습니다.</li>
+            <li>계산된 날짜가 토·일요일이면 다음 월요일로 이월합니다(토글 끄면 그대로).</li>
+          </ul>
+        </details>
+      </form>
+
+      <aside class="card preview" aria-label="생성될 일정 미리보기">
+        <div class="preview__head">
+          <h3>생성될 일정</h3>
+          <span class="pill" id="previewCount">0건</span>
+        </div>
+        <p class="preview__sub" id="previewSub">고객 정보를 입력하면 날짜가 바로 계산됩니다.</p>
+        <ul class="preview__list" id="previewList"></ul>
+        <p class="preview__note" id="previewNote">일정은 등록 후 고객·백업 탭에서 하나씩 수정하거나 지울 수 있습니다.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ══ 탭 3 : 고객 목록 & 백업 ══ -->
+  <section class="panel" id="panel-customers" role="tabpanel" aria-labelledby="tab-customers" hidden>
+    <div class="panel__intro row">
+      <div>
+        <h2 class="panel__title">고객 목록</h2>
+        <p class="panel__desc" id="custCount">고객 0명</p>
+      </div>
+      <button class="btn btn--primary btn--sm" data-action="goto-new">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        고객 등록
+      </button>
+    </div>
+
+    <div class="searchbar">
+      <span class="searchbar__icon" aria-hidden="true">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      </span>
+      <input type="search" id="custSearch" placeholder="이름·전화번호·가입유형·메모 검색" aria-label="고객 검색" autocomplete="off">
+      <button class="searchbar__clear" id="searchClear" data-action="clear-search" hidden aria-label="검색어 지우기">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="banner" id="sampleBanner" hidden>
+      <span>샘플 고객 3건이 들어 있습니다. 실제 고객 정보가 아닙니다.</span>
+      <button type="button" data-action="clear-samples">샘플만 삭제</button>
+    </div>
+
+    <div class="cust-list" id="custList"></div>
+
+    <div class="tools-grid">
+      <section class="card tool">
+        <h3>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+          백업 · 복원
+        </h3>
+        <p>JSON 파일로 내보내 보관하고, 다른 기기에서 그대로 불러올 수 있습니다.</p>
+        <div class="tool__btns">
+          <button class="btn btn--sm" data-action="export">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+            내보내기
+          </button>
+          <button class="btn btn--sm" data-action="import">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/></svg>
+            가져오기
+          </button>
+        </div>
+        <p class="tool__meta" id="dataMeta">고객 0명 · 일정 0건</p>
+        <p class="hint">폰에서 내보내기를 누르면 공유 창이 열립니다. '파일에 저장'을 골라 두세요.</p>
+      </section>
+
+      <section class="card tool">
+        <h3>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>
+          최근 삭제 복구
+        </h3>
+        <p>잘못 눌러서 지운 일정·고객을 여기서 다시 되살릴 수 있습니다. 최대 30건까지 남습니다.</p>
+        <div id="trashBox"></div>
+      </section>
+
+      <section class="card tool">
+        <h3>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5L15 18.9l2.5-.9.9-2.5Z"/></svg>
+          샘플 · 초기화
+        </h3>
+        <p>가상의 고객 3건으로 앱을 먼저 체험해 볼 수 있습니다. 체험 후에는 '샘플만 삭제'로 지우세요.</p>
+        <div class="tool__btns">
+          <button class="btn btn--sm" data-action="load-samples" id="sampleBtn">샘플 3건 체험하기</button>
+          <button class="btn btn--sm btn--danger-ghost" data-action="clear-all">전체 비우기</button>
+        </div>
+        <p class="tool__meta" id="storageMeta"></p>
+      </section>
+    </div>
+
+    <div class="foot">
+      <p><b>휴대폰 매장 고객관리</b> · 전국 판매점 사장님용 사후관리 도구<br>일정 데이터는 이 기기 브라우저(localStorage)에만 저장됩니다.</p>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal__backdrop" data-action="modal-close"></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__head">
+      <h2 id="modalTitle">안내</h2>
+      <button class="modal__x" data-action="modal-close" aria-label="닫기">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body" id="modalBody"></div>
+    <div class="modal__actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden>
+  <span id="toastMsg"></span>
+  <button type="button" class="toast__btn" id="toastBtn" hidden>되돌리기</button>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+'use strict';
+
+/* ════════════════════════════════════════════════════
+   1. 상수 · 저장소
+   ════════════════════════════════════════════════════ */
+const NS = 'crm.v1';
+const K = {
+  index: NS + '.index',
+  cust: function(id){ return NS + '.cust.' + id; },
+  tasks: function(id){ return NS + '.tasks.' + id; },
+  settings: NS + '.settings',
+  meta: NS + '.meta',
+  trash: NS + '.trash'
+};
+const WEEK_KO = ['일','월','화','수','목','금','토'];
+const CARRIERS = {
+  SKT:  { label:'SKT',  cls:'skt'  },
+  KT:   { label:'KT',   cls:'kt'   },
+  LGU:  { label:'LGU+', cls:'lgu'  },
+  MVNO: { label:'알뜰폰', cls:'mvno' }
+};
+const PLANS = { subsidy:'공시지원금', selective:'선택약정 24개월', selective12:'선택약정 12개월' };
+function normPlanType(v){
+  if(v === 'selective12') return 'selective12';
+  if(v === 'selective' || v === 'selective24') return 'selective';
+  return 'subsidy';
+}
+function planIsSelective(v){ return normPlanType(v) === 'selective' || normPlanType(v) === 'selective12'; }
+const BUNDLES = {
+  unknown: { label:'미확인',                short:'미확인',    cls:'unknown' },
+  solo:    { label:'단독(미결합)',          short:'단독',      cls:'solo'    },
+  family:  { label:'가족결합(모바일)',      short:'가족결합',  cls:'family'  },
+  combo:   { label:'유무선결합(인터넷+TV)', short:'유무선결합', cls:'combo'  }
+};
+const BUNDLE_ORDER = ['unknown','solo','family','combo'];
+const OPEN_KINDS = {
+  '':       { label:'미선택',   short:'',         cls:'' },
+  new:      { label:'신규',     short:'신규',     cls:'new' },
+  mnp:      { label:'번호이동', short:'번호이동', cls:'mnp' },
+  change:   { label:'기기변경', short:'기기변경', cls:'change' },
+  used:     { label:'중고개통', short:'중고개통', cls:'used' },
+  usim:     { label:'유심단독', short:'유심단독', cls:'usim' }
+};
+const OPEN_KIND_ORDER = ['','new','mnp','change','used','usim'];
+const TASK_ORDER = ['addon','insurance','plan','selective','renewal','receivable'];
+const TASK_TYPES = {
+  addon:      { label:'부가서비스 해지', short:'부가서비스', cls:'addon',      icon:'bell'  },
+  insurance:  { label:'보험 해지',       short:'보험',       cls:'insurance',  icon:'shield'},
+  plan:       { label:'요금제 변경',     short:'요금제',     cls:'plan',       icon:'chart' },
+  selective:  { label:'선택약정 전환',   short:'선약 전환',  cls:'selective',  icon:'swap'  },
+  renewal:    { label:'약정 만료·재약정', short:'재약정',     cls:'renewal',    icon:'calendar' },
+  receivable: { label:'미수금 수금',     short:'미수금',     cls:'receivable', icon:'won'   }
+};
+const SMS_TEXT = {
+  addon:      '안녕하세요, 고객님. 가입하신 부가서비스 해지 가능일이 되어 안내드립니다.',
+  insurance:  '안녕하세요, 고객님. 휴대폰 보험 해지 가능일이 되어 안내드립니다.',
+  plan:       '안녕하세요, 고객님. 요금제 변경 가능일이 되어 안내드립니다.',
+  selective:  '안녕하세요, 고객님. 18개월 선택약정 전환 가능일이 되어 안내드립니다.',
+  renewal:    '안녕하세요, 고객님. 12개월 선택약정 만료일이 다가와 재약정 안내드립니다.',
+  receivable: '안녕하세요, 고객님. 미수금 수납 일정 안내드립니다.'
+};
+const SMS_TEXT_GUARDIAN = {
+  addon:      '안녕하세요, 보호자님. 자녀분 가입 부가서비스 해지 가능일이 되어 안내드립니다.',
+  insurance:  '안녕하세요, 보호자님. 자녀분 휴대폰 보험 해지 가능일이 되어 안내드립니다.',
+  plan:       '안녕하세요, 보호자님. 자녀분 요금제 변경 가능일이 되어 안내드립니다.',
+  selective:  '안녕하세요, 보호자님. 자녀분 18개월 선택약정 전환 가능일이 되어 안내드립니다.',
+  renewal:    '안녕하세요, 보호자님. 자녀분 12개월 선택약정 만료일이 다가와 재약정 안내드립니다.',
+  receivable: '안녕하세요, 보호자님. 미수금 수납 일정 안내드립니다.'
+};
+
+/* 통신 3사 실전 부가서비스·보험 프리셋 (성근 님 매장 기준) */
+const MODE_LABEL = { D31:'D+31', D93:'D+93', M1:'M+1', M3:'M+3' };
+const PRESET_TITLE_HINT = '실제 가입한 항목만 남기고 눌러 조정하세요. 여러 개를 함께 고를 수 있습니다.';
+const PRESETS = {
+  SKT: {
+    subsidy: [
+      { key:'skt-smartcall3', name:'마이스마트콜 3', mode:'D31', type:'addon',     def:true },
+      { key:'skt-ins',        name:'보험',           mode:'M1',  type:'insurance', def:true }
+    ],
+    selective: [
+      { key:'skt-smartcall3', name:'마이스마트콜 3', mode:'D31', type:'addon',     def:true },
+      { key:'skt-woojupass',  name:'우주패스',       mode:'M3',  type:'addon',     def:true },
+      { key:'skt-ins',        name:'보험',           mode:'M1',  type:'insurance', def:true }
+    ]
+  },
+  KT: {
+    default: [
+      { key:'kt-mustpack-l1',  name:'필수팩 L1',      mode:'M3', type:'addon',     def:true  },
+      { key:'kt-mustpack-lplus', name:'필수팩 L+구독', mode:'M3', type:'addon',     def:false },
+      { key:'kt-ins',          name:'보험',           mode:'M3', type:'insurance', def:true  }
+    ]
+  },
+  LGU: {
+    default: [
+      { key:'lgu-vcoloring',   name:'V컬러링 음악감상+', mode:'D93', type:'addon',     def:true  },
+      { key:'lgu-belling',     name:'벨링콘텐츠팩',      mode:'D93', type:'addon',     def:false },
+      { key:'lgu-bellingmoa',  name:'벨링모아 A/B',      mode:'D93', type:'addon',     def:false },
+      { key:'lgu-kyobo',       name:'교보문고 SAM',      mode:'D93', type:'addon',     def:false },
+      { key:'lgu-ins',         name:'폰교체/안심패스·보험', mode:'D93', type:'insurance', def:true }
+    ]
+  },
+  MVNO: { default: [] }
+};
+
+const ICONS = {
+  check:'<polyline points="4 12.5 9.5 18 20 6.5"/>',
+  phone:'<path d="M4.2 3.6h3.2l1.5 4-2 1.4a12.4 12.4 0 0 0 5.1 5.1l1.4-2 4 1.5v3.2a2.2 2.2 0 0 1-2.4 2.2A17.2 17.2 0 0 1 2 6a2.2 2.2 0 0 1 2.2-2.4Z"/>',
+  sms:'<path d="M21 11.6a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.8-.8L3 21l1.8-4.6A8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.4Z"/>',
+  calendar:'<rect x="3.2" y="5" width="17.6" height="15.8" rx="2.2"/><path d="M8 2.8v4M16 2.8v4M3.2 10h17.6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/>',
+  alert:'<path d="M12 3.4 2.6 20h18.8L12 3.4Z"/><path d="M12 9.4v4.6M12 17.4h.01"/>',
+  download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>',
+  upload:'<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+  trash:'<path d="M4 7h16"/><path d="M9.5 7V4h5v3"/><path d="m6.2 7 1 13.5h9.6l1-13.5"/>',
+  edit:'<path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bell:'<path d="M18 8.4a6 6 0 1 0-12 0c0 6.6-2.6 8.6-2.6 8.6h17.2S18 15 18 8.4Z"/><path d="M10.4 20.6a2 2 0 0 0 3.2 0"/>',
+  shield:'<path d="M12 3 5.2 6v5.6c0 4.3 2.9 7.7 6.8 8.9 3.9-1.2 6.8-4.6 6.8-8.9V6L12 3Z"/>',
+  chart:'<path d="M4 20V11M10 20V4.6M16 20v-6.2M2 20h20"/>',
+  swap:'<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',
+  won:'<path d="m4.4 6 2.8 12 4.8-12 4.8 12 2.8-12"/>',
+  store:'<path d="M4.2 9.4h15.6V20H4.2z"/><path d="M3 9.4 5.2 4h13.6L21 9.4"/><path d="M9.6 20v-5.2h4.8V20"/>',
+  database:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  sparkles:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="M18.5 15.5 19.4 18l2.5.9-2.5.9-.9 2.5-.9-2.5L15 18.9l2.5-.9.9-2.5Z"/>',
+  filter:'<path d="M4 5h16l-6 7v7l-4-2v-5L4 5Z"/>',
+  link:'<path d="M9.6 14.4 14.4 9.6"/><path d="M11.2 6.6 12.8 5a3.8 3.8 0 0 1 5.4 5.4l-1.6 1.6"/><path d="M12.8 17.4 11.2 19a3.8 3.8 0 0 1-5.4-5.4l1.6-1.6"/>'
+};
+function icon(name, cls){
+  return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+}
+
+const $  = function(sel, root){ return (root || document).querySelector(sel); };
+const $$ = function(sel, root){ return Array.from((root || document).querySelectorAll(sel)); };
+
+function readJSON(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    if(raw == null) return fallback;
+    const val = JSON.parse(raw);
+    return val == null ? fallback : val;
+  }catch(e){ return fallback; }
+}
+function writeJSON(key, value){
+  try{
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  }catch(e){
+    toast('저장 공간이 가득 찼습니다. 백업 후 일부를 지워 주세요.');
+    return false;
+  }
+}
+function removeKey(key){ try{ localStorage.removeItem(key); }catch(e){} }
+
+/* ════════════════════════════════════════════════════
+   2. 날짜 계산
+   ════════════════════════════════════════════════════ */
+const DAY_MS = 86400000;
+function pad2(n){ return String(n).padStart(2,'0'); }
+function isoOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function parseISO(s){
+  const p = String(s || '').split('-').map(Number);
+  if(p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+  const d = new Date(p[0], p[1]-1, p[2], 12, 0, 0, 0);
+  if(d.getFullYear() !== p[0] || d.getMonth() !== p[1]-1 || d.getDate() !== p[2]) return null;
+  return d;
+}
+function todayISO(){ return isoOf(new Date()); }
+function addDays(s, n){
+  const d = parseISO(s); if(!d) return s;
+  d.setDate(d.getDate() + n);
+  return isoOf(d);
+}
+function addMonths(s, n){
+  const d = parseISO(s); if(!d) return s;
+  const day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + n);
+  const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return isoOf(d);
+}
+function weekdayOf(s){ const d = parseISO(s); return d ? d.getDay() : -1; }
+function diffDays(fromISO, toISO){
+  const a = parseISO(fromISO), b = parseISO(toISO);
+  if(!a || !b) return 0;
+  return Math.round((b.getTime() - a.getTime()) / DAY_MS);
+}
+function shiftWeekend(s){
+  const w = weekdayOf(s);
+  if(w === 6) return { date: addDays(s, 2), shifted:true, from:s };
+  if(w === 0) return { date: addDays(s, 1), shifted:true, from:s };
+  return { date:s, shifted:false, from:null };
+}
+function fmtDate(s){
+  const d = parseISO(s); if(!d) return s || '—';
+  const thisYear = new Date().getFullYear();
+  const head = (d.getFullYear() === thisYear) ? '' : d.getFullYear() + '년 ';
+  return head + (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + WEEK_KO[d.getDay()] + ')';
+}
+function fmtDateShort(s){
+  const d = parseISO(s); if(!d) return s || '—';
+  const thisYear = new Date().getFullYear();
+  const head = (d.getFullYear() === thisYear) ? '' : d.getFullYear() + '. ';
+  return head + (d.getMonth()+1) + '.' + d.getDate() + ' (' + WEEK_KO[d.getDay()] + ')';
+}
+function fmtWon(n){
+  const v = Number(n) || 0;
+  return v.toLocaleString('ko-KR') + '원';
+}
+function ddayOf(due){
+  const n = diffDays(todayISO(), due);
+  if(n === 0)  return { n:n, short:'D-DAY', tone:'dday--today', long:'오늘' };
+  if(n < 0)    return { n:n, short:'D+' + (-n), tone:'dday--over', long:(-n) + '일 지남' };
+  if(n <= 7)   return { n:n, short:'D-' + n, tone:'dday--soon', long:n + '일 뒤' };
+  return { n:n, short:'D-' + n, tone:'dday--later', long:n + '일 뒤' };
+}
+
+/* ════════════════════════════════════════════════════
+   3. 앱 상태
+   ════════════════════════════════════════════════════ */
+const state = {
+  customers: [],
+  tasks: [],
+  settings: { weekendShift: true, maskPhone: true, fontScale: 0 },
+  filter: 'all',
+  scope: 'all',
+  search: '',
+  todoSearch: '',
+  showDone: false,
+  expanded: new Set(),
+  tab: 'todo'
+};
+let uidSeq = 0;
+function uid(prefix){
+  uidSeq++;
+  return prefix + '_' + Date.now().toString(36) + uidSeq.toString(36) + Math.random().toString(36).slice(2,5);
+}
+
+function loadState(){
+  const s = readJSON(K.settings, {});
+  state.settings.weekendShift = s && typeof s.weekendShift === 'boolean' ? s.weekendShift : true;
+  /* 번호 가림은 개인정보 보호를 위해 기본 ON */
+  state.settings.maskPhone = s && typeof s.maskPhone === 'boolean' ? s.maskPhone : true;
+  /* 글씨 크기 0=보통, 1=크게, 2=아주 크게 */
+  const fs = s && Number(s.fontScale);
+  state.settings.fontScale = (fs === 1 || fs === 2) ? fs : 0;
+
+  let index = readJSON(K.index, null);
+  if(!Array.isArray(index)) index = [];
+  const found = [];
+  try{
+    for(let i=0; i<localStorage.length; i++){
+      const key = localStorage.key(i);
+      if(key && key.indexOf(NS + '.cust.') === 0) found.push(key.slice((NS + '.cust.').length));
+    }
+  }catch(e){}
+  const seen = new Set();
+  index = index.filter(function(id){
+    if(typeof id !== 'string' || !id || seen.has(id)) return false;
+    seen.add(id); return true;
+  });
+  found.forEach(function(id){ if(!seen.has(id)){ index.push(id); seen.add(id); } });
+  writeJSON(K.index, index);
+
+  state.customers = [];
+  index.forEach(function(id){
+    const c = readJSON(K.cust(id), null);
+    if(c && typeof c === 'object' && c.id === id){
+      /* 예전에 저장된 고객에는 결합 필드가 없으므로 기본값으로 채워 호환 */
+      c.bundleType = normBundleType(c.bundleType);
+      c.bundleNote = normBundleNote(c.bundleNote);
+      /* 미성년·법정대리인 필드가 없던 예전 고객도 그대로 쓸 수 있게 보정 */
+      c.isMinor = !!c.isMinor;
+      c.guardianName = normGuardianName(c.guardianName);
+      c.guardianPhone = normGuardianPhone(c.guardianPhone);
+      c.planType = normPlanType(c.planType);
+      c.openKind = normOpenKind(c.openKind);
+      state.customers.push(c);
+    }
+  });
+  state.tasks = [];
+  state.customers.forEach(function(c){
+    const list = readJSON(K.tasks(c.id), []);
+    if(Array.isArray(list)){
+      list.forEach(function(t){
+        if(!t || typeof t !== 'object') return;
+        if(!t.id) t.id = uid('t');
+        if(!TASK_TYPES[t.type]) return;
+        if(!parseISO(t.dueDate)) return;
+        t.customerId = c.id;
+        t.done = !!t.done;
+        state.tasks.push(t);
+      });
+    }
+  });
+}
+
+function touchMeta(){ writeJSON(K.meta, { updatedAt: new Date().toISOString() }); }
+
+/* 최근 삭제함 — 잘못 눌러 지운 일정·고객을 나중에도 되살릴 수 있게 남겨 둔다 (최대 30건) */
+function readTrash(){
+  const list = readJSON(K.trash, []);
+  return Array.isArray(list) ? list : [];
+}
+function writeTrash(list){ writeJSON(K.trash, list); }
+function pushTrash(entry){
+  const list = readTrash();
+  entry.at = new Date().toISOString();
+  entry.id = 'x_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  list.unshift(entry);
+  writeTrash(list.slice(0, 30));
+}
+function trashLabel(e){
+  if(e.kind === 'customer'){
+    return ((e.cust && e.cust.name) ? e.cust.name : '이름 없음') + ' 고객 · 일정 ' + ((e.tasks && e.tasks.length) || 0) + '건';
+  }
+  const ty = TASK_TYPES[(e.task && e.task.type) || 'addon'] || TASK_TYPES.addon;
+  const title = (e.task && e.task.title) ? e.task.title : ty.label;
+  return (e.customerName || '고객') + ' · ' + title + (e.task ? ' (' + fmtDate(e.task.dueDate) + ')' : '');
+}
+function renderTrash(){
+  const box = $('#trashBox');
+  if(!box) return;
+  const list = readTrash();
+  if(!list.length){
+    box.innerHTML = '<p class="tool__meta">최근에 지운 기록이 없습니다. 일정이나 고객을 지우면 여기에 남습니다.</p>';
+    return;
+  }
+  box.innerHTML = list.map(function(e){
+    const d = new Date(e.at);
+    const when = isNaN(d.getTime()) ? '' : ((d.getMonth()+1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()));
+    return '<div class="trash__row">' +
+      '<span class="trash__txt"><b>' + esc(trashLabel(e)) + '</b><small>' + esc(when) + ' 삭제</small></span>' +
+      '<button type="button" class="mini" data-action="trash-restore" data-trash="' + esc(e.id) + '">복구</button>' +
+    '</div>';
+  }).join('');
+}
+function restoreTrash(tid){
+  const list = readTrash();
+  const e = list.find(function(x){ return x.id === tid; });
+  if(!e){ toast('복구할 기록을 찾지 못했습니다.'); return; }
+  if(e.kind === 'customer' && e.cust){
+    const cid = e.cust.id;
+    if(custById(cid)){ toast('이미 복구된 고객입니다.'); return; }
+    state.customers.push(e.cust);
+    addToIndex(cid);
+    writeJSON(K.cust(cid), e.cust);
+    (e.tasks || []).forEach(function(t){
+      if(!state.tasks.some(function(x){ return x.id === t.id; })) state.tasks.push(Object.assign({}, t));
+    });
+    persistTasks(cid);
+    toast("'" + e.cust.name + "' 고객을 복구했습니다");
+  } else if(e.task){
+    const cid = e.task.customerId;
+    if(!custById(cid)){ toast('고객 정보가 없어 일정만 복구할 수 없습니다.'); return; }
+    if(state.tasks.some(function(t){ return t.id === e.task.id; })){ toast('이미 복구된 일정입니다.'); return; }
+    state.tasks.push(Object.assign({}, e.task));
+    persistTasks(cid);
+    state.expanded.add(cid);
+    toast('일정을 복구했습니다');
+  }
+  writeTrash(list.filter(function(x){ return x.id !== tid; }));
+  render();
+}
+
+function custById(id){ return state.customers.find(function(c){ return c.id === id; }) || null; }
+function tasksOf(cid){
+  return state.tasks.filter(function(t){ return t.customerId === cid; })
+    .sort(function(a,b){
+      if(!!a.done !== !!b.done) return a.done ? 1 : -1;
+      const d = a.dueDate.localeCompare(b.dueDate);
+      if(d) return d;
+      return TASK_ORDER.indexOf(a.type) - TASK_ORDER.indexOf(b.type);
+    });
+}
+function persistTasks(cid){
+  const list = state.tasks.filter(function(t){ return t.customerId === cid; })
+    .sort(function(a,b){ return a.dueDate.localeCompare(b.dueDate); });
+  writeJSON(K.tasks(cid), list);
+  touchMeta();
+}
+function addToIndex(cid){
+  const index = readJSON(K.index, []);
+  if(!Array.isArray(index)) { writeJSON(K.index, [cid]); return; }
+  if(index.indexOf(cid) === -1){ index.push(cid); writeJSON(K.index, index); }
+}
+function removeFromIndex(cid){
+  const index = readJSON(K.index, []);
+  if(Array.isArray(index)) writeJSON(K.index, index.filter(function(id){ return id !== cid; }));
+}
+
+/* ════════════════════════════════════════════════════
+   4. 공통 UI
+   ════════════════════════════════════════════════════ */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
+function normBundleType(v){
+  return BUNDLES[v] ? v : 'unknown';
+}
+function normBundleNote(v){
+  return String(v == null ? '' : v).trim().slice(0, 40);
+}
+function normGuardianName(v){
+  return String(v == null ? '' : v).trim().slice(0, 20);
+}
+function normGuardianPhone(v){
+  return String(v == null ? '' : v).trim().slice(0, 20);
+}
+function modeLabel(m){ return MODE_LABEL[m] || ''; }
+function normOpenKind(v){ return OPEN_KINDS[v] ? v : ''; }
+function planLabel(v){ return PLANS[normPlanType(v)] || PLANS.subsidy; }
+function openKindBadgeHTML(c){
+  const k = normOpenKind(c && c.openKind);
+  if(!k) return '';
+  const o = OPEN_KINDS[k];
+  return '<span class="kind-badge kind--' + o.cls + '" title="가입유형 · ' + esc(o.label) + '">' + esc(o.short) + '</span>';
+}
+function bundleBadgeHTML(c){
+  const bt = normBundleType(c && c.bundleType);
+  if(bt === 'unknown') return '';
+  const b = BUNDLES[bt];
+  return '<span class="bundle-badge bundle--' + b.cls + '" title="결합 상태 · ' + esc(b.label) + '">' + esc(b.short) + '</span>';
+}
+function bundleNoteHTML(c, extraCls){
+  const note = normBundleNote(c && c.bundleNote);
+  if(!note) return '';
+  return '<span class="bundle-note' + (extraCls ? ' ' + extraCls : '') + '" title="결합 메모 · ' + esc(note) + '">' +
+    icon('link') + '<span>' + esc(note) + '</span></span>';
+}
+function digitsOf(s){ return String(s || '').replace(/\D/g, ''); }
+function telHref(phone){
+  const d = digitsOf(phone);
+  return d ? 'tel:' + d : '';
+}
+function smsHref(phone, text){
+  const d = digitsOf(phone);
+  if(!d) return '';
+  return 'sms:' + d + '?body=' + encodeURIComponent(text || '');
+}
+function formatPhone(v){
+  const d = digitsOf(v).slice(0, 11);
+  if(!d) return '';
+  if(d.indexOf('02') === 0){
+    if(d.length <= 2) return d;
+    if(d.length <= 6) return d.slice(0,2) + '-' + d.slice(2);
+    if(d.length <= 9) return d.slice(0,2) + '-' + d.slice(2,5) + '-' + d.slice(5);
+    return d.slice(0,2) + '-' + d.slice(2,6) + '-' + d.slice(6);
+  }
+  if(d.length === 11) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+  if(d.length === 10) return d.slice(0,3) + '-' + d.slice(3,6) + '-' + d.slice(6);
+  if(d.length > 6) return d.slice(0,3) + '-' + d.slice(3);
+  return d;
+}
+
+/* 화면 표시용 전화번호? 설정이 켜져 있으면 가운데 자리를 가림 (tel:/sms: 링크는 실제 번호) */
+function maskPhone(v){
+  const full = formatPhone(v);
+  if(!full) return '';
+  if(!state.settings.maskPhone) return full;
+  const parts = full.split('-');
+  if(parts.length === 3 && parts[1]){
+    return parts[0] + '-' + '*'.repeat(parts[1].length) + '-' + parts[2];
+  }
+  const d = digitsOf(full);
+  if(d.length > 7){
+    return d.slice(0,3) + '-' + '*'.repeat(d.length - 7) + '-' + d.slice(-4);
+  }
+  return full;
+}
+/* 연락처 우선순위: 미성년 개통이면 법정대리인 번호 */
+function contactOf(c){
+  const minor = !!(c && c.isMinor);
+  const gp = minor ? digitsOf(c.guardianPhone) : '';
+  if(minor && gp){
+    return {
+      phone: c.guardianPhone,
+      isGuardian: true,
+      minor: true,
+      name: normGuardianName(c.guardianName) || '법정대리인'
+    };
+  }
+  return { phone: (c && c.phone) || '', isGuardian: false, minor: minor, name: (c && c.name) || '' };
+}
+function minorBadgeHTML(c){
+  return (c && c.isMinor) ? '<span class="badge badge--minor" title="미성년자 개통 · 법정대리인 등록">미성년</span>' : '';
+}
+function guardianLineHTML(c, extraCls){
+  const ct = contactOf(c);
+  if(!ct.isGuardian) return '';
+  return '<span class="guardian-line' + (extraCls ? ' ' + extraCls : '') + '" title="법정대리인 연락처로 연결됩니다">' +
+    icon('user') + '<span>대리인 ' + esc(ct.name) + ' · <span class="guardian-num">' + esc(maskPhone(ct.phone)) + '</span></span></span>';
+}
+
+let toastTimer = null;
+let toastUndo = null;
+function toast(msg, opts){
+  opts = opts || {};
+  const box = $('#toast'), btn = $('#toastBtn');
+  $('#toastMsg').textContent = msg;
+  if(opts.label && typeof opts.onClick === 'function'){
+    btn.hidden = false;
+    btn.textContent = opts.label;
+    toastUndo = opts.onClick;
+  } else {
+    btn.hidden = true;
+    toastUndo = null;
+  }
+  box.hidden = false;
+  requestAnimationFrame(function(){ box.classList.add('is-in'); });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){
+    hideToast();
+  }, opts.duration || 4000);
+}
+function hideToast(){
+  const box = $('#toast');
+  box.classList.remove('is-in');
+  setTimeout(function(){ box.hidden = true; }, 220);
+}
+$('#toastBtn').addEventListener('click', function(){
+  hideToast();
+  if(toastUndo){ const fn = toastUndo; toastUndo = null; fn(); }
+});
+
+let modalFocusBack = null;
+function showModal(o){
+  modalFocusBack = document.activeElement;
+  $('#modalTitle').textContent = o.title || '안내';
+  $('#modalBody').innerHTML = o.body || '';
+  const card = $('#modal .modal__card');
+  card.className = 'modal__card' + (o.size === 'wide' ? ' modal__card--wide' : '');
+  const act = $('#modalActions');
+  act.innerHTML = '';
+  (o.actions && o.actions.length ? o.actions : [{ label:'닫기' }]).forEach(function(a){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + (a.class || 'btn--ghost');
+    b.textContent = a.label;
+    b.addEventListener('click', function(){
+      let keep = false;
+      if(typeof a.onClick === 'function') keep = (a.onClick() === false);
+      if(!keep) closeModal();
+    });
+    act.appendChild(b);
+  });
+  $('#modal').hidden = false;
+  document.body.classList.add('is-modal');
+  setTimeout(function(){
+    const focusable = card.querySelector('[data-autofocus]') || card.querySelector('input,select,textarea') || act.querySelector('.btn');
+    if(focusable) focusable.focus();
+  }, 30);
+}
+function closeModal(){
+  $('#modal').hidden = true;
+  $('#modalBody').innerHTML = '';
+  $('#modalActions').innerHTML = '';
+  document.body.classList.remove('is-modal');
+  if(modalFocusBack && modalFocusBack.focus){ try{ modalFocusBack.focus(); }catch(e){} }
+  modalFocusBack = null;
+}
+function confirmModal(o){
+  showModal({
+    title: o.title || '확인해 주세요',
+    body: '<p>' + o.message + '</p>' + (o.note ? '<div class="modal__note">' + o.note + '</div>' : ''),
+    actions: [
+      { label: o.cancelLabel || '취소', class:'btn--ghost' },
+      { label: o.confirmLabel || '삭제', class: o.confirmClass || 'btn--danger', onClick: o.onConfirm }
+    ]
+  });
+}
+
+/* ── 번호 가림 · 글씨 크기 설정 ─────────────────── */
+const FS_LABELS = ['보통', '크게', '아주 크게'];
+function applyFontScale(){
+  const lvl = Math.max(0, Math.min(2, Number(state.settings.fontScale) || 0));
+  state.settings.fontScale = lvl;
+  const root = document.documentElement;
+  if(lvl === 0) root.removeAttribute('data-fs');
+  else root.setAttribute('data-fs', lvl === 1 ? 'lg' : 'xl');
+  const now = $('#fsNow');
+  if(now) now.textContent = FS_LABELS[lvl];
+  const up = $('#fsUp'), down = $('#fsDown');
+  if(down) down.disabled = (lvl === 0);
+  if(up) up.disabled = (lvl === 2);
+}
+function setFontScale(n){
+  const lvl = Math.max(0, Math.min(2, Number(n) || 0));
+  if(lvl === state.settings.fontScale) return;
+  state.settings.fontScale = lvl;
+  writeJSON(K.settings, state.settings);
+  applyFontScale();
+  toast('글씨 크기: ' + FS_LABELS[lvl]);
+}
+function syncMaskBtn(){
+  const btn = $('#maskBtn');
+  if(!btn) return;
+  const on = !!state.settings.maskPhone;
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const label = $('#maskLabel');
+  if(label) label.textContent = on ? '번호 가림' : '번호 표시';
+  btn.title = on
+    ? '전화번호 가운데를 가려 표시 중입니다. 누르면 전체 번호가 보입니다.'
+    : '전체 번호가 보입니다. 누르면 가운데를 가립니다.';
+}
+function toggleMask(){
+  state.settings.maskPhone = !state.settings.maskPhone;
+  writeJSON(K.settings, state.settings);
+  syncMaskBtn();
+  renderTasks();
+  renderCustomers();
+  toast(state.settings.maskPhone ? '번호 가운데를 가렸습니다' : '전체 번호를 표시합니다');
+}
+
+/* ════════════════════════════════════════════════════
+   5. 탭 · 렌더
+   ════════════════════════════════════════════════════ */
+function switchTab(name){
+  if(['todo','new','customers'].indexOf(name) === -1) name = 'todo';
+  state.tab = name;
+  $$('.tab').forEach(function(b){
+    const on = b.dataset.tab === name;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  $$('.panel').forEach(function(p){ p.hidden = (p.id !== 'panel-' + name); });
+  try{ sessionStorage.setItem(NS + '.tab', name); }catch(e){}
+  if(name === 'new') updatePreview();
+  if(name === 'customers') renderCustomers();
+  window.scrollTo(0, 0);
+}
+
+function render(){
+  renderHead();
+  renderStats();
+  renderFilters();
+  renderTasks();
+  renderCustomers();
+  renderBackupInfo();
+  renderTrash();
+  renderTabs();
+  updatePreview();
+}
+
+function renderHead(){
+  const t = new Date();
+  const sub = t.getFullYear() + '년 ' + (t.getMonth()+1) + '월 ' + t.getDate() + '일 (' + WEEK_KO[t.getDay()] + ')';
+  const pending = state.tasks.filter(function(x){ return !x.done; }).length;
+  const over = state.tasks.filter(function(x){ return !x.done && x.dueDate < todayISO(); }).length;
+  let tail = pending ? '대기 ' + pending + '건' : '대기 중인 일정 없음';
+  if(over) tail += ' · 지난 미처리 ' + over + '건';
+  $('#headSub').textContent = sub + ' · ' + tail;
+}
+
+function statsData(){
+  const today = todayISO();
+  const s = { over:0, today:0, week:0, all:0, done:0, oldest:null };
+  state.tasks.forEach(function(t){
+    if(t.done){ s.done++; return; }
+    s.all++;
+    const n = diffDays(today, t.dueDate);
+    if(n < 0){
+      s.over++;
+      if(!s.oldest || t.dueDate < s.oldest) s.oldest = t.dueDate;
+    } else if(n === 0){
+      s.today++;
+    } else if(n <= 7){
+      s.week++;
+    }
+  });
+  return s;
+}
+
+function renderStats(){
+  const s = statsData();
+  const today = todayISO();
+  const overHint = s.oldest ? '가장 오래된 ' + (-diffDays(today, s.oldest)) + '일 지남' : '밀린 일정 없음';
+  const side = document.querySelector('.todo-side');
+  if(side) side.hidden = state.customers.length === 0;
+  const items = [
+    { key:'overdue', cls:'over', label:'지난 미처리', num:s.over, hint:overHint, icon:'alert' },
+    { key:'today',   cls:'today', label:'오늘 할 일', num:s.today, hint: s.today ? '오늘 안에 처리' : '오늘은 없습니다', icon:'clock' },
+    { key:'week',    cls:'week', label:'7일 이내 예정', num:s.week, hint:'오늘 이후 7일', icon:'calendar' },
+    { key:'all',     cls:'all', label:'전체 예정', num:s.all, hint:'완료 ' + s.done + '건', icon:'filter' }
+  ];
+  $('#stats').innerHTML = items.map(function(it){
+    const active = state.scope === it.key || (it.key === 'all' && state.scope === 'all');
+    return '<button type="button" class="stat stat--' + it.cls + (active ? ' is-active' : '') + '" data-action="scope" data-scope="' + it.key + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+      '<span class="stat__top"><span class="stat__label">' + it.label + '</span><span class="stat__icon">' + icon(it.icon) + '</span></span>' +
+      '<span class="stat__num">' + it.num + '<span class="stat__unit">건</span></span>' +
+      '<span class="stat__hint">' + it.hint + '</span>' +
+    '</button>';
+  }).join('');
+}
+
+function renderFilters(){
+  $$('.fchip').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.filter === state.filter ? 'true' : 'false');
+  });
+  const hint = $('#filterHint');
+  if(state.filter === 'all') hint.textContent = '항목을 누르면 그 범위만 모아 봅니다.';
+  else if(state.filter === 'receivable') hint.textContent = '미수금 수금 일정만 보고 있습니다.';
+  else hint.textContent = CARRIERS[state.filter].label + ' 고객 일정만 보고 있습니다.';
+}
+
+function taskMatchesFilter(t){
+  const c = custById(t.customerId);
+  if(!c) return false;
+  if(state.filter === 'receivable'){
+    if(t.type !== 'receivable') return false;
+  } else if(state.filter !== 'all'){
+    if(c.carrier !== state.filter) return false;
+  }
+  const q = state.todoSearch.trim().toLowerCase();
+  if(q){
+    const qd = digitsOf(q);
+    if(!customerMatches(c, q, qd)) return false;
+  }
+  return true;
+}
+
+function taskRow(t){
+  const c = custById(t.customerId);
+  if(!c) return '';
+  const ty = TASK_TYPES[t.type] || TASK_TYPES.addon;
+  const dd = ddayOf(t.dueDate);
+  const ct = contactOf(c);
+  const tel = telHref(ct.phone);
+  const sms = smsHref(ct.phone, (ct.isGuardian ? SMS_TEXT_GUARDIAN : SMS_TEXT)[t.type] || '');
+  const rawTitle = String(t.title || '').trim();
+  const showTitle = rawTitle && rawTitle !== ty.label;
+  const who = ct.isGuardian ? ('대리인 ' + ct.name) : c.name;
+  const cls = t.done ? 'is-done' : (dd.n < 0 ? 'task--over' : (dd.n === 0 ? 'task--today' : ''));
+  const shiftTag = t.shifted
+    ? '<span class="shift-tag" title="' + esc(fmtDate(t.originalDate)) + '이 주말이라 월요일로 이월">주말→월요일</span>'
+    : '';
+  return '<li class="task ' + cls + '" data-task="' + esc(t.id) + '">' +
+    '<button type="button" class="check" data-action="toggle-done" data-task="' + esc(t.id) + '" aria-pressed="' + (t.done ? 'true' : 'false') + '" aria-label="' + esc(c.name + ' ' + ty.label + (t.done ? ' 완료 취소' : ' 완료 처리')) + '">' + icon('check') + '</button>' +
+    '<div class="task__main">' +
+      '<div class="task__line1">' +
+        '<button type="button" class="custname" data-action="open-customer" data-customer="' + esc(c.id) + '">' + esc(c.name) + '</button>' +
+        '<span class="badge badge--' + CARRIERS[c.carrier].cls + '">' + CARRIERS[c.carrier].label + '</span>' +
+        openKindBadgeHTML(c) +
+        minorBadgeHTML(c) +
+        bundleBadgeHTML(c) +
+        (c.sample ? '<span class="tag-sample">샘플</span>' : '') +
+        '<span class="dday ' + (t.done ? 'dday--done' : dd.tone) + '">' + (t.done ? '완료' : dd.short) + '</span>' +
+      '</div>' +
+      '<div class="task__line2">' +
+        '<span class="type type--' + ty.cls + '">' + icon(ty.icon) + ty.label + '</span>' +
+        (showTitle ? '<span class="task__name">' + esc(rawTitle) + '</span>' : '') +
+        '<span class="task__date">' + esc(fmtDate(t.dueDate)) + '</span>' +
+        (t.amount ? '<span class="task__amount">' + esc(fmtWon(t.amount)) + '</span>' : '') +
+        shiftTag +
+      '</div>' +
+      bundleNoteHTML(c, 'task__bundle') +
+      guardianLineHTML(c) +
+      (t.note ? '<p class="task__note">' + esc(t.note) + '</p>' : '') +
+    '</div>' +
+    '<div class="task__actions">' +
+      (tel ? '<a class="iconbtn iconbtn--phone" href="' + esc(tel) + '" aria-label="' + esc(who) + ' 전화" title="' + esc(who) + ' 전화">' + icon('phone') + '</a>' : '') +
+      (sms ? '<a class="iconbtn" href="' + esc(sms) + '" aria-label="' + esc(who) + ' 문자" title="' + esc(who) + ' 문자">' + icon('sms') + '</a>' : '<span class="iconbtn" style="opacity:.35" title="연락처 없음">' + icon('sms') + '</span>') +
+    '</div>' +
+  '</li>';
+}
+
+function sectionHTML(title, list, opts){
+  opts = opts || {};
+  if(!list.length && !opts.always) return '';
+  const head = '<div class="tsec__head"><h2>' + title + '</h2><span class="tsec__count">' + list.length + '건</span>' +
+    (opts.hint ? '<span class="tsec__hint">' + opts.hint + '</span>' : '') + '</div>';
+  if(!list.length) return '<section class="tsec">' + head + '<p class="tsec__empty">' + (opts.empty || '해당하는 일정이 없습니다.') + '</p></section>';
+  return '<section class="tsec">' + head + '<ul class="tasks">' + list.map(taskRow).join('') + '</ul></section>';
+}
+
+function renderTasks(){
+  const col = $('#taskCol');
+  const grid = document.querySelector('.todo-grid');
+  if(grid) grid.classList.toggle('is-empty', !state.customers.length);
+  const today = todayISO();
+
+  if(!state.customers.length){
+    col.innerHTML =
+      '<div class="empty empty--start">' +
+        '<div class="empty__icon">' + icon('store') + '</div>' +
+        '<h2>첫 고객을 등록해 보세요</h2>' +
+        '<p>개통일만 넣으면 부가서비스·보험 해지, 요금제 변경, 18개월 선택약정 전환 안내일을 매장 기준으로 자동 계산해 드립니다.</p>' +
+        '<ol class="steps">' +
+          '<li><b>1</b><span>개통일과 통신사, 개통 유형을 입력합니다.</span></li>' +
+          '<li><b>2</b><span>필요한 자동 일정을 켜면 날짜가 계산됩니다.</span></li>' +
+          '<li><b>3</b><span>할 일 탭에서 D-Day로 보고, 전화·문자로 바로 안내합니다.</span></li>' +
+        '</ol>' +
+        '<div class="empty__actions">' +
+          '<button type="button" class="btn btn--primary" data-action="goto-new">고객 등록하기</button>' +
+          '<button type="button" class="btn" data-action="load-samples">샘플 3건 체험</button>' +
+        '</div>' +
+        '<p class="empty__foot">모든 정보는 이 기기 브라우저에만 저장됩니다.</p>' +
+      '</div>';
+    return;
+  }
+
+  const pending = state.tasks.filter(function(t){ return !t.done && taskMatchesFilter(t); });
+  const groups = { over:[], today:[], week:[], later:[] };
+  pending.forEach(function(t){
+    const n = diffDays(today, t.dueDate);
+    if(n < 0) groups.over.push(t);
+    else if(n === 0) groups.today.push(t);
+    else if(n <= 7) groups.week.push(t);
+    else groups.later.push(t);
+  });
+  groups.over.sort(function(a,b){ return a.dueDate.localeCompare(b.dueDate); });
+  groups.today.sort(function(a,b){ return TASK_ORDER.indexOf(a.type) - TASK_ORDER.indexOf(b.type); });
+  groups.week.sort(function(a,b){ return a.dueDate.localeCompare(b.dueDate) || TASK_ORDER.indexOf(a.type) - TASK_ORDER.indexOf(b.type); });
+  groups.later.sort(function(a,b){ return a.dueDate.localeCompare(b.dueDate) || TASK_ORDER.indexOf(a.type) - TASK_ORDER.indexOf(b.type); });
+
+  const scope = state.scope;
+  let html = '';
+
+  if(scope === 'all' || scope === 'overdue'){
+    html += sectionHTML('지난 미처리', groups.over, {
+      always: scope === 'overdue',
+      hint: groups.over.length ? '먼저 처리하세요' : '',
+      empty: '밀린 일정이 없습니다. 좋아요.'
+    });
+  }
+  if(scope === 'all' || scope === 'today'){
+    html += sectionHTML('오늘 할 일', groups.today, {
+      always: scope === 'today',
+      empty: '오늘 예정된 일정이 없습니다.'
+    });
+  }
+  if(scope === 'all' || scope === 'week'){
+    html += sectionHTML('7일 이내 예정', groups.week, {
+      always: scope === 'week',
+      empty: '이번 주 예정된 일정이 없습니다.'
+    });
+  }
+  if(scope === 'all'){
+    html += sectionHTML('그 이후 예정', groups.later, { empty: '예정된 일정이 없습니다.' });
+  }
+
+  if(!pending.length){
+    const tq = state.todoSearch.trim().toLowerCase();
+    const tqd = digitsOf(tq);
+    const hasCustMatch = tq ? state.customers.some(function(c){ return customerMatches(c, tq, tqd); }) : false;
+    html = '<div class="empty" style="margin-bottom:14px">' +
+      '<div class="empty__icon" style="background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)">' + icon(tq ? 'search' : 'check') + '</div>' +
+      '<h2>' + (tq ? '검색된 대기 일정이 없습니다' : (state.filter === 'all' ? '대기 중인 일정이 없습니다' : '조건에 맞는 일정이 없습니다')) + '</h2>' +
+      '<p>' + (tq
+        ? (hasCustMatch ? '예정된 할 일은 없지만 고객 목록에는 등록되어 있어요.' : '이름이나 전화번호 뒷자리를 다시 확인해 보세요.')
+        : (state.filter === 'all'
+          ? '모든 사후관리를 마쳤습니다. 새 고객을 등록하면 다음 일정이 자동으로 생깁니다.'
+          : '다른 필터를 눌러 전체 일정을 확인해 보세요.')) + '</p>' +
+      '<div class="empty__actions">' +
+        (hasCustMatch ? '<button type="button" class="btn btn--primary" data-action="goto-cust-search">고객 목록에서 보기</button>' : '<button type="button" class="btn" data-action="goto-new">고객 등록</button>') +
+        (tq ? '<button type="button" class="btn" data-action="clear-todo-search">검색 지우기</button>' : '') +
+        (state.filter !== 'all' ? '<button type="button" class="btn" data-action="filter" data-filter="all">전체 보기</button>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  const doneList = state.tasks.filter(function(t){ return t.done && taskMatchesFilter(t); })
+    .sort(function(a,b){ return String(b.doneAt || '').localeCompare(String(a.doneAt || '')); });
+  if(doneList.length){
+    const shown = state.showDone ? doneList : [];
+    html += '<section class="tsec">' +
+      '<button type="button" class="done-toggle" data-action="toggle-done-list" aria-expanded="' + (state.showDone ? 'true' : 'false') + '">' +
+        '<span>완료된 일정 ' + doneList.length + '건 ' + (state.showDone ? '접기' : '보기') + '</span>' + icon('chevron') +
+      '</button>' +
+      (state.showDone ? '<ul class="tasks" style="margin-top:8px">' + shown.map(taskRow).join('') + '</ul>' : '') +
+    '</section>';
+  }
+
+  col.innerHTML = html;
+}
+
+/* ════════════════════════════════════════════════════
+   6. 탭 2 : 등록 폼 · 미리보기
+   ════════════════════════════════════════════════════ */
+function checkedValue(name, fallback){
+  const el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : fallback;
+}
+function formBase(){
+  return {
+    name: $('#f-name').value.trim(),
+    phone: $('#f-phone').value.trim(),
+    carrier: checkedValue('carrier', 'SKT'),
+    openDate: $('#f-openDate').value || todayISO(),
+    planType: normPlanType(checkedValue('planType', 'subsidy')),
+    openKind: normOpenKind($('#f-openKind').value),
+    bundleType: normBundleType($('#f-bundleType').value),
+    bundleNote: normBundleNote($('#f-bundleNote').value),
+    isMinor: !!$('#f-minor').checked,
+    guardianName: normGuardianName($('#f-guardianName').value),
+    guardianPhone: normGuardianPhone($('#f-guardianPhone').value),
+    memo: $('#f-memo').value.trim()
+  };
+}
+
+/* ── 통신 3사 프리셋 (다중 선택) ─────────────────── */
+let presetSel = new Set();
+let presetKey = '';
+function presetsFor(carrier, planType){
+  const cfg = PRESETS[carrier];
+  if(!cfg) return [];
+  const p = normPlanType(planType);
+  /* 선택약정 12개월도 24개월과 같은 선택약정 프리셋을 쓴다 */
+  return cfg[p] || (p === 'selective12' ? cfg.selective : null) || cfg.default || [];
+}
+function presetListForForm(){
+  return presetsFor(checkedValue('carrier', 'SKT'), checkedValue('planType', 'subsidy'));
+}
+function selectedPresets(){
+  return presetListForForm().filter(function(p){ return presetSel.has(p.key); });
+}
+function insuranceChipOf(list, onlySelected){
+  const chip = list.find(function(p){ return p.type === 'insurance'; });
+  if(!chip) return null;
+  if(onlySelected && !presetSel.has(chip.key)) return null;
+  return chip;
+}
+/* 통신사·개통유형이 바뀌면 그 조합의 기본 추천으로 다시 맞춘다 */
+function syncPresetDefaults(force){
+  const carrier = checkedValue('carrier', 'SKT');
+  const plan = checkedValue('planType', 'subsidy');
+  const key = carrier + '|' + (PRESETS[carrier] && PRESETS[carrier][plan] ? plan : 'default');
+  if(!force && key === presetKey) return false;
+  presetKey = key;
+  const list = presetsFor(carrier, plan);
+  presetSel = new Set(list.filter(function(p){ return p.def; }).map(function(p){ return p.key; }));
+  if(list.length) applyPresetInsuranceRow();
+  else {
+    const insCb = $('#sd-insurance');
+    if(insCb) insCb.checked = false;
+  }
+  return true;
+}
+function applyPresetInsuranceRow(){
+  const list = presetListForForm();
+  const chip = insuranceChipOf(list, true);
+  const cb = $('#sd-insurance');
+  const mode = $('#sd-insurance-mode');
+  if(!cb || !mode) return;
+  if(chip){
+    cb.checked = true;
+    mode.value = chip.mode;
+    $('#insuranceDaysWrap').hidden = true;
+  } else if(list.length){
+    cb.checked = false;
+  }
+}
+let presetRenderKey = null;
+function renderPresetChips(f){
+  const box = $('#presetChips');
+  if(!box) return;
+  const list = presetsFor(f.carrier, f.planType);
+  const key = f.carrier + '|' + f.planType + '|' + list.length;
+  /* 목록이 바뀔 때만 다시 그린다 — 입력 중 blur 때 칩이 새로 그려져 첫 탭이 씹히지 않도록 */
+  if(key !== presetRenderKey){
+    presetRenderKey = key;
+    if(!list.length){
+      box.innerHTML = '<p class="preset__empty">' + esc(CARRIERS[f.carrier].label) + '은 등록된 프리셋이 없습니다. 아래에서 직접 일정을 켜 주세요.</p>';
+    } else {
+      box.innerHTML = list.map(function(p){
+        return '<button type="button" class="pchip" data-action="preset-toggle" data-preset="' + esc(p.key) + '" aria-pressed="false" title="' + esc(p.name + ' · ' + modeLabel(p.mode) + ' 해지') + '">' +
+          '<span class="pchip__name">' + esc(p.name) + '</span>' +
+          '<span class="pchip__when">' + modeLabel(p.mode) + '</span>' +
+          icon('check', 'pchip__tick') +
+        '</button>';
+      }).join('');
+    }
+  }
+  $('#presetSub').textContent = CARRIERS[f.carrier].label + ' · ' + PLANS[f.planType];
+  if(!list.length){
+    $('#presetHint').textContent = '부가서비스·보험 해지 시점을 직접 고를 수 있습니다.';
+    return;
+  }
+  $$('.pchip', box).forEach(function(b){
+    b.setAttribute('aria-pressed', presetSel.has(b.dataset.preset) ? 'true' : 'false');
+  });
+  $('#presetHint').textContent = PRESET_TITLE_HINT;
+}
+function togglePreset(key){
+  const list = presetListForForm();
+  const chip = list.find(function(p){ return p.key === key; });
+  if(!chip) return;
+  if(presetSel.has(key)) presetSel.delete(key);
+  else presetSel.add(key);
+  if(chip.type === 'insurance') applyPresetInsuranceRow();
+  updatePreview();
+}
+
+function sel18Eligible(carrier, planType){
+  return (carrier === 'SKT' || carrier === 'LGU') && planType === 'subsidy';
+}
+function readScheduleOptions(){
+  const recvDate = $('#sd-recv-date').value;
+  return {
+    presets: selectedPresets().filter(function(p){ return p.type === 'addon'; }),
+    addon: { on: $('#sd-addon').checked, mode: $('#sd-addon-mode').value, days: $('#sd-addon-days').value },
+    insurance: { on: $('#sd-insurance').checked, mode: $('#sd-insurance-mode').value, days: $('#sd-insurance-days').value },
+    plan: $('#sd-plan').checked,
+    sel18: $('#sd-sel18').checked && !$('#sd-sel18').disabled,
+    renewal: {
+      on: $('#sd-renewal').checked,
+      months: normPlanType(checkedValue('planType', 'subsidy')) === 'selective12' ? 12 : 24
+    },
+    recv: {
+      on: $('#sd-recv').checked,
+      amount: Number(digitsOf($('#sd-recv-amount').value)) || 0,
+      date: recvDate || todayISO(),
+      note: $('#sd-recv-note').value.trim()
+    }
+  };
+}
+function resolveBase(open, opt){
+  if(!parseISO(open)) return null;
+  if(opt.mode === 'D31') return addDays(open, 31);
+  if(opt.mode === 'D93') return addDays(open, 93);
+  if(opt.mode === 'M1') return addMonths(open, 1);
+  if(opt.mode === 'M3') return addMonths(open, 3);
+  if(opt.mode === 'custom'){
+    const n = parseInt(opt.days, 10);
+    if(!isFinite(n) || n < 1) return null;
+    return addDays(open, Math.min(n, 365));
+  }
+  return null;
+}
+function buildScheduleDrafts(f, opts){
+  const list = [];
+  const push = function(type, due, extra){
+    if(!due || !parseISO(due)) return;
+    const item = { type:type, dueDate:due, title:TASK_TYPES[type].label, amount:null, note:'' };
+    if(extra) Object.keys(extra).forEach(function(k){ item[k] = extra[k]; });
+    list.push(item);
+  };
+  (opts.presets || []).forEach(function(p){
+    push('addon', resolveBase(f.openDate, { mode:p.mode }), { title: p.name + ' 해지' });
+  });
+  if(opts.addon.on) push('addon', resolveBase(f.openDate, opts.addon));
+  if(opts.insurance.on){
+    const chip = insuranceChipOf(presetListForForm(), true);
+    push('insurance', resolveBase(f.openDate, opts.insurance), {
+      title: (chip && chip.name !== '보험') ? chip.name + ' 해지' : '보험 해지'
+    });
+  }
+  if(opts.plan) push('plan', addMonths(f.openDate, 6));
+  if(opts.sel18 && sel18Eligible(f.carrier, f.planType)) push('selective', addMonths(f.openDate, 18));
+  if(opts.renewal && opts.renewal.on){
+    const months = opts.renewal.months === 12 ? 12 : 24;
+    push('renewal', addMonths(f.openDate, months), { title: '약정 만료 (' + months + '개월)' });
+  }
+  if(opts.recv.on){
+    push('receivable', opts.recv.date, {
+      title: opts.recv.note || '미수금 수금',
+      amount: opts.recv.amount || null
+    });
+  }
+  return list.map(function(d){
+    const sh = state.settings.weekendShift ? shiftWeekend(d.dueDate) : { date:d.dueDate, shifted:false, from:null };
+    return {
+      type:d.type, title:d.title, amount:d.amount, note:d.note,
+      dueDate: sh.date,
+      originalDate: sh.shifted ? d.dueDate : null,
+      shifted: sh.shifted
+    };
+  });
+}
+
+let lastSel18Eligible = null;
+let lastPlanForRenewal = null;
+function syncSel18(){
+  const carrier = checkedValue('carrier', 'SKT');
+  const plan = checkedValue('planType', 'subsidy');
+  const elig = sel18Eligible(carrier, plan);
+  const cb = $('#sd-sel18');
+  const row = cb.closest('.srow');
+  cb.disabled = !elig;
+  row.classList.toggle('srow--disabled', !elig);
+  if(elig !== lastSel18Eligible){
+    cb.checked = elig;
+    lastSel18Eligible = elig;
+  }
+  $('#sel18Hint').textContent = elig
+    ? 'SKT·LGU+ 공시지원금 → 18개월 후 남은 6개월 선택약정 전환 가능'
+    : (planIsSelective(plan)
+        ? '선택약정으로 개통해 해당 사항이 없습니다. 약정 만료 일정을 이용하세요.'
+        : 'KT는 18개월 선택약정 전환이 적용되지 않습니다.');
+}
+
+function setRowDate(id, due, on){
+  const el = $(id);
+  if(!due){ el.textContent = '—'; el.className = 'srow__date'; return; }
+  const sh = state.settings.weekendShift ? shiftWeekend(due) : { date:due, shifted:false };
+  const dd = ddayOf(sh.date);
+  el.textContent = fmtDateShort(sh.date) + ' · ' + dd.short;
+  el.className = 'srow__date' + (on ? '' : ' is-off') + (sh.shifted ? ' is-shift' : '');
+  el.title = sh.shifted ? fmtDate(due) + '이 주말이라 ' + fmtDate(sh.date) + '로 이월' : '';
+}
+
+function updatePreview(){
+  if(!$('#newForm')) return;
+  syncPresetDefaults(false);
+  const f = formBase();
+
+  /* 개통 유형이 바뀌면 약정 만료 안내 기본 체크를 다시 맞춘다 */
+  if(f.planType !== lastPlanForRenewal){
+    lastPlanForRenewal = f.planType;
+    $('#sd-renewal').checked = (f.planType === 'selective' || f.planType === 'selective12');
+  }
+
+  const opts = readScheduleOptions();
+
+  syncSel18();
+  renderPresetChips(f);
+  $('#guardianFields').hidden = !f.isMinor;
+
+  const renewalMonths = opts.renewal.months;
+  $('#renewalHint').textContent = f.planType === 'selective12'
+    ? '선택약정 12개월 → 12개월 뒤 만료·재약정 안내 (기본 체크)'
+    : (f.planType === 'selective'
+        ? '선택약정 24개월 → 24개월 뒤 만료·재약정 안내 (기본 체크)'
+        : '공시지원금도 원하면 24개월 뒤 약정 만료 안내를 넣을 수 있습니다.');
+
+  const insChip = insuranceChipOf(presetListForForm(), false);
+  $('#insuranceHint').textContent = insChip
+    ? CARRIERS[f.carrier].label + ' 보험은 기본 ' + modeLabel(insChip.mode) + ' — 프리셋 칩과 함께 켜집니다.'
+    : '프리셋이 없는 통신사는 아래에서 시점을 직접 고르세요.';
+
+  $('#addonDaysWrap').hidden = opts.addon.mode !== 'custom';
+  $('#insuranceDaysWrap').hidden = opts.insurance.mode !== 'custom';
+  $('#sd-recv-amount').closest('.money').style.display = opts.recv.on ? '' : 'none';
+  $('#sd-recv-date').style.display = opts.recv.on ? '' : 'none';
+  $('#sd-recv-note').style.display = opts.recv.on ? '' : 'none';
+
+  $$('.srow').forEach(function(row){
+    const key = row.dataset.row;
+    let on = false;
+    if(key === 'addon') on = opts.addon.on;
+    else if(key === 'insurance') on = opts.insurance.on;
+    else if(key === 'plan') on = opts.plan;
+    else if(key === 'sel18') on = opts.sel18;
+    else if(key === 'renewal') on = opts.renewal.on;
+    else if(key === 'recv') on = opts.recv.on;
+    row.classList.toggle('is-off', !on && key !== 'sel18');
+  });
+
+  setRowDate('#out-addon', resolveBase(f.openDate, opts.addon), opts.addon.on);
+  setRowDate('#out-insurance', resolveBase(f.openDate, opts.insurance), opts.insurance.on);
+  setRowDate('#out-plan', addMonths(f.openDate, 6), opts.plan);
+  setRowDate('#out-sel18', sel18Eligible(f.carrier, f.planType) ? addMonths(f.openDate, 18) : null, opts.sel18);
+  setRowDate('#out-renewal', addMonths(f.openDate, renewalMonths), opts.renewal.on);
+  setRowDate('#out-recv', opts.recv.on ? opts.recv.date : null, opts.recv.on);
+
+  const drafts = buildScheduleDrafts(f, opts);
+  $('#previewCount').textContent = drafts.length + '건';
+  const sub = [];
+  if(f.name) sub.push(f.name);
+  sub.push(CARRIERS[f.carrier].label);
+  sub.push(planLabel(f.planType));
+  sub.push(fmtDate(f.openDate) + ' 개통');
+  if(f.bundleType !== 'unknown') sub.push(BUNDLES[f.bundleType].short);
+  if(f.isMinor) sub.push('미성년');
+  $('#previewSub').textContent = sub.join(' · ');
+
+  const list = $('#previewList');
+  if(!drafts.length){
+    list.innerHTML = '<li class="preview__empty">켜 둔 자동 일정이 없습니다.<br>일정 없이 고객만 저장할 수도 있습니다.</li>';
+  } else {
+    list.innerHTML = drafts.map(function(d){
+      const ty = TASK_TYPES[d.type];
+      const dd = ddayOf(d.dueDate);
+      const rawTitle = String(d.title || '').trim();
+      const label = (rawTitle && rawTitle !== ty.label) ? rawTitle : ty.label;
+      return '<li class="pitem">' +
+        '<span class="type type--' + ty.cls + '">' + esc(label) + '</span>' +
+        '<span class="pitem__date">' + esc(fmtDate(d.dueDate)) + (d.amount ? ' · ' + esc(fmtWon(d.amount)) : '') + '</span>' +
+        '<span class="dday ' + dd.tone + '">' + dd.short + '</span>' +
+        (d.shifted ? '<span class="pitem__tag">' + esc(fmtDate(d.originalDate)) + ' → 월요일 이월</span>' : '') +
+      '</li>';
+    }).join('');
+  }
+
+  const notes = [];
+  if(state.settings.weekendShift) notes.push('주말 자동 이월이 켜져 있어 토·일 예정일은 월요일로 계산됩니다.');
+  else notes.push('주말 자동 이월이 꺼져 있어 토·일 예정일도 그대로 둡니다.');
+  if(f.planType === 'subsidy' && (f.carrier === 'SKT' || f.carrier === 'LGU')) notes.push('18개월 선택약정 전환 일정이 자동으로 제안됩니다.');
+  if(opts.renewal.on) notes.push('약정 만료(' + renewalMonths + '개월) 안내 일정이 함께 생성됩니다.');
+  if(f.isMinor) notes.push('미성년 개통 — 전화·문자 버튼이 법정대리인' + (f.guardianName ? ' ' + f.guardianName : '') + ' 님 번호로 연결됩니다.');
+  $('#previewNote').innerHTML = notes.map(esc).join('<br>');
+}
+
+function showFormErr(msg){
+  const el = $('#formErr');
+  el.textContent = msg;
+  el.classList.add('is-on');
+}
+function clearFormErr(){
+  const el = $('#formErr');
+  el.textContent = '';
+  el.classList.remove('is-on');
+}
+
+function resetForm(){
+  $('#f-name').value = '';
+  $('#f-phone').value = '';
+  $('#f-memo').value = '';
+  $('#f-openDate').value = todayISO();
+  $('#f-openKind').value = '';
+  $('#f-bundleType').value = 'unknown';
+  $('#f-bundleNote').value = '';
+  $('#f-minor').checked = false;
+  $('#f-guardianName').value = '';
+  $('#f-guardianPhone').value = '';
+  $('#guardianFields').hidden = true;
+  $('#sd-addon').checked = false;
+  $('#sd-addon-mode').value = 'D31';
+  $('#sd-insurance').checked = false;
+  $('#sd-insurance-mode').value = 'D31';
+  $('#sd-renewal').checked = false;
+  lastPlanForRenewal = null;
+  $('#sd-recv').checked = false;
+  $('#sd-recv-amount').value = '';
+  $('#sd-recv-date').value = todayISO();
+  $('#sd-recv-note').value = '';
+  presetKey = '';
+  syncPresetDefaults(true);
+  if(!presetListForForm().length) $('#sd-addon').checked = true;
+  clearFormErr();
+  updatePreview();
+}
+
+function createCustomer(f, drafts){
+  const id = uid('c');
+  const customer = {
+    id: id,
+    name: f.name,
+    phone: f.phone,
+    carrier: f.carrier,
+    openDate: f.openDate,
+    planType: normPlanType(f.planType),
+    openKind: normOpenKind(f.openKind),
+    bundleType: normBundleType(f.bundleType),
+    bundleNote: normBundleNote(f.bundleNote),
+    isMinor: !!f.isMinor,
+    guardianName: f.isMinor ? normGuardianName(f.guardianName) : '',
+    guardianPhone: f.isMinor ? normGuardianPhone(f.guardianPhone) : '',
+    memo: f.memo,
+    sample: false,
+    createdAt: new Date().toISOString()
+  };
+  state.customers.push(customer);
+  addToIndex(id);
+  writeJSON(K.cust(id), customer);
+
+  const now = new Date().toISOString();
+  drafts.forEach(function(d){
+    state.tasks.push({
+      id: uid('t'),
+      customerId: id,
+      type: d.type,
+      title: d.title,
+      dueDate: d.dueDate,
+      originalDate: d.originalDate,
+      shifted: !!d.shifted,
+      amount: d.amount || null,
+      note: d.note || '',
+      done: false,
+      doneAt: null,
+      createdAt: now
+    });
+  });
+  persistTasks(id);
+  render();
+  resetForm();
+  switchTab('todo');
+  const label = drafts.length
+    ? "'" + f.name + "' 등록 완료 · 일정 " + drafts.length + '건'
+    : "'" + f.name + "' 고객만 등록했습니다";
+  toast(label, { label:'고객 보기', onClick: function(){
+    openCustomer(id);
+  }});
+}
+
+function onSubmit(e){
+  e.preventDefault();
+  clearFormErr();
+  const f = formBase();
+  if(!f.name){ showFormErr('고객명을 입력해 주세요.'); $('#f-name').focus(); return; }
+  if(f.name.length > 20){ showFormErr('고객명은 20자 이내로 입력해 주세요.'); return; }
+  const digits = digitsOf(f.phone);
+  if(f.phone && (digits.length < 9 || digits.length > 11)){
+    showFormErr('연락처는 숫자 9~11자리로 입력해 주세요. (예: 010-0000-0000)');
+    $('#f-phone').focus();
+    return;
+  }
+  if(f.isMinor){
+    const gd = digitsOf(f.guardianPhone);
+    if(!gd){
+      showFormErr('미성년자 개통은 법정대리인 연락처를 입력해 주세요.');
+      $('#f-guardianPhone').focus();
+      return;
+    }
+    if(gd.length < 9 || gd.length > 11){
+      showFormErr('법정대리인 연락처를 확인해 주세요 (숫자 9~11자리).');
+      $('#f-guardianPhone').focus();
+      return;
+    }
+  }
+  if(!parseISO(f.openDate)){
+    showFormErr('개통일을 선택해 주세요.');
+    $('#f-openDate').focus();
+    return;
+  }
+  if(f.openDate > todayISO()){
+    showFormErr('개통일이 오늘보다 뒤입니다. 날짜를 확인해 주세요.');
+    return;
+  }
+
+  const opts = readScheduleOptions();
+  if(opts.recv.on && !opts.recv.amount){
+    showFormErr('미수금 금액을 입력해 주세요.');
+    $('#sd-recv-amount').focus();
+    return;
+  }
+  if(opts.addon.on && !resolveBase(f.openDate, opts.addon)){
+    showFormErr('부가서비스 해지 시점을 확인해 주세요.');
+    return;
+  }
+  if(opts.insurance.on && !resolveBase(f.openDate, opts.insurance)){
+    showFormErr('보험 해지 시점을 확인해 주세요.');
+    return;
+  }
+  if(opts.recv.on && !parseISO(opts.recv.date)){
+    showFormErr('수금 예정일을 선택해 주세요.');
+    return;
+  }
+
+  const drafts = buildScheduleDrafts(f, opts);
+  const dup = state.customers.find(function(c){
+    return c.name === f.name && digitsOf(c.phone) === digits && (digits || c.phone === f.phone);
+  });
+  const proceed = function(){ createCustomer(f, drafts); };
+
+  if(!drafts.length){
+    confirmModal({
+      title: '일정 없이 등록할까요?',
+      message: '자동 일정이 하나도 켜져 있지 않습니다. 고객 정보만 저장됩니다.',
+      confirmLabel: '고객만 저장',
+      confirmClass: 'btn--primary',
+      onConfirm: proceed
+    });
+    return;
+  }
+  if(dup){
+    confirmModal({
+      title: '이미 등록된 고객입니다',
+      message: "'" + esc(f.name) + "' 고객이 같은 연락처로 이미 있습니다. 그래도 새로 등록할까요?",
+      confirmLabel: '그래도 등록',
+      confirmClass: 'btn--primary',
+      onConfirm: proceed
+    });
+    return;
+  }
+  proceed();
+}
+
+/* ════════════════════════════════════════════════════
+   7. 탭 3 : 고객 목록
+   ════════════════════════════════════════════════════ */
+function nextPendingDue(cid){
+  const list = state.tasks.filter(function(t){ return t.customerId === cid && !t.done; })
+    .sort(function(a,b){ return a.dueDate.localeCompare(b.dueDate); });
+  return list.length ? list[0].dueDate : null;
+}
+function customerMatches(c, q, qd){
+  if(!q) return true;
+  const name = (c.name || '').toLowerCase();
+  const memo = (c.memo || '').toLowerCase();
+  const bundle = (normBundleNote(c.bundleNote) + ' ' + (normBundleType(c.bundleType) === 'unknown' ? '' : BUNDLES[c.bundleType].label)).toLowerCase();
+  const kind = normOpenKind(c.openKind) ? OPEN_KINDS[c.openKind].label : '';
+  const guardian = (normGuardianName(c.guardianName) + ' ' + normGuardianPhone(c.guardianPhone)).toLowerCase();
+  const custPhone = digitsOf(c.phone);
+  const guardPhone = digitsOf(c.guardianPhone);
+  if(name.indexOf(q) !== -1) return true;
+  if(memo.indexOf(q) !== -1) return true;
+  if(kind.indexOf(q) !== -1) return true;
+  if(guardian.indexOf(q) !== -1) return true;
+  if(bundle.indexOf(q) !== -1) return true;
+  if(qd && (custPhone.indexOf(qd) !== -1 || guardPhone.indexOf(qd) !== -1)) return true;
+  return false;
+}
+
+function customerCard(c){
+  const tasks = tasksOf(c.id);
+  const ct = contactOf(c);
+  const pending = tasks.filter(function(t){ return !t.done; });
+  const done = tasks.length - pending.length;
+  const over = pending.filter(function(t){ return t.dueDate < todayISO(); }).length;
+  const next = nextPendingDue(c.id);
+  const dd = next ? ddayOf(next) : null;
+  const expanded = state.expanded.has(c.id);
+
+  let tasksHTML = '';
+  if(!tasks.length){
+    tasksHTML = '<p class="ctask-empty">등록된 일정이 없습니다. 아래에서 일정을 추가할 수 있습니다.</p>';
+  } else {
+    tasksHTML = '<div class="ctasks">' + tasks.map(function(t){
+      const ty = TASK_TYPES[t.type] || TASK_TYPES.addon;
+      const d = ddayOf(t.dueDate);
+      const rawTitle = String(t.title || '').trim();
+      const showTitle = rawTitle && rawTitle !== ty.label;
+      return '<div class="ctask' + (t.done ? ' is-done' : '') + '" data-task="' + esc(t.id) + '">' +
+        '<button type="button" class="check check--sm" data-action="toggle-done" data-task="' + esc(t.id) + '" aria-pressed="' + (t.done ? 'true' : 'false') + '" aria-label="' + esc(ty.label + (t.done ? ' 완료 취소' : ' 완료 처리')) + '">' + icon('check') + '</button>' +
+        '<div class="ctask__main">' +
+          '<div class="ctask__line">' +
+            '<span class="type type--' + ty.cls + '">' + ty.label + '</span>' +
+            (showTitle ? '<span class="ctask__title">' + esc(rawTitle) + '</span>' : '') +
+            '<span class="dday ' + (t.done ? 'dday--done' : d.tone) + '">' + (t.done ? '완료' : d.short) + '</span>' +
+          '</div>' +
+          '<div class="ctask__meta">' +
+            '<span>' + esc(fmtDate(t.dueDate)) + '</span>' +
+            (t.amount ? '<span>· ' + esc(fmtWon(t.amount)) + '</span>' : '') +
+            (t.shifted ? '<span class="shift-tag" title="' + esc(fmtDate(t.originalDate)) + '에서 이월">주말→월요일</span>' : '') +
+            (t.note ? '<span>· ' + esc(t.note) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="ctask__btns">' +
+          '<button type="button" class="mini" data-action="edit-task" data-task="' + esc(t.id) + '">수정</button>' +
+          '<button type="button" class="mini mini--danger" data-action="del-task" data-task="' + esc(t.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  return '<article class="card cust" data-customer="' + esc(c.id) + '">' +
+    '<div class="cust__head">' +
+      '<div class="cust__row1">' +
+        '<span class="badge badge--' + CARRIERS[c.carrier].cls + '">' + CARRIERS[c.carrier].label + '</span>' +
+        '<h3 class="cust__name">' + esc(c.name) + '</h3>' +
+        openKindBadgeHTML(c) +
+        minorBadgeHTML(c) +
+        bundleBadgeHTML(c) +
+        (c.sample ? '<span class="tag-sample">샘플</span>' : '') +
+        (dd ? '<span class="dday ' + dd.tone + '">' + dd.short + '</span>' : (tasks.length && !pending.length ? '<span class="dday dday--done">완료</span>' : '')) +
+      '</div>' +
+      '<div class="cust__meta">' +
+        (c.phone ? '<span class="cust__phone">' + esc(maskPhone(c.phone)) + '</span><span class="sep"></span>' : '') +
+        '<span>' + planLabel(c.planType) + '</span><span class="sep"></span>' +
+        '<span>' + esc(fmtDate(c.openDate)) + ' 개통</span>' +
+      '</div>' +
+      (c.memo ? '<div class="cust__memo">' + esc(c.memo) + '</div>' : '') +
+      guardianLineHTML(c, 'cust__guardian') +
+      bundleNoteHTML(c, 'cust__bundle') +
+    '</div>' +
+    '<div class="cust__bar">' +
+      '<span class="cust__stat' + (over ? ' cust__stat--over' : '') + '">미처리 <b>' + pending.length + '</b></span>' +
+      '<span class="cust__stat">완료 <b>' + done + '</b></span>' +
+      '<span class="cust__spacer"></span>' +
+      (ct.phone ? '<a class="iconbtn iconbtn--phone" href="' + esc(telHref(ct.phone)) + '" aria-label="' + esc(ct.isGuardian ? ('대리인 ' + ct.name) : c.name) + ' 전화" title="' + esc(ct.isGuardian ? ('법정대리인 ' + ct.name + ' 전화') : '전화') + '">' + icon('phone') + '</a>' : '') +
+      (ct.phone ? '<a class="iconbtn" href="' + esc(smsHref(ct.phone, (ct.isGuardian ? SMS_TEXT_GUARDIAN : SMS_TEXT).addon)) + '" aria-label="' + esc(ct.isGuardian ? ('대리인 ' + ct.name) : c.name) + ' 문자" title="' + esc(ct.isGuardian ? ('법정대리인 ' + ct.name + ' 문자') : '문자') + '">' + icon('sms') + '</a>' : '') +
+      '<button type="button" class="iconbtn" data-action="edit-customer" data-customer="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 고객 정보 수정" title="고객 정보 수정">' + icon('edit') + '</button>' +
+      '<button type="button" class="cust__toggle" data-action="toggle-cust" data-customer="' + esc(c.id) + '" aria-expanded="' + (expanded ? 'true' : 'false') + '">일정 <b>' + tasks.length + '</b>건' + icon('chevron') + '</button>' +
+    '</div>' +
+    '<div class="cust__body" ' + (expanded ? '' : 'hidden') + '>' +
+      tasksHTML +
+      '<div class="cust__foot">' +
+        '<button type="button" class="btn btn--sm" data-action="add-task" data-customer="' + esc(c.id) + '">' + icon('plus') + ' 일정 추가</button>' +
+        '<button type="button" class="btn btn--sm" data-action="edit-customer" data-customer="' + esc(c.id) + '">' + icon('edit') + ' 고객 정보</button>' +
+        '<span class="spacer"></span>' +
+        '<button type="button" class="btn btn--sm btn--danger-ghost" data-action="del-customer" data-customer="' + esc(c.id) + '">' + icon('trash') + ' 고객 삭제</button>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderCustomers(){
+  const q = state.search.trim().toLowerCase();
+  const qd = digitsOf(q);
+  const list = state.customers.filter(function(c){ return customerMatches(c, q, qd); });
+  list.sort(function(a,b){
+    const da = nextPendingDue(a.id), db = nextPendingDue(b.id);
+    if(da && db) return da.localeCompare(db) || a.name.localeCompare(b.name, 'ko');
+    if(da) return -1;
+    if(db) return 1;
+    return String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || a.name.localeCompare(b.name, 'ko');
+  });
+
+  $('#custCount').textContent = state.search
+    ? '검색 결과 ' + list.length + '명 / 전체 ' + state.customers.length + '명'
+    : '고객 ' + state.customers.length + '명 · 대기 일정 ' + state.tasks.filter(function(t){ return !t.done; }).length + '건';
+
+  const hasSamples = state.customers.some(function(c){ return c.sample; });
+  $('#sampleBanner').hidden = !hasSamples;
+  const sampleBtn = $('#sampleBtn');
+  if(sampleBtn){
+    sampleBtn.disabled = hasSamples;
+    sampleBtn.textContent = hasSamples ? '샘플 데이터 있음' : '샘플 3건 체험하기';
+  }
+
+  const box = $('#custList');
+  if(!list.length){
+    box.innerHTML = '<div class="cust-empty" style="grid-column:1/-1">' +
+      icon('user') +
+      '<p>' + (state.customers.length
+        ? '검색어와 맞는 고객이 없습니다.'
+        : '아직 등록된 고객이 없습니다. 고객 등록 탭에서 첫 고객을 추가해 보세요.') + '</p>' +
+      (state.customers.length ? '' : '<div class="empty__actions"><button type="button" class="btn btn--primary btn--sm" data-action="goto-new">고객 등록하기</button></div>') +
+    '</div>';
+    return;
+  }
+  box.innerHTML = list.map(customerCard).join('');
+}
+
+function renderBackupInfo(){
+  const meta = readJSON(K.meta, {});
+  let when = '';
+  if(meta && meta.updatedAt){
+    const d = new Date(meta.updatedAt);
+    if(!isNaN(d.getTime())){
+      when = (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+  }
+  const done = state.tasks.filter(function(t){ return t.done; }).length;
+  $('#dataMeta').textContent = '고객 ' + state.customers.length + '명 · 일정 ' + state.tasks.length + '건 (대기 ' + (state.tasks.length - done) + ' / 완료 ' + done + ')' + (when ? ' · 마지막 저장 ' + when : '');
+
+  let size = 0;
+  try{
+    for(let i=0; i<localStorage.length; i++){
+      const key = localStorage.key(i);
+      if(key && key.indexOf(NS) === 0){
+        size += (key.length + String(localStorage.getItem(key) || '').length) * 2;
+      }
+    }
+  }catch(e){}
+  $('#storageMeta').textContent = '이 기기 저장 용량 약 ' + (size ? (size/1024).toFixed(1) : '0') + 'KB';
+}
+
+function renderTabs(){
+  const pending = state.tasks.filter(function(t){ return !t.done; }).length;
+  const over = state.tasks.filter(function(t){ return !t.done && t.dueDate < todayISO(); }).length;
+  const todo = $('#tabTodoCount');
+  todo.textContent = pending;
+  todo.className = 'tab__count' + (over ? ' tab__count--alert' : (pending ? '' : ' tab__count--ok'));
+  $('#tabCustCount').textContent = state.customers.length;
+}
+
+/* ════════════════════════════════════════════════════
+   8. 작업 동작
+   ════════════════════════════════════════════════════ */
+function openCustomer(cid){
+  const c = custById(cid);
+  if(!c) return;
+  state.expanded.add(cid);
+  switchTab('customers');
+  renderCustomers();
+  setTimeout(function(){
+    const el = document.querySelector('.cust[data-customer="' + cid + '"]');
+    if(el) el.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 60);
+}
+
+function toggleTask(taskId){
+  const t = state.tasks.find(function(x){ return x.id === taskId; });
+  if(!t) return;
+  const wasDone = t.done;
+  t.done = !t.done;
+  t.doneAt = t.done ? new Date().toISOString() : null;
+  persistTasks(t.customerId);
+  render();
+  const c = custById(t.customerId);
+  const ty = TASK_TYPES[t.type] || TASK_TYPES.addon;
+  if(!wasDone){
+    toast((c ? c.name + ' · ' : '') + ty.label + ' 완료 처리했습니다', {
+      label: '되돌리기',
+      onClick: function(){ toggleTask(taskId); }
+    });
+  } else {
+    toast('완료를 취소했습니다');
+  }
+}
+
+function deleteTask(taskId){
+  const t = state.tasks.find(function(x){ return x.id === taskId; });
+  if(!t) return;
+  const cid = t.customerId;
+  const backup = Object.assign({}, t);
+  const ty = TASK_TYPES[t.type] || TASK_TYPES.addon;
+  confirmModal({
+    title: '일정을 삭제할까요?',
+    message: (custById(cid) ? esc(custById(cid).name) + ' 고객의 ' : '') + esc(ty.label) + ' 일정(' + esc(fmtDate(t.dueDate)) + ')을 삭제합니다.',
+    confirmLabel: '삭제',
+    onConfirm: function(){
+      const i = state.tasks.indexOf(t);
+      if(i !== -1) state.tasks.splice(i, 1);
+      pushTrash({ kind:'task', cid: cid, customerName: (custById(cid) || {}).name || '', task: backup });
+      persistTasks(cid);
+      render();
+      toast('일정을 삭제했습니다', {
+        label: '되돌리기',
+        onClick: function(){
+          state.tasks.push(backup);
+          persistTasks(cid);
+          render();
+        }
+      });
+    }
+  });
+}
+
+function updateTask(taskId, data){
+  const t = state.tasks.find(function(x){ return x.id === taskId; });
+  if(!t) return;
+  const base = data.dueDate;
+  const sh = state.settings.weekendShift ? shiftWeekend(base) : { date:base, shifted:false, from:null };
+  t.type = data.type;
+  t.title = data.title || (TASK_TYPES[data.type] || TASK_TYPES.addon).label;
+  t.dueDate = sh.date;
+  t.originalDate = sh.shifted ? base : null;
+  t.shifted = sh.shifted;
+  t.amount = data.amount || null;
+  t.note = data.note || '';
+  persistTasks(t.customerId);
+  render();
+  toast('일정을 수정했습니다' + (sh.shifted ? ' (주말이라 월요일로 이월)' : ''));
+}
+
+/* ════════════════════════════════════════════════════
+   9. 모달 폼 : 고객 수정 · 일정 추가/수정
+   ════════════════════════════════════════════════════ */
+function fieldHTML(label, inner, hint){
+  const m = /id="([^"]+)"/.exec(inner);
+  const forAttr = m ? ' for="' + m[1] + '"' : '';
+  return '<div class="field"><label' + forAttr + '>' + label + '</label>' + inner + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>';
+}
+function carrierSelect(id, value){
+  return '<select id="' + id + '">' + Object.keys(CARRIERS).map(function(k){
+    return '<option value="' + k + '"' + (k === value ? ' selected' : '') + '>' + CARRIERS[k].label + '</option>';
+  }).join('') + '</select>';
+}
+function planSelect(id, value){
+  const cur = normPlanType(value);
+  return '<select id="' + id + '">' + Object.keys(PLANS).map(function(k){
+    return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + PLANS[k] + '</option>';
+  }).join('') + '</select>';
+}
+function openKindSelect(id, value){
+  const cur = normOpenKind(value);
+  return '<select id="' + id + '">' + OPEN_KIND_ORDER.map(function(k){
+    return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>'
+      + (k === '' ? '미선택' : OPEN_KINDS[k].label) + '</option>';
+  }).join('') + '</select>';
+}
+function bundleSelect(id, value){
+  const cur = normBundleType(value);
+  return '<select id="' + id + '">' + BUNDLE_ORDER.map(function(k){
+    return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + BUNDLES[k].label + '</option>';
+  }).join('') + '</select>';
+}
+function typeSelect(id, value){
+  return '<select id="' + id + '">' + TASK_ORDER.map(function(k){
+    return '<option value="' + k + '"' + (k === value ? ' selected' : '') + '>' + TASK_TYPES[k].label + '</option>';
+  }).join('') + '</select>';
+}
+
+function openTaskRowHTML(t){
+  const ty = (t && t.type) || 'addon';
+  const due = t ? (t.originalDate || t.dueDate || todayISO()) : todayISO();
+  const typeOpts = TASK_ORDER.map(function(k){
+    return '<option value="' + k + '"' + (k === ty ? ' selected' : '') + '>' + TASK_TYPES[k].label + '</option>';
+  }).join('');
+  return '<div class="mrow" data-taskid="' + esc(t && t.id ? t.id : '') + '">' +
+    '<div class="mrow__top">' +
+      '<select data-f="type">' + typeOpts + '</select>' +
+      '<input type="date" data-f="due" value="' + esc(due) + '">' +
+      '<button type="button" class="mini mini--danger" data-rowdel title="저장할 때 이 항목을 지웁니다 (한 번 더 누르면 취소)">×</button>' +
+    '</div>' +
+    '<input type="text" data-f="title" maxlength="40" value="' + esc(t ? (t.title || '') : '') + '" placeholder="이름 (예: 벨링모아 A/B 해지)">' +
+    '<div class="mrow__bottom">' +
+      '<input type="text" data-f="amount" inputmode="numeric" value="' + ((t && t.amount) ? esc(String(t.amount)) : '') + '" placeholder="금액 (선택)">' +
+      '<input type="text" data-f="note" maxlength="60" value="' + esc(t ? (t.note || '') : '') + '" placeholder="메모 (선택)">' +
+    '</div>' +
+  '</div>';
+}
+
+function applyTaskRows(cid){
+  const wrap = $('#mTasks');
+  if(!wrap) return;
+  Array.prototype.forEach.call(wrap.querySelectorAll('.mrow'), function(row){
+    const tid = row.getAttribute('data-taskid') || '';
+    const isDel = row.classList.contains('is-del');
+    const val = function(f){
+      const el = row.querySelector('[data-f="' + f + '"]');
+      return el ? String(el.value || '').trim() : '';
+    };
+    if(tid){
+      const t = state.tasks.find(function(x){ return x.id === tid; });
+      if(!t) return;
+      if(isDel){
+        const i = state.tasks.indexOf(t);
+        if(i !== -1) state.tasks.splice(i, 1);
+        pushTrash({ kind:'task', cid: cid, customerName: (custById(cid) || {}).name || '', task: Object.assign({}, t) });
+        return;
+      }
+      const dueRaw = val('due');
+      if(!parseISO(dueRaw)) return;
+      const sh = state.settings.weekendShift ? shiftWeekend(dueRaw) : { date:dueRaw, shifted:false, from:null };
+      t.type = val('type') || t.type;
+      t.title = val('title') || (TASK_TYPES[t.type] || TASK_TYPES.addon).label;
+      t.dueDate = sh.date;
+      t.originalDate = sh.shifted ? dueRaw : null;
+      t.shifted = sh.shifted;
+      t.amount = Number(digitsOf(val('amount'))) || null;
+      t.note = val('note');
+    } else {
+      if(isDel) return;
+      const dueRaw = val('due');
+      if(!parseISO(dueRaw)) return;
+      const type = val('type') || 'addon';
+      const sh = state.settings.weekendShift ? shiftWeekend(dueRaw) : { date:dueRaw, shifted:false, from:null };
+      state.tasks.push({
+        id: uid('t'),
+        customerId: cid,
+        type: type,
+        title: val('title') || (TASK_TYPES[type] || TASK_TYPES.addon).label,
+        dueDate: sh.date,
+        originalDate: sh.shifted ? dueRaw : null,
+        shifted: sh.shifted,
+        amount: Number(digitsOf(val('amount'))) || null,
+        note: val('note'),
+        done: false,
+        doneAt: null,
+        createdAt: new Date().toISOString()
+      });
+    }
+  });
+  persistTasks(cid);
+}
+
+function openEditCustomer(cid){
+  const c = custById(cid);
+  if(!c) return;
+  showModal({
+    title: '고객 정보 수정',
+    size: 'wide',
+    body:
+      '<div class="field-row">' +
+        fieldHTML('고객명', '<input type="text" id="m-name" maxlength="20" value="' + esc(c.name) + '" data-autofocus>') +
+        fieldHTML('연락처', '<input type="tel" id="m-phone" maxlength="20" value="' + esc(c.phone || '') + '">') +
+      '</div>' +
+      '<div class="field-row">' +
+        fieldHTML('통신사', carrierSelect('m-carrier', c.carrier)) +
+        fieldHTML('개통일', '<input type="date" id="m-openDate" value="' + esc(c.openDate) + '">') +
+      '</div>' +
+      '<div class="field-row">' +
+        fieldHTML('개통 유형', planSelect('m-planType', c.planType)) +
+        fieldHTML('가입유형', openKindSelect('m-openKind', c.openKind)) +
+      '</div>' +
+      '<label class="switch" for="m-minor">' +
+        '<input type="checkbox" id="m-minor"' + (c.isMinor ? ' checked' : '') + '>' +
+        '<span class="switch__track" aria-hidden="true"></span>' +
+        '<span class="switch__text"><strong>미성년자 개통(법정대리인 등록)</strong><small>전화·문자 버튼이 법정대리인 번호로 연결됩니다.</small></span>' +
+      '</label>' +
+      '<div class="guardian-fields" id="m-guardianWrap"' + (c.isMinor ? '' : ' hidden') + '>' +
+        '<div class="field-row">' +
+          fieldHTML('법정대리인 성함', '<input type="text" id="m-guardianName" maxlength="20" autocomplete="off" value="' + esc(normGuardianName(c.guardianName)) + '" placeholder="예: 홍길동">') +
+          fieldHTML('법정대리인 연락처', '<input type="tel" id="m-guardianPhone" maxlength="20" inputmode="tel" autocomplete="off" value="' + esc(normGuardianPhone(c.guardianPhone)) + '" placeholder="010-0000-0000">') +
+        '</div>' +
+      '</div>' +
+      fieldHTML('결합 상태', bundleSelect('m-bundleType', c.bundleType)) +
+      fieldHTML('결합 메모 · 대표자 (선택)', '<input type="text" id="m-bundleNote" maxlength="40" autocomplete="off" value="' + esc(normBundleNote(c.bundleNote)) + '" placeholder="예: 참쉬운가족결합 / 대표 홍길동 외 2명">') +
+      fieldHTML('메모', '<textarea id="m-memo" rows="2" maxlength="200">' + esc(c.memo || '') + '</textarea>') +
+      '<div class="mtasks">' +
+        '<div class="mtasks__head">' +
+          '<h4>부가서비스 · 요금제 일정</h4>' +
+          '<button type="button" class="mini" data-addrow>+ 항목 추가</button>' +
+        '</div>' +
+        '<div id="mTasks">' + tasksOf(cid).map(openTaskRowHTML).join('') + '</div>' +
+        '<p class="hint">유형·이름·예정일·금액을 바로 고칠 수 있습니다. 필요 없는 항목은 × 를 누르면 저장할 때 지워집니다(한 번 더 누르면 취소).</p>' +
+      '</div>' +
+      '<div class="modal__note">개통일·통신사를 바꿔도 이미 저장된 일정 날짜는 자동으로 바뀌지 않습니다. 위 일정 목록에서 직접 고치세요.</div>',
+    actions: [
+      { label:'취소', class:'btn--ghost' },
+      { label:'저장', class:'btn--primary', onClick: function(){
+        const name = $('#m-name').value.trim();
+        if(!name){ toast('고객명을 입력해 주세요.'); $('#m-name').focus(); return false; }
+        const phone = $('#m-phone').value.trim();
+        const dg = digitsOf(phone);
+        if(phone && (dg.length < 9 || dg.length > 11)){ toast('연락처를 확인해 주세요 (숫자 9~11자리)'); $('#m-phone').focus(); return false; }
+        const openDate = $('#m-openDate').value;
+        if(!parseISO(openDate)){ toast('개통일을 확인해 주세요.'); return false; }
+        const isMinor = $('#m-minor').checked;
+        const gPhone = $('#m-guardianPhone').value.trim();
+        const gd = digitsOf(gPhone);
+        if(isMinor && !gd){ toast('미성년자 개통은 법정대리인 연락처를 입력해 주세요.'); $('#m-guardianPhone').focus(); return false; }
+        if(isMinor && (gd.length < 9 || gd.length > 11)){ toast('법정대리인 연락처를 확인해 주세요 (숫자 9~11자리)'); $('#m-guardianPhone').focus(); return false; }
+        c.name = name;
+        c.phone = phone;
+        c.carrier = $('#m-carrier').value;
+        c.openDate = openDate;
+        c.planType = normPlanType($('#m-planType').value);
+        c.openKind = normOpenKind($('#m-openKind').value);
+        c.isMinor = isMinor;
+        c.guardianName = isMinor ? normGuardianName($('#m-guardianName').value) : '';
+        c.guardianPhone = isMinor ? normGuardianPhone(gPhone) : '';
+        c.bundleType = normBundleType($('#m-bundleType').value);
+        c.bundleNote = normBundleNote($('#m-bundleNote').value);
+        c.memo = $('#m-memo').value.trim();
+        c.updatedAt = new Date().toISOString();
+        writeJSON(K.cust(c.id), c);
+        applyTaskRows(c.id);
+        touchMeta();
+        render();
+        toast('고객 정보와 일정을 저장했습니다');
+      }}
+    ]
+  });
+  const minorCb = $('#m-minor');
+  if(minorCb){
+    minorCb.addEventListener('change', function(){
+      $('#m-guardianWrap').hidden = !this.checked;
+    });
+  }
+  const mBody = $('#modalBody');
+  if(mBody && !mBody.dataset.rowHandler){
+    mBody.dataset.rowHandler = '1';
+    mBody.addEventListener('click', function(ev){
+      const del = ev.target.closest('[data-rowdel]');
+      if(del){
+        const row = del.closest('.mrow');
+        if(row) row.classList.toggle('is-del');
+        return;
+      }
+      const add = ev.target.closest('[data-addrow]');
+      if(add){
+        const box = $('#mTasks');
+        if(box) box.insertAdjacentHTML('beforeend', openTaskRowHTML(null));
+        return;
+      }
+    });
+  }
+}
+
+function openTaskModal(cid, taskId){
+  const editing = !!taskId;
+  const t = editing ? state.tasks.find(function(x){ return x.id === taskId; }) : null;
+  if(!cid && t) cid = t.customerId;
+  const c = custById(cid);
+  if(!c) return;
+  const due = t ? (t.originalDate || t.dueDate) : todayISO();
+  const type = t ? t.type : 'addon';
+  showModal({
+    title: editing ? '일정 수정' : '일정 추가',
+    size: 'wide',
+    body:
+      fieldHTML('할 일 유형', typeSelect('m-type', type)) +
+      '<div class="field-row">' +
+        fieldHTML('예정일', '<input type="date" id="m-due" value="' + esc(due) + '">') +
+        fieldHTML('금액 (선택)', '<input type="text" id="m-amount" inputmode="numeric" value="' + (t && t.amount ? esc(String(t.amount)) : '') + '" placeholder="0">') +
+      '</div>' +
+      fieldHTML('표시 이름 (선택)', '<input type="text" id="m-title" maxlength="40" value="' + esc(t ? t.title : '') + '" placeholder="비우면 유형 이름으로 표시">') +
+      fieldHTML('메모 (선택)', '<input type="text" id="m-note" maxlength="60" value="' + esc(t ? (t.note || '') : '') + '">') +
+      (state.settings.weekendShift ? '<div class="modal__note">주말 자동 이월이 켜져 있어, 예정일이 토·일이면 월요일로 저장됩니다.</div>' : ''),
+    actions: [
+      { label:'취소', class:'btn--ghost' },
+      { label: editing ? '저장' : '추가', class:'btn--primary', onClick: function(){
+        const dueVal = $('#m-due').value;
+        if(!parseISO(dueVal)){ toast('예정일을 선택해 주세요.'); return false; }
+        const data = {
+          type: $('#m-type').value,
+          dueDate: dueVal,
+          amount: Number(digitsOf($('#m-amount').value)) || null,
+          title: $('#m-title').value.trim(),
+          note: $('#m-note').value.trim()
+        };
+        if(editing){
+          updateTask(taskId, data);
+        } else {
+          const sh = state.settings.weekendShift ? shiftWeekend(dueVal) : { date:dueVal, shifted:false, from:null };
+          state.tasks.push({
+            id: uid('t'),
+            customerId: cid,
+            type: data.type,
+            title: data.title || TASK_TYPES[data.type].label,
+            dueDate: sh.date,
+            originalDate: sh.shifted ? dueVal : null,
+            shifted: sh.shifted,
+            amount: data.amount,
+            note: data.note,
+            done: false,
+            doneAt: null,
+            createdAt: new Date().toISOString()
+          });
+          persistTasks(cid);
+          render();
+          toast('일정을 추가했습니다' + (sh.shifted ? ' (주말이라 월요일로 이월)' : ''));
+        }
+      }}
+    ]
+  });
+}
+
+/* ════════════════════════════════════════════════════
+   10. 샘플 · 초기화 · 백업
+   ════════════════════════════════════════════════════ */
+function insertSamples(){
+  if(state.customers.some(function(c){ return c.sample; })){
+    toast('샘플 데이터가 이미 들어 있습니다.');
+    return;
+  }
+  const today = todayISO();
+  const defs = [
+    { name:'김하늘', phone:'010-0000-0001', carrier:'SKT', planType:'subsidy', openKind:'new', openDate: addDays(today, -31),
+      bundleType:'family', bundleNote:'샘플 · 참쉬운가족결합 / 대표 김하늘 외 2명',
+      memo:'샘플 · 5G 요금제 / 부가서비스 2건 가입' },
+    { name:'이준서', phone:'010-0000-0002', carrier:'KT', planType:'selective', openKind:'mnp', openDate: addDays(today, -5),
+      bundleType:'solo', bundleNote:'',
+      memo:'샘플 · 선납 요금 미수금 있음' },
+    { name:'박서연', phone:'010-0000-0003', carrier:'LGU', planType:'selective12', openKind:'change', openDate: addDays(today, -2),
+      bundleType:'combo', bundleNote:'샘플 · 유무선결합 / 대표 박서연 외 3명',
+      memo:'샘플 · 선택약정 12개월' }
+  ];
+  const now = new Date().toISOString();
+  const made = [];
+
+  defs.forEach(function(d, idx){
+    const id = uid('c');
+    const customer = Object.assign({}, d, { id:id, sample:true, createdAt:now });
+    state.customers.push(customer);
+    addToIndex(id);
+    writeJSON(K.cust(id), customer);
+
+    const raw = [];
+    if(idx === 0){
+      raw.push({ type:'addon', due: addDays(d.openDate, 31), done:false });
+      raw.push({ type:'insurance', due: addDays(d.openDate, 30), done:false, note:'통신사 보험' });
+      raw.push({ type:'plan', due: addMonths(d.openDate, 6), done:false });
+      raw.push({ type:'plan', due: today, done:true, title:'요금제 안내 완료' });
+    } else if(idx === 1){
+      raw.push({ type:'addon', due: addMonths(d.openDate, 1), done:false });
+      raw.push({ type:'plan', due: addMonths(d.openDate, 6), done:false });
+      raw.push({ type:'receivable', due: addDays(today, 3), amount:45000, done:false, note:'선납 요금' });
+    } else {
+      raw.push({ type:'renewal', due: addMonths(d.openDate, 12), done:false, title:'약정 만료 (12개월)' });
+      raw.push({ type:'plan', due: addMonths(d.openDate, 6), done:false });
+      raw.push({ type:'addon', due: addDays(d.openDate, 31), done:false });
+    }
+
+    raw.forEach(function(r){
+      const sh = state.settings.weekendShift ? shiftWeekend(r.due) : { date:r.due, shifted:false, from:null };
+      state.tasks.push({
+        id: uid('t'),
+        customerId: id,
+        type: r.type,
+        title: r.title || TASK_TYPES[r.type].label,
+        dueDate: sh.date,
+        originalDate: sh.shifted ? r.due : null,
+        shifted: sh.shifted,
+        amount: r.amount || null,
+        note: r.note || '',
+        done: !!r.done,
+        doneAt: r.done ? now : null,
+        createdAt: now
+      });
+    });
+    persistTasks(id);
+    made.push(id);
+  });
+
+  render();
+  toast('샘플 고객 3건을 넣었습니다 (가상 데이터)', {
+    label:'목록 보기',
+    onClick: function(){ switchTab('customers'); }
+  });
+}
+
+function clearSamples(){
+  const samples = state.customers.filter(function(c){ return c.sample; });
+  if(!samples.length){ toast('삭제할 샘플이 없습니다.'); return; }
+  confirmModal({
+    title: '샘플 데이터를 지울까요?',
+    message: '샘플 고객 ' + samples.length + '명과 그 일정이 삭제됩니다. 직접 등록한 고객은 그대로 남습니다.',
+    confirmLabel: '샘플 삭제',
+    onConfirm: function(){
+      samples.forEach(function(c){ removeCustomerData(c.id); });
+      state.customers = state.customers.filter(function(c){ return !c.sample; });
+      render();
+      toast('샘플 데이터를 지웠습니다');
+    }
+  });
+}
+
+function removeCustomerData(cid){
+  const c = custById(cid);
+  const custBackup = c ? Object.assign({}, c) : null;
+  const taskBackup = state.tasks.filter(function(t){ return t.customerId === cid; }).map(function(t){ return Object.assign({}, t); });
+  removeKey(K.cust(cid));
+  removeKey(K.tasks(cid));
+  removeFromIndex(cid);
+  state.tasks = state.tasks.filter(function(t){ return t.customerId !== cid; });
+  state.customers = state.customers.filter(function(x){ return x.id !== cid; });
+  state.expanded.delete(cid);
+  return { custBackup: custBackup, taskBackup: taskBackup };
+}
+
+function deleteCustomer(cid){
+  const c = custById(cid);
+  if(!c) return;
+  const count = state.tasks.filter(function(t){ return t.customerId === cid; }).length;
+  confirmModal({
+    title: '고객을 삭제할까요?',
+    message: "'" + esc(c.name) + "' 고객과 일정 " + count + '건을 삭제합니다.',
+    confirmLabel: '고객 삭제',
+    onConfirm: function(){
+      const backup = removeCustomerData(cid);
+      pushTrash({ kind:'customer', cust: backup.custBackup, tasks: backup.taskBackup });
+      render();
+      toast("'" + c.name + "' 고객을 삭제했습니다", {
+        label: '되돌리기',
+        onClick: function(){
+          if(!backup.custBackup) return;
+          state.customers.push(backup.custBackup);
+          addToIndex(cid);
+          writeJSON(K.cust(cid), backup.custBackup);
+          backup.taskBackup.forEach(function(t){ state.tasks.push(t); });
+          persistTasks(cid);
+          render();
+        }
+      });
+    }
+  });
+}
+
+function clearAll(){
+  const custN = state.customers.length;
+  const taskN = state.tasks.length;
+  if(!custN && !taskN){ toast('지울 데이터가 없습니다.'); return; }
+  confirmModal({
+    title: '전체 데이터를 비울까요?',
+    message: '고객 ' + custN + '명과 일정 ' + taskN + '건이 모두 삭제됩니다.',
+    note: '이 작업은 되돌릴 수 없습니다. 필요한 데이터는 먼저 내보내기로 백업해 두세요.',
+    confirmLabel: '모두 삭제',
+    onConfirm: function(){
+      const keys = [];
+      try{
+        for(let i=0; i<localStorage.length; i++){
+          const key = localStorage.key(i);
+          if(key && key.indexOf(NS) === 0 && key !== K.settings && key !== K.trash) keys.push(key);
+        }
+      }catch(e){}
+      keys.forEach(removeKey);
+      state.customers = [];
+      state.tasks = [];
+      state.expanded.clear();
+      state.scope = 'all';
+      state.filter = 'all';
+      state.search = '';
+      state.todoSearch = '';
+      $('#custSearch').value = '';
+      $('#todoSearch').value = '';
+      $('#searchClear').hidden = true;
+      $('#todoSearchClear').hidden = true;
+      render();
+      toast('모든 데이터를 비웠습니다');
+    }
+  });
+}
+
+function exportJSON(){
+  if(!state.customers.length){
+    toast('내보낼 고객이 없습니다. 먼저 고객을 등록해 주세요.');
+    return;
+  }
+  const payload = {
+    app: 'phone-store-crm',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    customers: state.customers.map(function(c){
+      return {
+        id: c.id, name: c.name, phone: c.phone, carrier: c.carrier,
+        openDate: c.openDate, planType: normPlanType(c.planType), memo: c.memo || '',
+        bundleType: normBundleType(c.bundleType), bundleNote: normBundleNote(c.bundleNote),
+        isMinor: !!c.isMinor, guardianName: normGuardianName(c.guardianName), guardianPhone: normGuardianPhone(c.guardianPhone),
+        openKind: normOpenKind(c.openKind),
+        sample: !!c.sample, createdAt: c.createdAt || null
+      };
+    }),
+    tasks: state.tasks.map(function(t){
+      return {
+        id: t.id, customerId: t.customerId, type: t.type, title: t.title,
+        dueDate: t.dueDate, originalDate: t.originalDate || null, shifted: !!t.shifted,
+        amount: t.amount || null, note: t.note || '', done: !!t.done,
+        doneAt: t.doneAt || null, createdAt: t.createdAt || null
+      };
+    })
+  };
+  const text = JSON.stringify(payload, null, 2);
+  try{ window.__crmBackupText = text; }catch(e){}
+  try{
+    const blob = new Blob([text], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '휴대폰-매장-고객관리-백업-' + todayISO() + '.json';
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    if(!window.__crmNativeExport){ a.click(); }
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+    toast('백업 파일을 만들었습니다 (고객 ' + payload.customers.length + '명)');
+  }catch(e){
+    toast('백업 파일을 만들지 못했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+  }
+}
+
+function normalizeImport(raw){
+  if(!raw || typeof raw !== 'object' || !Array.isArray(raw.customers)) throw new Error('고객 목록이 없는 파일입니다.');
+  const customers = [], tasks = [];
+  const ids = new Set();
+  raw.customers.forEach(function(c){
+    if(!c || typeof c !== 'object') return;
+    const name = String(c.name || '').trim().slice(0, 20);
+    if(!name) return;
+    let id = String(c.id || '').slice(0, 60);
+    if(!id || ids.has(id)) id = uid('c');
+    ids.add(id);
+    const carrier = CARRIERS[c.carrier] ? c.carrier : 'SKT';
+    const planType = normPlanType(c.planType);
+    const openDate = parseISO(c.openDate) ? c.openDate : todayISO();
+    customers.push({
+      id:id, name:name, phone:String(c.phone || '').slice(0, 20), carrier:carrier,
+      openDate:openDate, planType:planType, memo:String(c.memo || '').slice(0, 200),
+      bundleType: normBundleType(c.bundleType), bundleNote: normBundleNote(c.bundleNote),
+      isMinor: !!c.isMinor, guardianName: normGuardianName(c.guardianName), guardianPhone: normGuardianPhone(c.guardianPhone),
+      openKind: normOpenKind(c.openKind),
+      sample: !!c.sample, createdAt: c.createdAt || new Date().toISOString()
+    });
+  });
+  const validIds = new Set(customers.map(function(c){ return c.id; }));
+  if(Array.isArray(raw.tasks)){
+    raw.tasks.forEach(function(t){
+      if(!t || typeof t !== 'object') return;
+      const cid = String(t.customerId || '');
+      if(!validIds.has(cid)) return;
+      if(!TASK_TYPES[t.type]) return;
+      if(!parseISO(t.dueDate)) return;
+      tasks.push({
+        id: String(t.id || '') || uid('t'),
+        customerId: cid,
+        type: t.type,
+        title: String(t.title || TASK_TYPES[t.type].label).slice(0, 40),
+        dueDate: t.dueDate,
+        originalDate: parseISO(t.originalDate) ? t.originalDate : null,
+        shifted: !!t.shifted,
+        amount: Number(t.amount) || null,
+        note: String(t.note || '').slice(0, 60),
+        done: !!t.done,
+        doneAt: t.doneAt || null,
+        createdAt: t.createdAt || null
+      });
+    });
+  }
+  return { customers: customers, tasks: tasks, exportedAt: raw.exportedAt || null };
+}
+
+function applyImport(data, mode){
+  if(mode === 'replace'){
+    const keys = [];
+    try{
+      for(let i=0; i<localStorage.length; i++){
+        const key = localStorage.key(i);
+        if(key && key.indexOf(NS) === 0 && key !== K.settings && key !== K.trash) keys.push(key);
+      }
+    }catch(e){}
+    keys.forEach(removeKey);
+    state.customers = [];
+    state.tasks = [];
+    state.expanded.clear();
+  }
+  let added = 0, skipped = 0;
+  const existing = new Set(state.customers.map(function(c){ return c.id; }));
+  const samplesFlag = state.customers.some(function(c){ return c.sample; });
+  data.customers.forEach(function(c){
+    if(existing.has(c.id)){ skipped++; return; }
+    if(c.sample && samplesFlag){ skipped++; return; }
+    state.customers.push(c);
+    addToIndex(c.id);
+    writeJSON(K.cust(c.id), c);
+    existing.add(c.id);
+    added++;
+  });
+  let taskAdded = 0;
+  data.tasks.forEach(function(t){
+    if(!existing.has(t.customerId)) return;
+    const dup = state.tasks.some(function(x){ return x.id === t.id; });
+    if(dup) return;
+    state.tasks.push(t);
+    taskAdded++;
+  });
+  const touched = {};
+  state.tasks.forEach(function(t){ touched[t.customerId] = true; });
+  Object.keys(touched).forEach(persistTasks);
+  render();
+  return { added: added, skipped: skipped, taskAdded: taskAdded };
+}
+
+function onImportFile(file){
+  if(!file) return;
+  if(file.size > 4 * 1024 * 1024){ toast('파일이 너무 큽니다(4MB 이하).'); return; }
+  const reader = new FileReader();
+  reader.onload = function(){
+    let data;
+    try{
+      data = normalizeImport(JSON.parse(String(reader.result)));
+    }catch(e){
+      showModal({
+        title: '가져오지 못했습니다',
+        body: '<p>' + esc(e && e.message ? e.message : '파일을 읽을 수 없습니다.') + '</p><p>이 앱에서 내보낸 JSON 백업 파일인지 확인해 주세요.</p>',
+        actions: [{ label:'확인', class:'btn--primary' }]
+      });
+      return;
+    }
+    if(!data.customers.length){
+      toast('가져올 고객이 없습니다. 파일을 확인해 주세요.');
+      return;
+    }
+    const sampleN = data.customers.filter(function(c){ return c.sample; }).length;
+    showModal({
+      title: '백업 파일 확인',
+      body: '<p>파일에서 고객 <b>' + data.customers.length + '명</b>, 일정 <b>' + data.tasks.length + '건</b>을 찾았습니다.' +
+        (sampleN ? ' (샘플 ' + sampleN + '명 포함)' : '') + '</p>' +
+        '<p>지금 이 기기에 고객 ' + state.customers.length + '명이 있습니다. 어떻게 불러올까요?</p>' +
+        '<ul class="modal__list">' +
+          '<li><span>추가로 합치기</span><b>기존 유지 + 새 고객</b></li>' +
+          '<li><span>전부 바꾸기</span><b>기존 삭제 + 파일 내용</b></li>' +
+        '</ul>' +
+        '<div class="modal__note">같은 고객 ID는 중복으로 넣지 않습니다. 전부 바꾸면 지금 데이터는 사라집니다.</div>',
+      actions: [
+        { label:'취소', class:'btn--ghost' },
+        { label:'추가로 합치기', class:'btn--primary', onClick: function(){
+          const r = applyImport(data, 'merge');
+          toast('고객 ' + r.added + '명, 일정 ' + r.taskAdded + '건을 가져왔습니다' + (r.skipped ? ' (중복 ' + r.skipped + '명 제외)' : ''));
+        }},
+        { label:'전부 바꾸기', class:'btn--danger', onClick: function(){
+          const backupN = state.customers.length;
+          const r = applyImport(data, 'replace');
+          toast('기존 ' + backupN + '명을 지우고 고객 ' + r.added + '명을 불러왔습니다', { duration: 5000 });
+        }}
+      ]
+    });
+  };
+  reader.onerror = function(){ toast('파일을 읽지 못했습니다.'); };
+  reader.readAsText(file);
+}
+
+/* ════════════════════════════════════════════════════
+   11. 이벤트
+   ════════════════════════════════════════════════════ */
+document.addEventListener('click', function(ev){
+  const el = ev.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.dataset.action;
+  const cid = el.dataset.customer;
+  const tid = el.dataset.task;
+
+  switch(action){
+    case 'tab': switchTab(el.dataset.tab); break;
+    case 'scope':
+      state.scope = el.dataset.scope;
+      renderStats();
+      renderTasks();
+      break;
+    case 'filter':
+      state.filter = el.dataset.filter;
+      state.scope = 'all';
+      renderStats();
+      renderFilters();
+      renderTasks();
+      break;
+    case 'toggle-done-list':
+      state.showDone = !state.showDone;
+      renderTasks();
+      break;
+    case 'goto-new': switchTab('new'); break;
+    case 'goto-customers': switchTab('customers'); break;
+    case 'toggle-done': toggleTask(tid); break;
+    case 'open-customer': openCustomer(cid); break;
+    case 'toggle-cust':
+      if(state.expanded.has(cid)) state.expanded.delete(cid);
+      else state.expanded.add(cid);
+      renderCustomers();
+      break;
+    case 'add-task': openTaskModal(cid, null); break;
+    case 'edit-task': openTaskModal(cid, tid); break;
+    case 'del-task': deleteTask(tid); break;
+    case 'edit-customer': openEditCustomer(cid); break;
+    case 'del-customer': deleteCustomer(cid); break;
+    case 'trash-restore': restoreTrash(el.dataset.trash); break;
+    case 'load-samples': insertSamples(); break;
+    case 'clear-samples': clearSamples(); break;
+    case 'clear-all': clearAll(); break;
+    case 'export': exportJSON(); break;
+    case 'import':
+      $('#importFile').value = '';
+      $('#importFile').click();
+      break;
+    case 'modal-close': closeModal(); break;
+    case 'clear-search':
+      state.search = '';
+      $('#custSearch').value = '';
+      $('#searchClear').hidden = true;
+      renderCustomers();
+      break;
+    case 'clear-todo-search':
+      state.todoSearch = '';
+      $('#todoSearch').value = '';
+      $('#todoSearchClear').hidden = true;
+      renderTasks();
+      break;
+    case 'goto-cust-search':
+      state.search = state.todoSearch;
+      $('#custSearch').value = state.search;
+      $('#searchClear').hidden = !state.search;
+      switchTab('customers');
+      break;
+    case 'date-today':
+      $('#f-openDate').value = todayISO();
+      updatePreview();
+      break;
+    case 'date-yesterday':
+      $('#f-openDate').value = addDays(todayISO(), -1);
+      updatePreview();
+      break;
+    case 'date-lastmonth':
+      $('#f-openDate').value = addMonths(todayISO(), -1);
+      updatePreview();
+      break;
+    case 'toggle-mask': toggleMask(); break;
+    case 'font-up': setFontScale((Number(state.settings.fontScale) || 0) + 1); break;
+    case 'font-down': setFontScale((Number(state.settings.fontScale) || 0) - 1); break;
+    case 'preset-toggle': togglePreset(el.dataset.preset); break;
+  }
+});
+
+$('#newForm').addEventListener('submit', onSubmit);
+$('#newForm').addEventListener('input', function(e){
+  if(e.target && e.target.id === 'sd-recv-amount'){
+    const n = Number(digitsOf(e.target.value)) || 0;
+    e.target.value = n ? n.toLocaleString('ko-KR') : '';
+  }
+  updatePreview();
+});
+$('#newForm').addEventListener('change', function(e){
+  if(e.target && e.target.name === 'carrier') lastSel18Eligible = null;
+  if(e.target && e.target.name === 'planType') lastSel18Eligible = null;
+  updatePreview();
+});
+
+$('#sd-weekend').addEventListener('change', function(){
+  state.settings.weekendShift = this.checked;
+  writeJSON(K.settings, state.settings);
+  updatePreview();
+  toast(this.checked ? '주말 자동 이월을 켰습니다. 새로 계산되는 일정에 적용됩니다.' : '주말 자동 이월을 껐습니다.');
+});
+
+$('#f-phone').addEventListener('blur', function(){
+  if(digitsOf(this.value).length >= 9) this.value = formatPhone(this.value);
+});
+$('#f-guardianPhone').addEventListener('blur', function(){
+  if(digitsOf(this.value).length >= 9) this.value = formatPhone(this.value);
+});
+$('#f-openDate').addEventListener('change', updatePreview);
+
+$('#f-minor').addEventListener('change', function(){
+  const on = this.checked;
+  $('#guardianFields').hidden = !on;
+  if(on) setTimeout(function(){ $('#f-guardianPhone').focus(); }, 30);
+  updatePreview();
+});
+
+$('#sd-insurance').addEventListener('change', function(){
+  const chip = insuranceChipOf(presetListForForm(), false);
+  if(chip){
+    if(this.checked && $('#sd-insurance-mode').value === chip.mode) presetSel.add(chip.key);
+    else presetSel.delete(chip.key);
+  }
+  updatePreview();
+});
+$('#sd-insurance-mode').addEventListener('change', function(){
+  const chip = insuranceChipOf(presetListForForm(), false);
+  if(chip){
+    if($('#sd-insurance').checked && this.value === chip.mode) presetSel.add(chip.key);
+    else presetSel.delete(chip.key);
+  }
+  updatePreview();
+});
+
+$('#custSearch').addEventListener('input', function(){
+  state.search = this.value;
+  $('#searchClear').hidden = !this.value;
+  renderCustomers();
+});
+
+$('#todoSearch').addEventListener('input', function(){
+  state.todoSearch = this.value;
+  $('#todoSearchClear').hidden = !this.value;
+  renderTasks();
+});
+
+$('#importFile').addEventListener('change', function(){
+  const file = this.files && this.files[0];
+  if(file) onImportFile(file);
+  this.value = '';
+});
+
+document.addEventListener('keydown', function(ev){
+  if(ev.key === 'Escape' && !$('#modal').hidden){ closeModal(); return; }
+  const tab = ev.target.closest && ev.target.closest('.tab');
+  if(!tab) return;
+  if(ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+  ev.preventDefault();
+  const tabs = $$('.tab');
+  const i = tabs.indexOf(tab);
+  const next = tabs[(i + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  next.focus();
+  switchTab(next.dataset.tab);
+});
+
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible' && !state.lastDay){
+    state.lastDay = todayISO();
+  } else if(document.visibilityState === 'visible' && state.lastDay !== todayISO()){
+    state.lastDay = todayISO();
+    render();
+  }
+});
+
+/* ════════════════════════════════════════════════════
+   12. 시작
+   ════════════════════════════════════════════════════ */
+function init(){
+  loadState();
+  state.lastDay = todayISO();
+  $('#f-openDate').value = todayISO();
+  $('#sd-recv-date').value = todayISO();
+  $('#sd-weekend').checked = !!state.settings.weekendShift;
+  applyFontScale();
+  syncMaskBtn();
+  let savedTab = 'todo';
+  try{ savedTab = sessionStorage.getItem(NS + '.tab') || 'todo'; }catch(e){}
+  render();
+  switchTab(savedTab === 'new' || savedTab === 'customers' ? savedTab : 'todo');
+  syncSel18();
+  updatePreview();
+}
+
+// 테스트용 날짜 유틸 (화면에는 영향 없음)
+window.__crmDebug = {
+  addDays: addDays, addMonths: addMonths, shiftWeekend: shiftWeekend,
+  diffDays: diffDays, parseISO: parseISO, todayISO: todayISO,
+  state: state, buildScheduleDrafts: buildScheduleDrafts, readScheduleOptions: readScheduleOptions,
+  BUNDLES: BUNDLES, normBundleType: normBundleType, normBundleNote: normBundleNote,
+  maskPhone: maskPhone, contactOf: contactOf, PRESETS: PRESETS, presetsFor: presetsFor,
+  applyFontScale: applyFontScale, setFontScale: setFontScale,
+  OPEN_KINDS: OPEN_KINDS, normOpenKind: normOpenKind, normPlanType: normPlanType, planLabel: planLabel,
+  /* 앱 브리지(native-bridge.js)가 쓰는 연결고리 — 웹 화면 동작은 그대로 */
+  openCustomer: openCustomer, switchTab: switchTab, onImportFile: onImportFile,
+  exportJSON: exportJSON, closeModal: closeModal, TASK_TYPES: TASK_TYPES, PLANS: PLANS, CARRIERS: CARRIERS
+};
+
+init();
+})();
+</script>
+<script src="native-bridge.js"></script>
+</body>
+</html>

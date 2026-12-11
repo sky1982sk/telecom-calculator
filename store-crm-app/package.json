@@ -1,0 +1,29 @@
+{
+  "name": "store-crm-app",
+  "version": "1.0.0",
+  "androidVersionCode": 1,
+  "private": true,
+  "description": "휴대폰 매장 고객관리 — 전국 판매점 사장님용 사후관리 안드로이드 앱 (Capacitor)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync:web": "python3 scripts/sync-web.py",
+    "add:android": "cap add android",
+    "sync": "cap sync android",
+    "assets": "capacitor-assets generate --android",
+    "open:android": "cap open android",
+    "build:debug": "cd android && ./gradlew assembleDebug",
+    "build:release": "cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "appId": "com.ajtelecom.storecrm",
+  "appName": "휴대폰 매장 고객관리",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f4f6fb",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
