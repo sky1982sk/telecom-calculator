@@ -31,7 +31,7 @@ paid-service-guard-app/
     make-assets.py     아이콘·스플래시·스토어 이미지 생성
     android/*.java     네이티브(플러그인·알림 서비스·저장소·알림·주간 알람)
   tests/
-    qa_app.py          Chromium 자동 점검 65항목 + 스토어 스크린샷
+    qa_app.py          Chromium 자동 점검 71항목 + 스토어 스크린샷
     qa_native_logic.py 컴파일된 자바의 알림 판별 함수 실행 점검
   store/               STORE_LISTING.md · 아이콘 512 · 프로모션 그래픽 · 스크린샷
   ci/                  GitHub Actions 워크플로(워크플로 권한이 열리면 .github/workflows 로 이동)
@@ -66,8 +66,9 @@ LD_LIBRARY_PATH=/workspace/.tmp/sysroot/usr/lib/x86_64-linux-gnu python3 tests/q
 python3 tests/qa_native_logic.py
 ```
 
-- 웹 점검 65항목: 평상시 화면·권한 안내·시연 3종·경보 화면·통신사 전화·보호자 문자/복사·
-  정상 등록·뒤로 가기(닫기/종료)·설정 저장·감시 끄기·내역 지우기·추천 앱·320px 넘침·콘솔 오류.
+- 웹 점검 71항목: 평상시 화면·권한 안내(접근/알림 표시)·시연 3종·경보 화면·통신사 전화·
+  보호자 문자/복사·정상 등록·뒤로 가기(닫기/종료)·설정 저장·감시 끄기·내역 지우기·
+  앱을 열 때 새 감지 자동 경보·추천 앱·320px 넘침·콘솔 오류.
 - 네이티브 로직 점검: 컴파일된 `PaidNotificationListener.matchKeyword` / `DetectionStore.pickName`
   /`signature` 를 android.jar 클래스패스에서 실제 실행해 감지·비감지 18개 경우를 확인.
 - 실기기에서만 확인 가능한 것: 알림 접근 권한 켜는 흐름, 실제 문자·카톡 감지, 알림 소리/진동,

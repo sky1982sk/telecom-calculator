@@ -278,6 +278,28 @@ def main() -> int:
         ck(page.eval_on_selector_all("#histList .hrow", "els => els.length") == 0, "전체 지우기")
         ck(page.is_visible("#histEmpty"), "내역 없음 안내")
 
+        # ── 9-1. 앱을 열 때 새 감지가 있으면 경보가 바로 뜨는지 ──
+        page.evaluate(
+            """(d) => {
+                localStorage.setItem('psg_mock_detections', JSON.stringify([d]));
+                localStorage.removeItem('psg_last_seen_detection');
+            }""",
+            {
+                "id": "mock-new-1", "ts": 0, "pkg": "com.android.mms", "app": "문자",
+                "title": "[Web발신]", "text": "OO안심 서비스 가입완료 / 월 5,500원 정기결제",
+                "keyword": "가입완료", "amount": "5500", "period": "월",
+                "name": "OO안심 서비스", "sig": "com.android.mms|oo안심서비스",
+                "test": False, "status": "pending",
+            },
+        )
+        page.evaluate("() => { const d = JSON.parse(localStorage.getItem('psg_mock_detections')); d[0].ts = Date.now(); localStorage.setItem('psg_mock_detections', JSON.stringify(d)); }")
+        page.reload()
+        page.wait_for_timeout(900)
+        ck(alert_open(page), "앱을 열 때 새 감지 → 경보 자동 표시")
+        ck("월 5,500원" in page.inner_text("#sumFee"), "자동 경보 금액", page.inner_text("#sumFee"))
+        page.evaluate("() => window.__pgBack()")
+        page.wait_for_timeout(320)
+
         # ── 10. 추천 앱 영역 ────────────────────────────────────
         page.locator("#promoCard").scroll_into_view_if_needed()
         settle(page)
