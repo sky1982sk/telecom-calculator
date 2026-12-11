@@ -10,7 +10,10 @@
      readContacts()                 → { contacts: [{name, number, norm}] }
      addContacts({contacts:[...]})  → { added, skipped, failed }
      shareBackup({filename, content, mimeType, subject, text})
+     shareText({text, subject})     안심 소식을 공유 시트(카톡 등)로 보내기
      getItem({key}) / setItem({key, value}) / removeItem({key})
+     getWeeklyState() / setWeeklyCheck({enabled}) / requestNotificationPermission()
+     openNotificationSettings() / takePendingAction()
    ========================================================================== */
 (function () {
   'use strict';
@@ -32,6 +35,6 @@
   window.ContactVaultNative = plugin;
   window.ContactVaultBridge = {
     available: !!plugin,
-    version: '1.0.1'
+    version: '1.0.2'
   };
 })();

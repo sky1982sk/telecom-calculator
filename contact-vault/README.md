@@ -1,22 +1,37 @@
 # 어르신 연락처 안전금고 — 안드로이드 앱 (Capacitor)
 
 어르신이 실수로 휴대폰 주소록의 연락처를 지워도 되살릴 수 있게 하는 아주 단순한 앱입니다.
-화면은 큰 글씨·큰 버튼 4개가 전부입니다.
+화면은 큰 글씨와 큰 버튼, 그리고 매주 일요일 오전 10시 안전 점검 알림이 전부입니다.
 
 - 앱 ID(패키지명): `com.ajtelecom.contactvault`
 - 앱 이름: `어르신 연락처 안전금고`
+- 버전: `1.0.2` (versionCode 3)
+
 - 웹 자산: `www/` (외부 CDN 없음 → 오프라인 동작)
 - 네이티브: Capacitor 8 + 직접 작성한 주소록 플러그인 + `@capacitor-community/admob` 8(하단 배너 1개)
 - 시안: `mini-apps/senior-contact-vault/index.html` (미니앱으로 먼저 보여 준 화면)
 
-## 화면의 4개 버튼
+## 화면의 버튼
 
 | 버튼 | 하는 일 | 안드로이드 |
 | --- | --- | --- |
-| 🔒 내 연락처 금고에 저장하기 | 폰 주소록을 읽어 **금고에 추가만** 한다(금고에 있는 것은 절대 지우지 않음). 새로 생긴 연락처가 있으면 “새로 생긴 연락처 N명이 있어요, 금고에 넣을까요?”라고 먼저 묻는다. 저장 시각·보관 인원을 크게 표시 | `READ_CONTACTS` |
-| 🔄 지워진 연락처 다시 불러오기 | 금고와 폰 주소록을 비교해 폰에서 사라진 것만 찾아 “지워진 N명 찾았어요” → 버튼 한 번으로 그 N명만 주소록에 다시 넣는다(전화번호 기준이라 중복 생성 없음) | `WRITE_CONTACTS` |
+| 🩺 점검하기 (주간 안전 점검 카드) | 폰 주소록과 금고를 비교해 약 2초 뒤 결과를 크게 보여 준다. **전화번호 N개, 잘 있어요 / 이번 주 새로 저장된 번호 M개 / 지워진 번호 K개**. K가 0이면 초록 **안전해요**, 1개 이상이면 빨강 **확인이 필요해요** + 선택한 번호만 [지금 바로 되살리기] | `READ_CONTACTS` |
+| 💬 자녀에게 안심 소식 보내기 (점검 결과 아래) | “부모님 폰 이번 주 연락처 N개 모두 안전해요!” 한 줄을 공유 시트(카카오톡 등)로 보낸다 | `ACTION_SEND`(text/plain) |
+| 🔒 내 연락처 금고에 저장하기 | 폰 주소록을 읽어 **금고에 추가만** 한다(금고에 있는 것은 절대 지우지 않음). 새로 생긴 연락처가 있으면 “새로 생긴 연락처 N명이 있어요, 금고에 넣을까요?”라고 먼저 묻는다 | `READ_CONTACTS` |
+| 🔄 지워진 연락처 다시 불러오기 | 금고와 폰 주소록을 비교해 폰에서 사라진 것만 찾아 **연락처마다 체크박스**로 보여 준다(기본 전체 선택). 체크한 번호만 폰에 다시 넣는다(전화번호 기준이라 중복 생성 없음). “내가 지운 번호예요 · 금고에서 빼기” 는 확인 한 번 뒤 **금고에서도 삭제**해, 다음 점검부터 지워진 번호로 잡히지 않는다 | `WRITE_CONTACTS` |
 | 💬 금고 파일 카카오톡으로 보내기 | `.txt`(이름 \| 번호) 또는 `.vcf` 백업 파일을 만들어 안드로이드 공유 시트로 넘긴다 | FileProvider + `ACTION_SEND` |
 | 📂 금고 파일에서 불러오기 | 파일 선택 화면(SAF)에서 `.txt`/`.vcf`를 골라 읽어 금고에 병합하고, 폰에 없는 번호만 채운다 | `<input type=file>` → WebView 파일 선택 |
+
+## 매주 일요일 오전 10시 안전 점검 알림
+
+- `WeeklyCheckScheduler` 가 `AlarmManager.setAndAllowWhileIdle` 로 다음 일요일 10:00 알람을 예약한다
+  (정확한 알람 권한 `SCHEDULE_EXACT_ALARM` 을 쓰지 않아 '알람 및 리마인더' 권한을 따로 켜지 않아도 된다. 대신 몇 분 늦게 울릴 수 있다).
+- 알람이 울리면 `WeeklyCheckReceiver` → `VaultNotifier` 가 “이번 주 연락처 안전 점검할까요?” 알림을 띄우고 다음 주를 다시 예약한다.
+- 휴대폰을 껐다 켜거나 앱이 업데이트되면 `BootReceiver`(`BOOT_COMPLETED`·`MY_PACKAGE_REPLACED`)가 다시 예약한다.
+- 알림을 누르면 `MainActivity` 가 `cv_action=weekly_check` 를 읽어 웹 화면 `window.__cvCheckPending()` 을 부르고, 곧바로 점검 화면이 열린다(앱이 이미 떠 있으면 `onNewIntent`, 다른 앱에 있다 돌아오면 `resume` 이벤트).
+- 알림 표시 권한(Android 13+)은 첫 저장/점검 때 한 번만 묻고, 거절하면 설정 시트에 “폰에서 알림이 꺼져 있어요 · 알림 켜기”가 나타난다. 첫 실행에 갑자기 묻지 않는다.
+- 설정에서 켜고 끌 수 있다(기본 켜짐). 끄면 알람을 취소하고 메인 카드에 “알림 꺼짐”으로 표시한다.
+
 
 - **비밀번호는 선택 사항**입니다. 기본은 꺼져 있고, ⚙ 설정에서 4자리를 정할 때만 앱을 열 때 물어봅니다.
   비밀번호를 켜면 백업 파일도 같은 비밀번호로 잠깁니다(AES-256-GCM, PBKDF2-SHA256 120,000회). 잠긴 파일은 `AJCV1:` 로 시작합니다.
@@ -27,17 +42,23 @@
 ```
 contact-vault/
 ├─ www/
-│  ├─ index.html            화면 전체(4개 버튼 · 잠금 화면 · 설정 · 확인 모달)
+│  ├─ index.html            화면 전체(점검 카드·점검 화면·버튼·잠금 화면·설정·확인 모달)
 │  ├─ bridge.js             네이티브 플러그인 ContactVault 연결(웹에선 미리보기 모드)
 │  ├─ admob.js              AdMob 배너 브리지(웹에선 아무 것도 안 함)
 │  └─ privacy-policy.html   개인정보처리방침 사본(sync-privacy.py 가 만든다)
 ├─ scripts/
-│  ├─ android/ContactVaultPlugin.java   주소록 읽기·쓰기, 백업 공유, 자료 보관(네이티브 원본)
-│  ├─ patch-android.py      cap add 이후 권한·FileProvider·플러그인·AdMob·버전·서명 주입
+│  ├─ android/ContactVaultPlugin.java  주소록 읽기·쓰기, 백업/글 공유, 자료 보관, 주간 설정·알림 권한
+│  ├─ android/VaultPrefs.java          알람·수신기가 읽는 설정(주간 점검 켜짐)
+│  ├─ android/WeeklyCheckScheduler.java 매주 일요일 오전 10시 알람 예약
+│  ├─ android/WeeklyCheckReceiver.java  알람이 울리면 알림 표시 + 다음 주 예약
+│  ├─ android/VaultNotifier.java        “이번 주 연락처 안전 점검할까요?” 알림
+│  ├─ android/BootReceiver.java         재부팅·앱 업데이트 후 알람 재예약
+│  ├─ android/MainActivity.java         뒤로가기 처리 + 알림 진입(cv_action)
+│  ├─ patch-android.py      cap add 이후 권한·FileProvider·receiver·플러그인·AdMob·버전·서명 주입
 │  ├─ sync-privacy.py       ..(저장소 루트)/privacy-contact-vault.html → www/
 │  └─ make-assets.py        아이콘·스플래시·스토어 이미지 생성(Pillow)
 ├─ assets/  store/          아이콘 원본 · Play Console 이미지
-├─ tests/qa_app.py          화면 동작 점검(Playwright, 45개 항목) + 스토어 스크린샷
+├─ tests/qa_app.py          화면 동작 점검(Playwright, 96개 항목) + 스토어 스크린샷
 ├─ capacitor.config.json
 └─ package.json
 ```
@@ -60,7 +81,7 @@ mkdir -p .github/workflows && git mv contact-vault/ci/build-contact-vault.yml .g
 
 1. Node 22 · JDK 21, `npm install`
 2. 개인정보처리방침 복사 → `npx cap add android`(없을 때) → `npx cap sync android`
-3. `python3 scripts/patch-android.py` — 권한 2개, FileProvider, 플러그인 Java, AdMob 앱 ID, versionCode/Name, 서명
+3. `python3 scripts/patch-android.py` — 권한 4개, FileProvider, 주간 점검 receiver 2개, 플러그인 Java, AdMob 앱 ID, versionCode/Name, 서명
 4. `npx @capacitor/assets generate --android` 로 아이콘·스플래시 생성
 5. `./gradlew assembleDebug` (APK) · `./gradlew bundleRelease` (AAB)
 6. 아티팩트 `contact-vault-apk`, `contact-vault-aab` 업로드
@@ -81,6 +102,10 @@ gh run download <run-id> -R sky1982sk/telecom-calculator -n contact-vault-apk
 - 카카오톡에서 `.txt`·`.vcf` 파일이 실제로 보내지고 열리는지
 - 카카오톡으로 받은 파일을 ‘금고 파일에서 불러오기’로 골랐을 때 읽히는지
 - 잠긴 백업 파일을 다른 폰에서 비밀번호로 여는지
+- **일요일 오전 10시 알림이 실제로 오는지**(Doze 상태에서 몇 분 늦을 수 있음), 알림을 눌렀을 때 점검 화면이 바로 뜨는지
+- **재부팅 뒤에도 알람이 살아 있는지**(`adb shell dumpsys alarm | grep ajtelecom`)
+- 알림 권한을 거절했을 때 설정 시트의 “알림 켜기”가 폰 설정 화면을 여는지
+- 안심 소식이 카카오톡 공유 시트로 전달되는지
 
 ## 빌드 (이 작업 환경에서 직접 — Actions 권한이 없을 때 쓴 방법)
 
@@ -100,8 +125,9 @@ cd android && ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon 
 
 > 메모리를 4GB 정도만 쓰는 환경에서는 기본 Gradle 힙으로 `bundleRelease` 가
 > “Gradle build daemon disappeared”로 죽습니다. `android/gradle.properties` 의
-> `org.gradle.jvmargs` 를 `-Xmx1024m -Xss512k -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC` 로 낮추고
-> `--max-workers=1`, `MALLOC_ARENA_MAX=2` 로 돌리면 됩니다.
+> `org.gradle.jvmargs` 를 `-Xmx1280m -Xss512k -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC` 로 두고,
+> `assembleRelease` 와 `bundleRelease` 를 **한 번에 묶지 말고 따로** 돌리며
+> `--max-workers=1`, `MALLOC_ARENA_MAX=2` 로 실행하면 됩니다(1.0.2 빌드 때 확인).
 
 ## 버전 올리기
 

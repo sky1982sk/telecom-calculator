@@ -20,6 +20,9 @@
     --kakao-ink:#191919;
     --warn:#b91c1c;
     --warn-soft:#fdecec;
+    --check:#0d6b62;
+    --check-dark:#0a534c;
+    --check-soft:#e2f1ee;
     --shadow:0 4px 16px rgba(20,30,24,.07);
     --ad-h:0px;
     color-scheme:light;
@@ -29,6 +32,7 @@
       --bg:#141715;--card:#1d221f;--ink:#f2f4f2;--muted:#a6b0aa;--line:#2d3530;
       --vault:#228b57;--vault-dark:#196a41;--vault-soft:#163022;
       --restore:#3b82f6;--restore-soft:#17263d;--warn:#ef4444;--warn-soft:#351919;
+      --check:#2bb3a3;--check-dark:#1e8e80;--check-soft:#12312d;
       --shadow:0 6px 20px rgba(0,0,0,.35);color-scheme:dark;
     }
   }
@@ -183,6 +187,66 @@
   .keypad button.ghost{border:none;background:transparent;font-size:16px;color:var(--muted)}
   .lock__skip{margin-top:18px;border:none;background:none;color:var(--muted);font-size:14.5px;text-decoration:underline;cursor:pointer;font-family:inherit}
   .pin-error{color:var(--warn);font-size:15px;font-weight:800;margin-top:6px;min-height:20px}
+
+  /* ── 주간 안전 점검 카드 ───────────────── */
+  .check-card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+  .check-card__top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .check-card__title{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .check-card__sub{margin:3px 0 0;font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.35}
+  .check-card__pill{flex:0 0 auto;background:var(--check-soft);color:var(--check);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+  .check-card__pill.is-off{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+  .btn-check{background:var(--check);color:#fff}
+  .btn-check .big-btn__icon{background:rgba(255,255,255,.18)}
+
+  /* ── 주간 점검 화면 ───────────────────── */
+  .check{position:fixed;inset:0;background:var(--bg);z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;
+    padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+  .check__inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .check__head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .check__head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .check__close{width:46px;height:46px;flex:0 0 auto;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:19px;cursor:pointer}
+  .check__close:active{transform:scale(.96)}
+  .scan{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:34px 20px;text-align:center;box-shadow:var(--shadow)}
+  .scan__ring{width:104px;height:104px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
+    font-size:46px;background:var(--check-soft);animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(13,107,98,.25)}50%{transform:scale(1.06);box-shadow:0 0 0 16px rgba(13,107,98,0)}}
+  .scan__title{margin:0;font-size:20.5px;font-weight:800}
+  .scan__sub{margin:8px 0 0;font-size:15.5px;color:var(--muted);font-weight:700;min-height:24px}
+  .scan__bar{margin-top:18px;height:12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+  .scan__bar i{display:block;height:100%;width:0;background:var(--check);transition:width .5s ease}
+  .result{display:flex;flex-direction:column;gap:14px}
+  .verdict{border-radius:24px;padding:26px 18px;text-align:center;color:#fff;background:var(--vault);box-shadow:var(--shadow)}
+  .verdict.is-warn{background:var(--warn)}
+  .verdict__badge{width:76px;height:76px;margin:0 auto 12px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:38px;font-weight:900}
+  .verdict__big{font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+  .verdict__sub{font-size:17.5px;font-weight:700;opacity:.96;margin-top:8px;line-height:1.4}
+  .tally{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:4px 16px;box-shadow:var(--shadow)}
+  .tally-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16.5px;font-weight:700;color:var(--muted)}
+  .tally-row:last-child{border-bottom:none}
+  .tally-row b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:900}
+  .tally-row.is-warn b{color:var(--warn)}
+  .tally-row.is-new b{color:var(--restore)}
+  .miss-box{background:var(--warn-soft);border:1.5px solid rgba(185,28,28,.25);border-radius:20px;padding:14px}
+  .miss-box__title{margin:0 0 4px;font-size:17px;font-weight:800;color:var(--warn)}
+  .miss-box__sub{margin:0 0 10px;font-size:14.5px;color:var(--muted);font-weight:700;line-height:1.45}
+  .pick-list{display:flex;flex-direction:column;gap:8px}
+  .pick-row{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+  .pick-row__main{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .pick-row__main input{width:28px;height:28px;flex:0 0 auto;accent-color:var(--restore);margin:0;cursor:pointer}
+  .pick-row__text{min-width:0}
+  .pick-row__name{display:block;font-size:17px;font-weight:800;word-break:break-all;line-height:1.3}
+  .pick-row__num{display:block;font-size:14.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}
+  .pick-row.is-out{opacity:.5}
+  .pick-del{margin-top:8px;width:100%;border:1px dashed rgba(185,28,28,.5);background:transparent;color:var(--warn);border-radius:11px;padding:9px 10px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.3}
+  .pick-del:disabled{border-style:solid;border-color:var(--line);color:var(--muted);cursor:default}
+  .pick-confirm{margin-top:8px;background:var(--warn-soft);border:1px solid rgba(185,28,28,.35);border-radius:12px;padding:10px 10px 10px 12px;font-size:14.5px;font-weight:700;color:var(--warn);line-height:1.4}
+  .pick-confirm div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .pick-confirm button{border:none;border-radius:10px;padding:11px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+  .pick-confirm .y{background:var(--warn);color:#fff}
+  .pick-confirm .n{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .ghost-btn{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+  .ghost-btn:active{transform:scale(.99)}
+  .check__foot{margin:0;text-align:center;font-size:13px;color:var(--muted);line-height:1.5}
 </style>
 </head>
 <body>
@@ -211,6 +275,23 @@
     </div>
     <button type="button" class="gear" id="btnSettings" aria-label="설정">⚙️</button>
   </header>
+
+  <section class="check-card" aria-label="이번 주 안전 점검">
+    <div class="check-card__top">
+      <div>
+        <p class="check-card__title">이번 주 안전 점검</p>
+        <p class="check-card__sub" id="checkWhen">아직 점검한 적이 없어요</p>
+      </div>
+      <span class="check-card__pill" id="checkPill">일요일 오전 10시</span>
+    </div>
+    <button type="button" class="big-btn btn-check" id="btnCheck">
+      <span class="big-btn__icon" aria-hidden="true">🩺</span>
+      <span>
+        <span class="big-btn__title">점검하기</span>
+        <span class="big-btn__desc">1분이면 끝나요. 지워진 번호가 있는지 봐 드려요</span>
+      </span>
+    </button>
+  </section>
 
   <section class="status-card" aria-label="금고 상태">
     <div class="status-top">
@@ -286,6 +367,63 @@
   <div class="ad-slot" id="adSlot" aria-hidden="true"></div>
 </div>
 
+<!-- 주간 안전 점검 화면 -->
+<div class="check" id="checkView" hidden>
+  <div class="check__inner">
+    <div class="check__head">
+      <h2>이번 주 안전 점검</h2>
+      <button type="button" class="check__close" id="checkClose" aria-label="닫기">✕</button>
+    </div>
+
+    <section class="scan" id="checkScan" aria-live="polite">
+      <div class="scan__ring" aria-hidden="true">🔍</div>
+      <p class="scan__title">연락처를 하나하나 확인하고 있어요</p>
+      <p class="scan__sub" id="scanStep">폰 주소록을 읽는 중…</p>
+      <div class="scan__bar"><i id="scanBar"></i></div>
+    </section>
+
+    <section class="result" id="checkResult" hidden>
+      <div class="verdict" id="verdict">
+        <div class="verdict__badge" id="verdictBadge" aria-hidden="true">✓</div>
+        <div class="verdict__big" id="verdictBig">안전해요</div>
+        <div class="verdict__sub" id="verdictSub">전화번호 0개, 모두 잘 있어요</div>
+      </div>
+
+      <div class="tally" aria-label="점검 숫자">
+        <div class="tally-row"><span>잘 있는 번호</span><b id="tallySafe">0개</b></div>
+        <div class="tally-row is-new"><span>이번 주 새로 저장된 번호</span><b id="tallyNew">0개</b></div>
+        <div class="tally-row" id="tallyMissingRow"><span>지워진 번호</span><b id="tallyMissing">0개</b></div>
+      </div>
+
+      <div class="miss-box" id="checkMissBox" hidden>
+        <p class="miss-box__title">지워진 번호를 찾았어요</p>
+        <p class="miss-box__sub">되살릴 번호는 체크해 두세요. 정말 내가 지운 번호는 금고에서 빼면 다음 점검부터 나오지 않아요.</p>
+        <div class="pick-list" id="checkPickList"></div>
+        <div style="margin-top:10px">
+          <button type="button" class="big-btn btn-restore" id="btnCheckRestore">
+            <span class="big-btn__icon" aria-hidden="true">🔄</span>
+            <span>
+              <span class="big-btn__title" id="checkRestoreTitle">지금 바로 되살리기</span>
+              <span class="big-btn__desc">체크한 번호만 폰 주소록에 다시 넣어요</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="big-btn btn-kakao" id="btnSendNews">
+        <span class="big-btn__icon" aria-hidden="true">💬</span>
+        <span>
+          <span class="big-btn__title">자녀에게 안심 소식 보내기</span>
+          <span class="big-btn__desc">카카오톡으로 이번 주 점검 결과를 보내요</span>
+        </span>
+      </button>
+
+      <button type="button" class="ghost-btn" id="checkDone">닫기</button>
+      <p class="check__foot" id="checkFoot"></p>
+    </section>
+  </div>
+</div>
+
 <!-- 확인 모달 -->
 <div class="veil center" id="confirmVeil" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
@@ -315,6 +453,19 @@
 <div class="veil" id="setVeil" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h3 id="setTitle">설정</h3>
+    <div class="sheet-row">
+      <div>
+        매주 일요일 안전 점검 알림
+        <small id="weeklyStateText">일요일 오전 10시에 알려 드려요</small>
+      </div>
+      <button type="button" class="switch on" id="weeklySwitch" aria-label="주간 안전 점검 알림"><i></i></button>
+    </div>
+    <div class="sheet-row" id="weeklyWarn" hidden>
+      <div style="color:var(--warn);font-size:15px">
+        폰에서 알림이 꺼져 있어요<small>설정에서 알림을 허용해야 일요일에 알려 드려요</small>
+      </div>
+      <button type="button" class="mini-btn" id="weeklyFix">알림 켜기</button>
+    </div>
     <div class="sheet-row">
       <div>
         앱 비밀번호 (4자리)
@@ -359,6 +510,7 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="text" id="newsText" hidden readonly aria-hidden="true" tabindex="-1">
 
 <script src="bridge.js"></script>
 <script src="admob.js"></script>
@@ -366,10 +518,13 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.1';
+  var APP_VERSION = '1.0.2';
   var K_VAULT = 'cvault.contacts.v1';
   var K_TIME = 'cvault.lastSaved.v1';
   var K_PIN = 'cvault.pin.v1';
+  var K_WEEKLY = 'cvault.weekly.v1';        /* {enabled:true} 주간 점검 알림 */
+  var K_CHECK_TIME = 'cvault.lastCheck.v1'; /* '12월 14일 오전 10:02 점검' */
+  var K_CHECK_BASE = 'cvault.checkBase.v1'; /* 지난 점검 때 폰에 있던 번호 목록 */
   var LIST_PAGE = 20;
 
   var state = {
@@ -380,7 +535,13 @@
     unlocked: false,
     pinMemory: '',      // 이번 실행 동안만 기억(백업 암호화용)
     showAll: false,
-    phoneRead: false
+    phoneRead: false,
+    weekly: true,       // 주간 점검 알림 켜짐
+    notifOK: true,      // 폰에서 알림이 켜져 있는지(앱 안에서만 확인)
+    lastCheck: '',      // 마지막 점검 시각 글
+    checkBase: null,    // 지난 점검 때 폰 연락처 번호들(null = 아직 없음)
+    lastResult: null,   // 마지막 점검 결과(안심 소식 문구에 씀)
+    checkToken: 0       // 점검 화면을 여러 번 열었을 때 옛 점검이 결과를 덮지 않게
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -569,6 +730,15 @@
     }
 
     renderList(d);
+    refreshCheckCard();
+  }
+
+  /* 주간 점검 카드의 '지난 점검 · …' 과 알림 상태 */
+  function refreshCheckCard() {
+    $('checkWhen').textContent = state.lastCheck ? '지난 점검 · ' + state.lastCheck : '아직 점검한 적이 없어요';
+    var pill = $('checkPill');
+    pill.textContent = state.weekly ? '일요일 오전 10시' : '알림 꺼짐';
+    pill.classList.toggle('is-off', !state.weekly);
   }
 
   function renderList(d) {
@@ -638,6 +808,24 @@
         if (p && p.enabled) state.pin = { enabled: true, salt: p.salt || '', hash: p.hash || '' };
       } catch (e) {}
     }
+
+    var rawWeekly = await storeGet(K_WEEKLY);
+    if (rawWeekly) {
+      try {
+        var w = JSON.parse(rawWeekly);
+        if (w && w.enabled === false) state.weekly = false;
+      } catch (e) {}
+    }
+
+    state.lastCheck = (await storeGet(K_CHECK_TIME)) || '';
+
+    var rawBase = await storeGet(K_CHECK_BASE);
+    if (rawBase) {
+      try {
+        var b = JSON.parse(rawBase);
+        if (Array.isArray(b)) state.checkBase = b;
+      } catch (e) {}
+    }
   }
 
   async function savePinConfig() {
@@ -695,6 +883,7 @@
       busy(false);
       render();
       toast('이미 모든 연락처(' + state.vault.length + '명)가 금고에 안전하게 있어요!');
+      maybeAskNotifications();
       return;
     }
 
@@ -713,6 +902,7 @@
         await persist();
         render();
         toast('새 연락처 ' + d.added.length + '명을 금고에 안전하게 넣었어요!');
+        maybeAskNotifications();
       }
     });
   }
@@ -733,36 +923,13 @@
 
     askConfirm({
       title: '지워진 ' + d.missing.length + '명을 찾았어요',
-      desc: '금고에 보관해 둔 번호예요. 폰 주소록에 다시 넣을까요?',
-      okText: d.missing.length + '명 되살리기',
-      okClass: 'is-ok',
+      desc: '되살릴 번호를 골라 주세요(처음엔 모두 골라져 있어요). 정말 내가 지운 번호는 “내가 지운 번호예요 · 금고에서 빼기”를 누르면 다음 점검부터 나오지 않아요.',
+      picks: true,
       items: d.missing,
-      onOk: async function () {
-        busy(true, '주소록에 다시 넣고 있어요…');
-        var added = 0, skipped = 0, failed = 0;
-        if (native) {
-          try {
-            var res = await native.addContacts(d.missing.map(function (c) {
-              return { name: c.name || '이름 없음', number: prettyNumber(c.number) };
-            }));
-            added = (res && res.added) || 0;
-            skipped = (res && res.skipped) || 0;
-            failed = (res && res.failed) || 0;
-          } catch (e) {
-            busy(false);
-            toast(failText(e), { ms: 4200 });
-            return;
-          }
-        } else {
-          state.phone = state.phone.concat(d.missing);
-          added = d.missing.length;
-        }
-        await readPhone(!failed);
-        busy(false);
-        render();
-        if (failed) toast(added + '명은 되살렸어요. ' + failed + '명은 넣지 못했어요.', { ms: 4200 });
-        else if (skipped) toast(added + '명을 되살렸어요. ' + skipped + '명은 이미 폰에 있었어요.');
-        else toast('지워진 연락처 ' + added + '명을 모두 되살렸어요!');
+      titleFn: function (n) { return '지워진 ' + n + '명을 찾았어요'; },
+      okTextFn: function (n) { return n ? n + '명 되살리기' : '되살릴 번호 없음'; },
+      onOk: async function (selected) {
+        await restoreContacts(selected || [], null);
       }
     });
   }
@@ -990,53 +1157,486 @@
     });
   }
 
+  /* ══════════════════════════════════════════════════════════
+     주간 안전 점검 (매주 일요일 오전 10시 알림 → 점검 화면)
+     ══════════════════════════════════════════════════════════ */
+  var checkPicker = null;      // 점검 화면의 '지워진 번호' 고르기
+  var checkRunning = false;
+  var askedNotifications = false;
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function phoneKeySet() { return new Set(Array.from(mapByNumber(state.phone).keys())); }
+
+  /* 폰·금고를 비교해 이번 점검 숫자를 만든다 */
+  function computeCheck() {
+    var d = diff();
+    var keys = phoneKeySet();
+    var baseSet = state.checkBase ? new Set(state.checkBase) : null;
+    var newCount = 0;
+    if (baseSet) {
+      keys.forEach(function (k) { if (!baseSet.has(k)) newCount++; });
+    } else {
+      newCount = d.added.length;   /* 첫 점검이면 금고에 없던 새 번호 수 */
+    }
+    var vaultCount = state.vault.length;
+    return {
+      missing: d.missing.slice(),
+      added: d.added.slice(),
+      newCount: newCount,
+      vaultCount: vaultCount,
+      safeCount: Math.max(0, vaultCount - d.missing.length)
+    };
+  }
+
+  function paintCheckResult(res) {
+    var warn = res.missing.length > 0;
+    $('verdict').classList.toggle('is-warn', warn);
+    $('verdictBadge').textContent = warn ? '!' : '✓';
+    $('verdictBig').textContent = warn ? '확인이 필요해요' : '안전해요';
+    if (warn) {
+      $('verdictSub').textContent = '지워진 번호 ' + res.missing.length + '개를 찾았어요';
+    } else if (!res.vaultCount) {
+      $('verdictSub').textContent = '금고가 비어 있어요. 먼저 연락처를 저장해 주세요';
+    } else {
+      $('verdictSub').textContent = '전화번호 ' + res.safeCount + '개, 모두 잘 있어요';
+    }
+    $('tallySafe').textContent = res.safeCount + '개';
+    $('tallyNew').textContent = res.newCount + '개';
+    $('tallyMissing').textContent = res.missing.length + '개';
+    $('tallyMissingRow').classList.toggle('is-warn', warn);
+    $('checkMissBox').hidden = !warn;
+    $('checkFoot').textContent = state.lastCheck ? ('점검 시각 · ' + state.lastCheck) : '';
+  }
+
+  function syncCheckRestoreButton() {
+    var n = checkPicker ? checkPicker.selected().length : 0;
+    $('checkRestoreTitle').textContent = n ? '선택한 ' + n + '명 지금 바로 되살리기' : '지금 바로 되살리기';
+    $('btnCheckRestore').disabled = (n === 0);
+  }
+
+  function renderCheckPickList(res) {
+    if (!res.missing.length) {
+      checkPicker = null;
+      $('checkPickList').innerHTML = '';
+      return;
+    }
+    checkPicker = buildPickRows($('checkPickList'), res.missing, {
+      onChange: syncCheckRestoreButton,
+      onRemoved: function () {
+        /* 금고에서 빠진 번호는 이번 점검 결과에서도 사라진다 */
+        var alive = {};
+        state.vault.forEach(function (c) { alive[norm(c.number)] = true; });
+        res.missing = res.missing.filter(function (c) { return alive[norm(c.number)]; });
+        res.vaultCount = state.vault.length;
+        res.safeCount = Math.max(0, res.vaultCount - res.missing.length);
+        state.lastResult = res;
+        paintCheckResult(res);
+        syncCheckRestoreButton();
+      }
+    });
+    syncCheckRestoreButton();
+  }
+
+  /* 2초 남짓 점검하는 모습을 보여 주고 결과를 그린다 */
+  async function openCheck(auto) {
+    var token = ++state.checkToken;
+    $('checkView').hidden = false;
+    $('checkScan').hidden = false;
+    $('checkResult').hidden = true;
+    $('checkPickList').innerHTML = '';
+    checkPicker = null;
+    $('scanBar').style.width = '0%';
+    $('scanStep').textContent = '폰 주소록을 읽는 중…';
+    checkRunning = true;
+
+    var steps = ['폰 주소록을 읽는 중…', '금고와 하나씩 맞춰 보는 중…', '거의 다 됐어요…'];
+    var i = 0;
+    var timer = setInterval(function () {
+      if (token !== state.checkToken) { clearInterval(timer); return; }
+      i = Math.min(i + 1, steps.length - 1);
+      $('scanStep').textContent = steps[i];
+      $('scanBar').style.width = (32 + i * 24) + '%';
+    }, 650);
+
+    var t0 = Date.now();
+    var ok = await readPhone(false);
+    var rest = Math.max(0, 2100 - (Date.now() - t0));
+    if (rest) await sleep(rest);
+    clearInterval(timer);
+    if (token !== state.checkToken) return;   /* 그 사이 닫았다/다시 열었다 */
+
+    if (!ok) {
+      $('checkView').hidden = true;
+      checkRunning = false;
+      return;
+    }
+
+    $('scanBar').style.width = '100%';
+    await sleep(240);
+    if (token !== state.checkToken) return;
+
+    var res = computeCheck();
+    /* 다음 점검의 '새로 저장된 번호'를 셀 수 있게, 이번 폰 연락처를 기준으로 남긴다 */
+    state.checkBase = Array.from(phoneKeySet());
+    state.lastCheck = stampText(new Date()) + ' 점검';
+    state.lastResult = res;
+    await storeSet(K_CHECK_BASE, JSON.stringify(state.checkBase));
+    await storeSet(K_CHECK_TIME, state.lastCheck);
+    if (token !== state.checkToken) return;
+
+    $('checkScan').hidden = true;
+    $('checkResult').hidden = false;
+    paintCheckResult(res);
+    renderCheckPickList(res);
+    render();
+    checkRunning = false;
+
+    /* 알림이 꺼져 있으면 이때 한 번만 여쭤본다 */
+    maybeAskNotifications();
+  }
+
+  function closeCheck() {
+    $('checkView').hidden = true;
+    state.checkToken++;      /* 진행 중이던 점검이 나중에 화면을 덮지 않게 */
+    checkRunning = false;
+  }
+
+  /* ── 지워진 번호 고르기(체크) + '내가 지운 번호예요' ──────── */
+  function buildPickRows(container, items, opts) {
+    opts = opts || {};
+    container.innerHTML = '';
+    var rows = [];
+
+    items.forEach(function (c) {
+      var key = norm(c.number);
+      var row = document.createElement('div');
+      row.className = 'pick-row';
+
+      var label = document.createElement('label');
+      label.className = 'pick-row__main';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = true;
+      cb.className = 'pick-check';
+      cb.setAttribute('aria-label', (c.name || '이름 없음') + ' 되살리기');
+      var text = document.createElement('span');
+      text.className = 'pick-row__text';
+      var nm = document.createElement('span');
+      nm.className = 'pick-row__name';
+      nm.textContent = c.name || '이름 없음';
+      var num = document.createElement('span');
+      num.className = 'pick-row__num';
+      num.textContent = prettyNumber(c.number);
+      text.appendChild(nm);
+      text.appendChild(num);
+      label.appendChild(cb);
+      label.appendChild(text);
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'pick-del';
+      del.textContent = '내가 지운 번호예요 · 금고에서 빼기';
+
+      row.appendChild(label);
+      row.appendChild(del);
+      container.appendChild(row);
+
+      var item = { contact: c, key: key, row: row, cb: cb, del: del, removed: false };
+      rows.push(item);
+
+      cb.addEventListener('change', function () { if (opts.onChange) opts.onChange(); });
+      del.addEventListener('click', function () { askRemoveItem(item); });
+    });
+
+    function askRemoveItem(item) {
+      if (item.removed || item.row.querySelector('.pick-confirm')) return;
+      var box = document.createElement('div');
+      box.className = 'pick-confirm';
+      box.appendChild(document.createTextNode('금고에서 뺄까요? 이 번호는 폰에도 다시 넣지 않고, 다음 점검에도 나오지 않아요.'));
+      var btns = document.createElement('div');
+      var yes = document.createElement('button');
+      yes.type = 'button'; yes.className = 'y'; yes.textContent = '빼기';
+      var no = document.createElement('button');
+      no.type = 'button'; no.className = 'n'; no.textContent = '아니요';
+      btns.appendChild(yes);
+      btns.appendChild(no);
+      box.appendChild(btns);
+      item.row.appendChild(box);
+      no.addEventListener('click', function () { box.remove(); });
+      yes.addEventListener('click', async function () {
+        box.remove();
+        await removeFromVault(item.key);
+        item.removed = true;
+        item.cb.checked = false;
+        item.cb.disabled = true;
+        item.row.classList.add('is-out');
+        item.del.disabled = true;
+        item.del.textContent = '금고에서 뺐어요';
+        toast('금고에서 뺐어요. 다음 점검부터는 나오지 않아요.', { ms: 3800 });
+        if (opts.onChange) opts.onChange();
+        if (opts.onRemoved) opts.onRemoved(item);
+      });
+    }
+
+    return {
+      items: rows,
+      selected: function () {
+        return rows.filter(function (r) { return !r.removed && r.cb.checked; });
+      }
+    };
+  }
+
+  /* 일부러 지운 번호를 금고에서 뺀다 → 다시는 지워진 번호로 잡히지 않는다 */
+  async function removeFromVault(key) {
+    state.vault = state.vault.filter(function (c) { return norm(c.number) !== key; });
+    await persist();
+    render();
+  }
+
+  /* 지워진 연락처를 골라 폰 주소록에 되살린다 */
+  async function restoreContacts(items, onDone) {
+    if (!items || !items.length) return;
+    busy(true, '주소록에 다시 넣고 있어요…');
+    var added = 0, skipped = 0, failed = 0;
+
+    if (native) {
+      try {
+        var res = await native.addContacts(items.map(function (c) {
+          return { name: c.name || '이름 없음', number: prettyNumber(c.number) };
+        }));
+        added = (res && res.added) || 0;
+        skipped = (res && res.skipped) || 0;
+        failed = (res && res.failed) || 0;
+      } catch (e) {
+        busy(false);
+        toast(failText(e), { ms: 4200 });
+        return;
+      }
+    } else {
+      var pM = mapByNumber(state.phone);
+      items.forEach(function (c) {
+        var k = norm(c.number);
+        if (!pM.has(k)) { state.phone.push(c); pM.set(k, c); }
+      });
+      added = items.length;
+    }
+
+    await readPhone(!failed);
+    busy(false);
+    render();
+
+    if (failed) toast(added + '명은 되살렸어요. ' + failed + '명은 넣지 못했어요.', { ms: 4200 });
+    else if (skipped) toast(added + '명을 되살렸어요. ' + skipped + '명은 이미 폰에 있었어요.');
+    else toast('지워진 연락처 ' + added + '명을 되살렸어요!');
+
+    if (onDone) onDone();
+  }
+
+  async function restoreFromCheck() {
+    if (!checkPicker) return;
+    var picked = checkPicker.selected();
+    if (!picked.length) { toast('되살릴 번호를 체크해 주세요.'); return; }
+    var keys = picked.map(function (r) { return r.key; });
+    var items = picked.map(function (r) { return r.contact; });
+    await restoreContacts(items, function () {
+      /* 되살린 번호는 다음 주 '새로 저장된 번호'로 세지 않는다 */
+      if (state.checkBase) {
+        keys.forEach(function (k) { if (state.checkBase.indexOf(k) < 0) state.checkBase.push(k); });
+        storeSet(K_CHECK_BASE, JSON.stringify(state.checkBase));
+      }
+      if (state.lastResult) {
+        var now = phoneKeySet();
+        state.lastResult.missing = state.lastResult.missing.filter(function (c) { return !now.has(norm(c.number)); });
+        state.lastResult.safeCount = Math.max(0, state.lastResult.vaultCount - state.lastResult.missing.length);
+        paintCheckResult(state.lastResult);
+        renderCheckPickList(state.lastResult);
+      }
+    });
+  }
+
+  /* ── 자녀에게 안심 소식 보내기 ─────────────────────────── */
+  function newsText() {
+    var res = state.lastResult;
+    var when = state.lastCheck ? ' (' + state.lastCheck + ')' : '';
+    if (!res) return '부모님 폰 이번 주 연락처 안전 점검을 했어요.' + when;
+    if (res.missing.length) {
+      return '부모님 폰 연락처 ' + res.vaultCount + '개 중 ' + res.missing.length + '개가 지워져서 확인이 필요해요.' + when;
+    }
+    return '부모님 폰 이번 주 연락처 ' + res.safeCount + '개 모두 안전해요!' + when;
+  }
+
+  async function onSendNews() {
+    var text = newsText();
+    $('newsText').value = text;
+    if (native && typeof native.shareText === 'function') {
+      try {
+        await native.shareText({ text: text, subject: '부모님 연락처 안전 점검 소식' });
+        toast('보낼 앱을 고르는 화면이 나옵니다. 카카오톡을 눌러 주세요.', { ms: 3400 });
+        return;
+      } catch (e) { /* 아래 복사로 */ }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('안심 소식 문구를 복사했어요. 카카오톡에 붙여넣어 보내세요.', { ms: 3800 });
+    } catch (e) {
+      toast('미리보기 모드예요. 앱에서는 카카오톡으로 바로 보낼 수 있어요.', { ms: 3600 });
+    }
+  }
+
+  /* ── 주간 점검 알림 켜기/끄기 ───────────────────────────── */
+  function refreshWeeklyUI() {
+    $('weeklySwitch').classList.toggle('on', !!state.weekly);
+    $('weeklyStateText').textContent = state.weekly
+      ? '켜져 있어요 (일요일 오전 10시에 알려 드려요)'
+      : '지금은 꺼져 있어요';
+    $('weeklyWarn').hidden = !(native && state.weekly && !state.notifOK);
+  }
+
+  async function refreshWeeklyFromNative() {
+    if (native && typeof native.getWeeklyState === 'function') {
+      try {
+        var r = await native.getWeeklyState();
+        if (r) {
+          state.weekly = !!r.enabled;
+          state.notifOK = !!r.notificationsEnabled;
+        }
+      } catch (e) {}
+    }
+    refreshWeeklyUI();
+  }
+
+  async function onWeeklyToggle() {
+    var next = !state.weekly;
+    if (native && typeof native.setWeeklyCheck === 'function') {
+      try {
+        var r = await native.setWeeklyCheck({ enabled: next });
+        if (r) {
+          state.weekly = !!r.enabled;
+          state.notifOK = !!r.notificationsEnabled;
+        }
+      } catch (e) {
+        toast('설정을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.', { ms: 3200 });
+        return;
+      }
+    } else {
+      state.weekly = next;   /* 웹 미리보기 */
+    }
+    await storeSet(K_WEEKLY, JSON.stringify({ enabled: state.weekly }));
+    refreshWeeklyUI();
+    render();
+    if (!state.weekly) toast('주간 점검 알림을 껐어요.');
+    else if (native && !state.notifOK) toast('폰에서 알림을 “허용”해야 알림이 와요. 위의 “알림 켜기”를 눌러 주세요.', { ms: 4600 });
+    else toast('매주 일요일 오전 10시에 점검을 알려 드려요.');
+  }
+
+  async function maybeAskNotifications() {
+    if (!native || askedNotifications || state.notifOK) return;
+    if (typeof native.requestNotificationPermission !== 'function') return;
+    askedNotifications = true;
+    try {
+      var r = await native.requestNotificationPermission();
+      state.notifOK = !!(r && r.notificationsEnabled);
+      refreshWeeklyUI();
+    } catch (e) {}
+  }
+
+  /* 알림을 눌러 들어왔는지 확인해 바로 점검 화면을 연다 */
+  window.__cvCheckPending = async function () {
+    if (!native || typeof native.takePendingAction !== 'function') return false;
+    if ($('lockScreen') && !$('lockScreen').hidden) return false;   /* 잠금 화면이 먼저 */
+    try {
+      var r = await native.takePendingAction();
+      if (r && r.action === 'weekly_check') {
+        await openCheck(true);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
   /* ── 확인 모달 ────────────────────────────────────────── */
   var confirmHandler = null;
+  var cfPicker = null;
+
   function askConfirm(opts) {
     $('cfTitle').textContent = opts.title || '확인';
     $('cfDesc').textContent = opts.desc || '';
     var list = $('cfList');
     list.innerHTML = '';
     var items = opts.items || [];
-    items.slice(0, 60).forEach(function (c) {
-      var row = document.createElement('div');
-      row.className = 'contact-row';
-      var left = document.createElement('div');
-      var nm = document.createElement('div');
-      nm.className = 'contact-name'; nm.textContent = c.name || '이름 없음';
-      var ph = document.createElement('div');
-      ph.className = 'contact-phone'; ph.textContent = prettyNumber(c.number);
-      left.appendChild(nm); left.appendChild(ph); row.appendChild(left);
-      list.appendChild(row);
-    });
-    if (items.length > 60) {
-      var more = document.createElement('div');
-      more.className = 'contact-phone';
-      more.style.padding = '6px 4px';
-      more.textContent = '… 외 ' + (items.length - 60) + '명';
-      list.appendChild(more);
+    var ok = $('cfOk');
+    cfPicker = null;
+
+    if (opts.picks && items.length) {
+      cfPicker = buildPickRows(list, items, {
+        onChange: function () { syncConfirmOk(opts); },
+        onRemoved: function () {
+          var n = cfPicker ? cfPicker.selected().length : 0;
+          if (!n) {
+            $('cfTitle').textContent = '금고에서 모두 뺐어요';
+            $('cfDesc').textContent = '지워진 번호가 없어요. 다음 점검에는 안전해요로 나와요.';
+          } else if (typeof opts.titleFn === 'function') {
+            $('cfTitle').textContent = opts.titleFn(n);
+          }
+          syncConfirmOk(opts);
+        }
+      });
+    } else {
+      items.slice(0, 60).forEach(function (c) {
+        var row = document.createElement('div');
+        row.className = 'contact-row';
+        var left = document.createElement('div');
+        var nm = document.createElement('div');
+        nm.className = 'contact-name'; nm.textContent = c.name || '이름 없음';
+        var ph = document.createElement('div');
+        ph.className = 'contact-phone'; ph.textContent = prettyNumber(c.number);
+        left.appendChild(nm); left.appendChild(ph); row.appendChild(left);
+        list.appendChild(row);
+      });
+      if (items.length > 60) {
+        var more = document.createElement('div');
+        more.className = 'contact-phone';
+        more.style.padding = '6px 4px';
+        more.textContent = '… 외 ' + (items.length - 60) + '명';
+        list.appendChild(more);
+      }
     }
     list.hidden = !items.length;
 
-    var ok = $('cfOk');
-    ok.textContent = opts.okText || '확인';
     ok.className = 'mbtn mbtn-ok ' + (opts.okClass || '');
-
     $('cfCancel').textContent = opts.cancelText || '닫기';
     confirmHandler = opts.onOk || null;
+    if (opts.picks) {
+      syncConfirmOk(opts);
+    } else {
+      ok.textContent = opts.okText || '확인';
+      ok.disabled = false;
+    }
     $('confirmVeil').hidden = false;
+  }
+
+  function syncConfirmOk(opts) {
+    var ok = $('cfOk');
+    var n = cfPicker ? cfPicker.selected().length : 0;
+    ok.textContent = (typeof opts.okTextFn === 'function')
+      ? opts.okTextFn(n)
+      : (n ? n + '명 되살리기' : '되살릴 번호 없음');
+    ok.disabled = (n === 0);
   }
 
   function closeConfirm() {
     $('confirmVeil').hidden = true;
     confirmHandler = null;
+    cfPicker = null;
   }
 
   $('cfCancel').addEventListener('click', closeConfirm);
   $('cfOk').addEventListener('click', async function () {
     var fn = confirmHandler;
+    var sel = cfPicker ? cfPicker.selected().map(function (r) { return r.contact; }) : null;
     closeConfirm();
-    if (fn) { try { await fn(); } catch (e) { busy(false); toast('처리하지 못했어요. 다시 해 주세요.'); } }
+    if (fn) { try { await fn(sel); } catch (e) { busy(false); toast('처리하지 못했어요. 다시 해 주세요.'); } }
   });
 
   /* ── 비밀번호 입력/설정 모달 ──────────────────────────── */
@@ -1202,6 +1802,7 @@
 
   $('btnSettings').addEventListener('click', function () {
     refreshPinUI();
+    refreshWeeklyFromNative();
     $('appInfo').textContent = '어르신 연락처 안전금고 ' + APP_VERSION + ' · 만든 곳 AJ통신';
     $('setVeil').hidden = false;
   });
@@ -1267,6 +1868,23 @@
   $('filePick').addEventListener('change', function () { onFilePicked(this); });
   $('btnMore').addEventListener('click', function () { state.showAll = !state.showAll; render(); });
 
+  /* 주간 점검 */
+  $('btnCheck').addEventListener('click', function () { openCheck(false); });
+  $('checkClose').addEventListener('click', closeCheck);
+  $('checkDone').addEventListener('click', closeCheck);
+  $('btnCheckRestore').addEventListener('click', restoreFromCheck);
+  $('btnSendNews').addEventListener('click', onSendNews);
+  $('weeklySwitch').addEventListener('click', onWeeklyToggle);
+  $('weeklyFix').addEventListener('click', function () {
+    if (native && typeof native.openNotificationSettings === 'function') {
+      native.openNotificationSettings().catch(function () {
+        toast('폰 설정에서 이 앱의 알림을 허용해 주세요.', { ms: 3600 });
+      });
+    } else {
+      toast('앱에서 알림을 허용해 주세요.');
+    }
+  });
+
   /* ── 미리보기(웹) 체험 도구 ───────────────────────────── */
   function demoContacts() {
     return [
@@ -1315,6 +1933,7 @@
     if (!$('pinVeil').hidden) { closePin(null); return true; }
     if (!$('shareVeil').hidden) { $('shareVeil').hidden = true; return true; }
     if (!$('setVeil').hidden) { $('setVeil').hidden = true; return true; }
+    if (!$('checkView').hidden) { closeCheck(); return true; }
     return false;
   }
 
@@ -1342,6 +1961,10 @@
         try { app.exitApp(); } catch (e) {}
       }
     });
+    /* 다른 앱에 있다가 돌아올 때: 알림을 누른 경우 점검 화면을 연다 */
+    app.addListener('resume', function () {
+      if (window.__cvCheckPending) window.__cvCheckPending();
+    });
   })();
 
   /* ── 시작 ─────────────────────────────────────────────── */
@@ -1357,9 +1980,12 @@
       state.phoneRead = false;
     }
     render();
+    await refreshWeeklyFromNative();
     if (native && !state.vault.length && state.phone.length) {
       toast('처음이시죠? 초록색 “금고에 저장하기”를 한 번만 눌러 주세요.', { ms: 4200 });
     }
+    /* 알림을 눌러 들어왔다면 바로 점검 화면 */
+    if (window.__cvCheckPending) window.__cvCheckPending();
   }
 
   async function boot() {

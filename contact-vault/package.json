@@ -1,7 +1,7 @@
 {
   "name": "contact-vault",
-  "version": "1.0.1",
-  "androidVersionCode": 2,
+  "version": "1.0.2",
+  "androidVersionCode": 3,
   "private": true,
   "description": "어르신 연락처 안전금고 — 지워진 연락처를 되살리는 안드로이드 앱 (Capacitor + AdMob)",
   "license": "UNLICENSED",

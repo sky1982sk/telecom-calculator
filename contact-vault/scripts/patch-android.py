@@ -4,12 +4,13 @@
 GitHub Actions(와 로컬)에서 `cap add android` + `cap sync android` 직후에 실행한다.
 
 하는 일
-  1) 주소록 권한(READ_CONTACTS·WRITE_CONTACTS)을 AndroidManifest.xml 에 넣는다.
+  1) 주소록 권한(READ_CONTACTS·WRITE_CONTACTS)과 주간 점검 알림 권한
+     (POST_NOTIFICATIONS·RECEIVE_BOOT_COMPLETED)을 AndroidManifest.xml 에 넣는다.
   2) AdMob 앱 ID(admob_app_id)를 strings.xml 에, APPLICATION_ID meta-data 를 매니페스트에 넣는다.
   3) 백업 파일 공유용 FileProvider(authority `${applicationId}.fileprovider`)와
      res/xml/file_paths.xml 을 추가한다.
-  4) 네이티브 플러그인 ContactVaultPlugin.java 를 app/src/main/java/... 로 복사하고,
-     MainActivity.java 에서 registerPlugin 하도록 만든다.
+  4) 네이티브 플러그인·알람 수신기·부팅 수신기 Java 를 app/src/main/java/... 로 복사하고,
+     MainActivity.java 에서 registerPlugin 하도록 만든다. 주간 점검 receiver 2개를 매니페스트에 넣는다.
   5) app/build.gradle 의 versionCode / versionName 을 package.json(또는 환경변수) 값으로 맞추고
      KEYSTORE_FILE 이 있으면 릴리스 서명 설정을 넣는다.
 
@@ -76,6 +77,8 @@ def patch_manifest() -> None:
     perms = [
         "android.permission.READ_CONTACTS",
         "android.permission.WRITE_CONTACTS",
+        "android.permission.POST_NOTIFICATIONS",   # Android 13+ 알림 표시
+        "android.permission.RECEIVE_BOOT_COMPLETED",  # 재부팅 후 주간 알람 재예약
     ]
     missing = [p for p in perms if f'android:name="{p}"' not in text]
     if missing:
@@ -131,6 +134,27 @@ def patch_manifest() -> None:
 
     write(path, text)
 
+    # 3-1) 주간 안전 점검 알람 receiver (일요일 오전 10시)
+    if "WeeklyCheckReceiver" not in text:
+        m = re.search(r"(?m)^([ \t]*)</application>", text)
+        if not m:
+            raise SystemExit("AndroidManifest.xml 에 </application> 이 없습니다.")
+        indent = m.group(1) + "    "
+        block = (
+            f'{indent}<!-- 주간 안전 점검 알람(매주 일요일 오전 10시) -->\n'
+            f'{indent}<receiver android:name=".WeeklyCheckReceiver" android:exported="false" />\n'
+            f'{indent}<!-- 재부팅·앱 업데이트 후 주간 알람 다시 예약 -->\n'
+            f'{indent}<receiver android:name=".BootReceiver" android:exported="true">\n'
+            f'{indent}    <intent-filter>\n'
+            f'{indent}        <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+            f'{indent}        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+            f'{indent}    </intent-filter>\n'
+            f'{indent}</receiver>\n'
+        )
+        text = text[: m.start()] + block + text[m.start():]
+        changes.append("AndroidManifest.xml: 주간 점검 receiver 2개 추가")
+    write(path, text)
+
     # 4) file_paths.xml
     paths_xml = (
         '<?xml version="1.0" encoding="utf-8"?>\n'
@@ -156,25 +180,45 @@ def install_native_code() -> None:
     main_activity = java_dir / "MainActivity.java"
     activity_src = ROOT / "scripts" / "android" / "MainActivity.java"
     if activity_src.exists():
-        # 뒤로가기 처리(OnBackPressedCallback + 웹 확인)가 들어 있는 원본을 그대로 쓴다
+        # 뒤로가기 처리(OnBackPressedCallback + 웹 확인)와 알림 진입 처리가 들어 있는 원본을 그대로 쓴다
         shutil.copyfile(activity_src, main_activity)
-        changes.append("native: MainActivity.java 복사(뒤로가기 처리 포함)")
-        return
+        changes.append("native: MainActivity.java 복사(뒤로가기·알림 진입 처리 포함)")
+    else:
+        activity_java = (
+            f"package {APP_ID};\n\n"
+            "import android.os.Bundle;\n\n"
+            "import com.getcapacitor.BridgeActivity;\n\n"
+            f"public class MainActivity extends BridgeActivity {{\n"
+            "    @Override\n"
+            "    public void onCreate(Bundle savedInstanceState) {\n"
+            f"        registerPlugin({PLUGIN_CLASS}.class);\n"
+            "        super.onCreate(savedInstanceState);\n"
+            "    }\n"
+            "}\n"
+        )
+        write(main_activity, activity_java)
+        changes.append(f"native: MainActivity.java 에 {PLUGIN_CLASS} 등록")
 
-    activity_java = (
-        f"package {APP_ID};\n\n"
-        "import android.os.Bundle;\n\n"
-        "import com.getcapacitor.BridgeActivity;\n\n"
-        f"public class MainActivity extends BridgeActivity {{\n"
-        "    @Override\n"
-        "    public void onCreate(Bundle savedInstanceState) {\n"
-        f"        registerPlugin({PLUGIN_CLASS}.class);\n"
-        "        super.onCreate(savedInstanceState);\n"
-        "    }\n"
-        "}\n"
-    )
-    write(main_activity, activity_java)
-    changes.append(f"native: MainActivity.java 에 {PLUGIN_CLASS} 등록")
+    # 주간 점검 알람·알림에 쓰는 파일들
+    for extra in (
+        "VaultPrefs.java",
+        "VaultNotifier.java",
+        "WeeklyCheckScheduler.java",
+        "WeeklyCheckReceiver.java",
+        "BootReceiver.java",
+    ):
+        extra_src = ROOT / "scripts" / "android" / extra
+        if extra_src.exists():
+            shutil.copyfile(extra_src, java_dir / extra)
+            changes.append(f"native: {extra} 복사")
+
+    # 알림 작은 아이콘(흰 방패+체크)
+    icon_src = ROOT / "scripts" / "android" / "ic_stat_vault.xml"
+    if icon_src.exists():
+        icon_dir = MAIN / "res" / "drawable"
+        icon_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(icon_src, icon_dir / "ic_stat_vault.xml")
+        changes.append("res/drawable/ic_stat_vault.xml: 알림 아이콘 복사")
 
 
 def package_version() -> str:

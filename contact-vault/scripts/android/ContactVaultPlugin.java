@@ -6,7 +6,12 @@
  *   readContacts()                 폰 주소록의 (이름, 번호) 목록
  *   addContacts({contacts:[...]})  주소록에 추가(전화번호 기준 중복 방지)
  *   shareBackup({...})             백업 파일을 만들어 안드로이드 공유 시트로 넘김
+ *   shareText({text, subject})     짧은 글(안심 소식)을 공유 시트로 넘김
  *   getItem/setItem/removeItem     금고 자료·비밀번호를 SharedPreferences 에 보관
+ *   getWeeklyState()               주간 점검 알림 설정·알림 권한 상태
+ *   setWeeklyCheck({enabled})      주간 점검 알림 켜기/끄기(켤 때 알림 권한 요청)
+ *   openNotificationSettings()     폰 설정의 이 앱 알림 화면 열기
+ *   takePendingAction()            알림을 눌러 들어온 경우 'weekly_check' 를 한 번 돌려줌
  *
  * 이 파일은 scripts/patch-android.py 가 android/ 프로젝트 안으로 복사한다.
  * (android/ 폴더는 CI 에서 `npx cap add android` 로 새로 만들기 때문에 원본은 여기에 둔다)
@@ -23,8 +28,11 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.ContactsContract;
+import android.provider.Settings;
 
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.FileProvider;
 
 import com.getcapacitor.JSArray;
@@ -51,12 +59,20 @@ import java.util.Set;
     name = "ContactVault",
     permissions = {
         @Permission(alias = "read", strings = { Manifest.permission.READ_CONTACTS }),
-        @Permission(alias = "write", strings = { Manifest.permission.WRITE_CONTACTS })
+        @Permission(alias = "write", strings = { Manifest.permission.WRITE_CONTACTS }),
+        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS })
     }
 )
 public class ContactVaultPlugin extends Plugin {
 
     private static final String PREFS = "contact_vault";
+
+    /* 알림을 눌러 앱이 열렸을 때 화면에 알려 줄 동작. 한 번 읽으면 지웁니다. */
+    private static volatile String pendingAction = "";
+
+    public static void setPendingAction(String action) {
+        pendingAction = action == null ? "" : action;
+    }
 
     private SharedPreferences prefs() {
         return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -342,6 +358,127 @@ public class ContactVaultPlugin extends Plugin {
         prefs().edit().remove(key).apply();
         JSObject ret = new JSObject();
         ret.put("ok", true);
+        call.resolve(ret);
+    }
+
+    /* ── 짧은 글 공유 (자녀에게 안심 소식 보내기) ────────────────────── */
+    @PluginMethod
+    public void shareText(final PluginCall call) {
+        String text = call.getString("text", "");
+        String subject = call.getString("subject", "연락처 안전 점검 소식");
+        if (text == null) text = "";
+
+        try {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_SUBJECT, subject);
+            send.putExtra(Intent.EXTRA_TEXT, text);
+
+            final Intent chooser = Intent.createChooser(send, "보낼 앱 선택");
+            Activity activity = getActivity();
+            if (activity == null) {
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(chooser);
+            } else {
+                activity.startActivity(chooser);
+            }
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("보내기 화면을 열지 못했어요: " + e.getMessage(), "SHARE_FAILED");
+        }
+    }
+
+    /* ── 주간 점검 알림 설정 ────────────────────────────────────────── */
+    @PluginMethod
+    public void getWeeklyState(PluginCall call) {
+        resolveWeeklyState(call);
+    }
+
+    @PluginMethod
+    public void setWeeklyCheck(PluginCall call) {
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", Boolean.TRUE));
+        VaultPrefs.setWeeklyOn(getContext(), enabled);
+
+        if (enabled) {
+            VaultNotifier.ensureChannels(getContext());
+            WeeklyCheckScheduler.schedule(getContext());
+            /* 알림 표시 권한은 Android 13(API 33)+ 에서만 물어본다. 그 아래는 설치 때 허용된다. */
+            if (Build.VERSION.SDK_INT >= 33
+                    && getPermissionState("notifications") != PermissionState.GRANTED) {
+                requestPermissionForAlias("notifications", call, "notificationPermissionCallback");
+                return;
+            }
+        } else {
+            WeeklyCheckScheduler.cancel(getContext());
+        }
+        resolveWeeklyState(call);
+    }
+
+    @PermissionCallback
+    private void notificationPermissionCallback(PluginCall call) {
+        /* 권한을 거절해도 설정은 켜진 상태로 둡니다(나중에 설정에서 켜면 동작). */
+        resolveWeeklyState(call);
+    }
+
+    private void resolveWeeklyState(PluginCall call) {
+        Context ctx = getContext();
+        boolean enabled = VaultPrefs.weeklyOn(ctx);
+        boolean granted = (Build.VERSION.SDK_INT < 33)
+            || getPermissionState("notifications") == PermissionState.GRANTED;
+        boolean shown = true;
+        try {
+            shown = NotificationManagerCompat.from(ctx).areNotificationsEnabled();
+        } catch (Throwable ignored) {
+        }
+        JSObject ret = new JSObject();
+        ret.put("enabled", enabled);
+        ret.put("notifications", granted);
+        ret.put("notificationsEnabled", shown);
+        call.resolve(ret);
+    }
+
+    /** 알림 표시 권한을 다시 요청(설정 화면의 '알림 켜기'). */
+    @PluginMethod
+    public void requestNotificationPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 33
+                || getPermissionState("notifications") == PermissionState.GRANTED) {
+            resolveWeeklyState(call);
+            return;
+        }
+        requestPermissionForAlias("notifications", call, "notificationPermissionCallback");
+    }
+
+    /** 폰 설정의 이 앱 알림 화면을 연다(한 번 거절해 다시 묻지 못할 때). */
+    @PluginMethod
+    public void openNotificationSettings(PluginCall call) {
+        try {
+            Intent i;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                i.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
+            } else {
+                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                i.setData(Uri.parse("package:" + getContext().getPackageName()));
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("설정 화면을 열지 못했어요", "OPEN_FAILED");
+        }
+    }
+
+    /* ── 알림을 눌러 들어온 동작 꺼내기 ─────────────────────────────── */
+    @PluginMethod
+    public void takePendingAction(PluginCall call) {
+        String action = pendingAction;
+        pendingAction = "";
+        JSObject ret = new JSObject();
+        ret.put("action", action == null ? "" : action);
         call.resolve(ret);
     }
 }
