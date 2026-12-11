@@ -124,7 +124,13 @@ public final class AlarmScheduler {
 
     /** 오늘 또는 다음 영업일의 다음 알람 시각(ms). */
     static long nextSlotMillis() {
+        return nextSlotMillisFrom(System.currentTimeMillis());
+    }
+
+    /** 기준 시각을 넘겨 계산하는 버전 — 테스트(tests/native)에서 쓴다. */
+    static long nextSlotMillisFrom(long nowMillis) {
         Calendar now = Calendar.getInstance();
+        now.setTimeInMillis(nowMillis);
         for (int dayOffset = 0; dayOffset < 10; dayOffset++) {
             Calendar day = (Calendar) now.clone();
             day.add(Calendar.DAY_OF_YEAR, dayOffset);
@@ -137,13 +143,13 @@ public final class AlarmScheduler {
                 slot.set(Calendar.MINUTE, 0);
                 slot.set(Calendar.SECOND, 5);
                 slot.set(Calendar.MILLISECOND, 0);
-                if (slot.getTimeInMillis() > System.currentTimeMillis() + 2000L) {
+                if (slot.getTimeInMillis() > nowMillis + 2000L) {
                     return slot.getTimeInMillis();
                 }
             }
         }
         // 여기까지 오지 않지만, 안전하게 2시간 뒤로 잡는다.
-        return System.currentTimeMillis() + 2L * 60L * 60L * 1000L;
+        return nowMillis + 2L * 60L * 60L * 1000L;
     }
 
     static String describe(long millis) {

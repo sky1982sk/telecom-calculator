@@ -29,8 +29,16 @@ store-crm-app/
 ├─ scripts/
 │  ├─ sync-web.py                원본 미니앱 → www/index.html (패치 4곳)
 │  ├─ patch-android.py           네이티브 코드 복사 · 매니페스트/문자열/버전/서명 주입
-│  └─ make-assets.py             아이콘·스플래시 원본 생성 (Pillow)
-├─ tests/qa_web.py               Chromium 으로 화면·브리지 동작 28개 항목 점검
+│  ├─ make-assets.py             아이콘·스플래시 원본 생성 (Pillow)
+│  └─ build-local.sh             이 작업 환경에서 APK·AAB 빌드 (CI 못 쓸 때)
+├─ tests/
+│  ├─ qa_web.py                  Chromium 으로 화면·브리지 동작 28개 항목 점검
+│  ├─ make_screens.py            스토어 스크린샷(1215×2160) 촬영
+│  └─ native/AlarmLogicTest.java 알람 시각 계산 테스트 (17건, PC JVM)
+├─ docs/drive-sync-plan.md       PC ↔ 폰 구글 드라이브 동기화 설계·준비 절차
+├─ STORE_LISTING.md              플레이스토어 등록 정보 초안
+├─ ci/build-store-crm.yml        GitHub Actions 워크플로 (권한 때문에 .github 로 못 올림 — 사본)
+├─ store/screenshots/            스토어 스크린샷
 ├─ assets/                       아이콘·스플래시 원본
 ├─ privacy-policy.html           원본 (GitHub Pages 호스팅용)
 ├─ capacitor.config.json

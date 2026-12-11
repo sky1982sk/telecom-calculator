@@ -146,7 +146,7 @@
         '<button class="btn btn--sm" type="button" data-crm="exact">정확한 알람 허용</button>' +
         '<button class="btn btn--sm" type="button" data-crm="battery">배터리 예외</button>' +
         '</div>' +
-        '<p class="tool__meta" id="crmNativeStatus">확인 중…</p>';
+        '<p class="tool__meta" id="crmNativeStatus" style="white-space:pre-line">확인 중…</p>';
       grid.insertBefore(card, grid.firstChild);
       card.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-crm]');
