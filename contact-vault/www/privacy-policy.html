@@ -1,0 +1,131 @@
+<!-- 원본: privacy-contact-vault.html — scripts/sync-privacy.py 가 복사합니다. 직접 고치지 마세요. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 — 어르신 연락처 안전금고</title>
+<meta name="description" content="어르신 연락처 안전금고 앱의 개인정보처리방침입니다. 연락처는 기기 안에만 저장되며 서버로 보내지 않습니다.">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141715" media="(prefers-color-scheme: dark)">
+<style>
+  :root{
+    --bg:#f6f3ec;--card:#ffffff;--text:#1b1f1d;--text-2:#3c443f;--muted:#5a625e;
+    --line:#ddd6c7;--surface:#f1ece1;--brand:#155e3b;--brand-ink:#0f452b;--brand-soft:#e6f3ec;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#141715;--card:#1d221f;--text:#f2f4f2;--text-2:#cfd6d1;--muted:#a6b0aa;
+      --line:#2d3530;--surface:#171b19;--brand:#4cc38a;--brand-ink:#7fdcac;--brand-soft:#163022;color-scheme:dark;}
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:15.5px;line-height:1.75;letter-spacing:-.01em;-webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom))}
+  header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--brand-ink);background:var(--brand-soft);display:inline-block;padding:5px 10px;border-radius:999px}
+  h1{font-size:23px;font-weight:800;letter-spacing:-.035em;margin:12px 0 6px}
+  .meta{font-size:13px;color:var(--muted);margin:0}
+  h2{font-size:17px;font-weight:800;letter-spacing:-.025em;margin:30px 0 8px}
+  h3{font-size:15px;font-weight:800;color:var(--text-2);margin:18px 0 4px}
+  p,li{color:var(--text-2);margin:0 0 8px;word-break:keep-all}
+  ul{padding-left:18px;margin:6px 0 10px}
+  li{margin-bottom:4px}
+  a{color:var(--brand-ink);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+  .card p:last-child,.card li:last-child{margin-bottom:0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:700;width:32%}
+  .fine{font-size:12.5px;color:var(--muted);margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">개인정보처리방침</span>
+    <h1>어르신 연락처 안전금고</h1>
+    <p class="meta">시행일: 2026년 12월 11일 · 버전 1.0.0 · 제공자: AJ통신</p>
+  </header>
+
+  <p>
+    본 방침은 「어르신 연락처 안전금고」(이하 “앱”)가 이용자의 정보를 어떻게 다루는지 설명합니다.
+    앱은 <strong>회원가입이 없고, 연락처를 서버로 보내지 않습니다.</strong>
+    연락처는 이용자의 휴대폰 안에서만 읽고 저장합니다.
+  </p>
+
+  <h2>1. 앱이 사용하는 권한</h2>
+  <table>
+    <tr><th>연락처 읽기</th><td>휴대폰 주소록의 이름·전화번호를 읽어 금고에 보관하고, 지워진 연락처를 찾아내는 데 사용합니다.</td></tr>
+    <tr><th>연락처 쓰기</th><td>금고에 보관해 둔, 휴대폰에서 지워진 연락처를 주소록에 다시 넣는 데 사용합니다.</td></tr>
+  </table>
+  <p>권한은 이용자가 ‘허용’을 눌렀을 때만 쓰이며, 언제든지 휴대폰 <strong>설정 → 앱 → 어르신 연락처 안전금고 → 권한</strong>에서 끌 수 있습니다.</p>
+
+  <h2>2. 기기에만 저장되는 정보</h2>
+  <div class="card">
+    <h3>저장되는 항목</h3>
+    <ul>
+      <li>금고에 보관한 연락처(이름·전화번호)와 마지막으로 저장한 시각</li>
+      <li>이용자가 켠 경우 앱 비밀번호 4자리(원래 숫자가 아니라 되돌릴 수 없는 변환값으로 저장)</li>
+    </ul>
+    <p>위 값은 휴대폰 안의 앱 전용 저장 공간에만 있고, 개발자나 제3자에게 전송되지 않습니다.</p>
+    <h3>삭제 방법</h3>
+    <ul>
+      <li>앱을 삭제(제거)하면 기기에 저장된 금고 자료도 함께 삭제됩니다.</li>
+      <li>백업 파일(내보내기)은 이용자가 직접 카카오톡 등으로 보낸 곳에 남으며, 이용자가 지울 수 있습니다.</li>
+    </ul>
+  </div>
+
+  <h2>3. 백업 파일</h2>
+  <p>
+    ‘금고 파일 카카오톡으로 보내기’를 누르면 연락처가 담긴 파일(.txt 또는 .vcf)이 만들어지고,
+    안드로이드 공유 화면에서 이용자가 고른 앱(카카오톡 등)으로 전달됩니다.
+    이 파일은 <strong>이용자가 고른 상대에게 이용자가 직접 보내는 것</strong>이며, 앱이 자동으로 어디론가 보내지 않습니다.
+    앱 비밀번호를 켠 상태에서는 백업 파일을 같은 비밀번호로 잠글 수 있고, 이때는 비밀번호를 아는 사람만 파일을 열 수 있습니다.
+  </p>
+  <p>받은 백업 파일을 불러올 때 고른 파일은 그 순간 읽기만 하며, 앱이 다른 곳으로 복사해 두지 않습니다.</p>
+
+  <h2>4. 광고 및 제3자 서비스</h2>
+  <p>
+    앱은 무료로 제공되며, 화면 아래에 <strong>Google AdMob</strong> 배너 광고 1개가 표시됩니다.
+    광고 표시 과정에서 Google 및 광고 파트너가 다음 정보를 처리할 수 있습니다.
+  </p>
+  <table>
+    <tr><th>항목</th><td>광고 식별자(Android Advertising ID), 기기 정보(모델·OS·화면 크기), IP 주소, 앱 실행·광고 노출 기록, 대략적인 지역(IP 기준)</td></tr>
+    <tr><th>이용 목적</th><td>광고 게재, 광고 성과 측정, 부정 노출 방지</td></tr>
+    <tr><th>처리 주체</th><td>Google LLC 및 Google이 지정한 광고 파트너</td></tr>
+  </table>
+  <p><strong>연락처는 광고를 위해 사용되거나 광고 사업자에게 전달되지 않습니다.</strong></p>
+  <p>
+    자세한 내용은 <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a>과
+    <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google 광고 정책</a>에서 확인하실 수 있습니다.
+  </p>
+  <h3>맞춤 광고를 원하지 않으실 때</h3>
+  <ul>
+    <li>앱 오른쪽 위 <strong>⚙ 설정 → 광고 개인정보 설정</strong>에서 바꿀 수 있습니다.</li>
+    <li>휴대폰 <strong>설정 → Google → 광고</strong>에서 ‘광고 ID 삭제’ 또는 ‘맞춤 광고 사용 안 함’을 선택할 수 있습니다.</li>
+  </ul>
+
+  <h2>5. 아동의 개인정보</h2>
+  <p>앱은 성인을 대상으로 하며, 만 14세 미만 아동의 개인정보를 알면서 수집하지 않습니다.</p>
+
+  <h2>6. 보관 및 파기</h2>
+  <p>앱은 이용자의 정보를 별도로 보관하지 않습니다. 기기에 저장된 자료는 앱을 삭제하면 즉시 사라지며, 개발자는 해당 값에 접근할 수 없습니다.</p>
+
+  <h2>7. 방침의 변경</h2>
+  <p>법령이나 앱 기능이 바뀌면 이 방침을 개정할 수 있습니다. 개정 시 시행일과 변경 내용을 앱 또는 스토어 등록 정보로 알립니다.</p>
+
+  <h2>8. 문의처</h2>
+  <div class="card">
+    <p><strong>제공자</strong> AJ통신</p>
+    <p><strong>이메일</strong> <a href="mailto:sky1982sk@gmail.com">sky1982sk@gmail.com</a></p>
+    <p>문의는 이메일로 보내 주시면 영업일 기준 3일 이내에 답변드립니다.</p>
+  </div>
+
+  <p class="fine">이 방침은 2026년 12월 11일부터 적용됩니다.</p>
+</div>
+</body>
+</html>

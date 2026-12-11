@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>어르신 연락처 안전금고</title>
+<style>
+  :root{
+    --bg:#f6f3ec;
+    --card:#ffffff;
+    --ink:#1b1f1d;
+    --muted:#5a625e;
+    --line:#ddd6c7;
+    --vault:#155e3b;
+    --vault-dark:#0f452b;
+    --vault-soft:#e6f3ec;
+    --restore:#1652a8;
+    --restore-soft:#e8f0fc;
+    --kakao:#fee500;
+    --kakao-ink:#191919;
+    --warn:#b91c1c;
+    --warn-soft:#fdecec;
+    --shadow:0 4px 16px rgba(20,30,24,.07);
+    --ad-h:0px;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#141715;--card:#1d221f;--ink:#f2f4f2;--muted:#a6b0aa;--line:#2d3530;
+      --vault:#228b57;--vault-dark:#196a41;--vault-soft:#163022;
+      --restore:#3b82f6;--restore-soft:#17263d;--warn:#ef4444;--warn-soft:#351919;
+      --shadow:0 6px 20px rgba(0,0,0,.35);color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    line-height:1.45;
+    padding:16px 16px calc(20px + env(safe-area-inset-bottom) + var(--ad-h));
+    font-size:17px;
+  }
+  [hidden]{display:none !important}
+  .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  /* ── 헤더 ───────────────────────────── */
+  .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand__badge{
+    width:46px;height:46px;border-radius:14px;background:var(--vault);color:#fff;
+    display:grid;place-items:center;flex:0 0 auto;box-shadow:0 4px 10px rgba(21,94,59,.25);font-size:24px;
+  }
+  .brand__title{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.2}
+  .brand__sub{font-size:13.5px;color:var(--muted);margin:2px 0 0}
+  .gear{
+    width:46px;height:46px;flex:0 0 auto;border-radius:14px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;
+  }
+  .gear:active{transform:scale(.96)}
+
+  /* ── 상태 카드 ───────────────────────── */
+  .status-card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .status-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+    font-size:15px;font-weight:800;background:var(--vault-soft);color:var(--vault);
+  }
+  .status-pill.is-warn{background:var(--warn-soft);color:var(--warn)}
+  .status-time{font-size:13px;color:var(--muted);text-align:right;line-height:1.3}
+  .counts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .count-box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .count-box__label{font-size:14px;color:var(--muted);font-weight:700}
+  .count-box__num{font-size:32px;font-weight:800;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .count-box__num span{font-size:17px;font-weight:700;margin-left:2px}
+  .alert-banner{margin-top:12px;padding:13px 14px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-size:16.5px;font-weight:800}
+  .new-banner{margin-top:10px;padding:13px 14px;border-radius:14px;background:var(--vault-soft);color:var(--vault);font-size:16px;font-weight:800}
+
+  /* ── 큰 버튼 ─────────────────────────── */
+  .actions{display:flex;flex-direction:column;gap:12px}
+  .big-btn{
+    width:100%;border:none;border-radius:22px;padding:19px 18px;text-align:left;
+    display:flex;align-items:center;gap:15px;cursor:pointer;box-shadow:var(--shadow);
+    font-family:inherit;transition:transform .1s ease,opacity .15s ease;
+  }
+  .big-btn:active{transform:scale(.985)}
+  .big-btn:disabled{opacity:.55}
+  .big-btn__icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;flex:0 0 auto;font-size:27px}
+  .big-btn__title{font-size:20px;font-weight:800;line-height:1.25;display:block}
+  .big-btn__desc{font-size:14px;opacity:.9;margin-top:3px;display:block;font-weight:600}
+  .btn-save{background:var(--vault);color:#fff}
+  .btn-save .big-btn__icon{background:rgba(255,255,255,.18)}
+  .btn-restore{background:var(--restore);color:#fff}
+  .btn-restore .big-btn__icon{background:rgba(255,255,255,.18)}
+  .btn-kakao{background:var(--kakao);color:var(--kakao-ink)}
+  .btn-kakao .big-btn__icon{background:rgba(0,0,0,.08)}
+  .btn-file{background:var(--restore);color:#fff}
+  .btn-file .big-btn__icon{background:rgba(255,255,255,.18)}
+
+  /* ── 금고 목록 ───────────────────────── */
+  .list-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+  .list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .list-head h2{margin:0;font-size:18.5px;font-weight:800}
+  .list-head button{border:none;background:none;color:var(--restore);font-size:15px;font-weight:800;cursor:pointer;padding:6px}
+  .contact-list{display:flex;flex-direction:column;gap:8px}
+  .contact-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;
+    border-radius:13px;background:var(--bg);border:1px solid var(--line);
+  }
+  .contact-row.is-missing{background:var(--warn-soft);border-color:rgba(185,28,28,.3)}
+  .contact-name{font-size:17px;font-weight:800;word-break:break-all}
+  .contact-phone{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}
+  .tag{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+  .tag-ok{background:var(--vault-soft);color:var(--vault)}
+  .tag-miss{background:var(--warn);color:#fff}
+  .tag-new{background:var(--restore-soft);color:var(--restore)}
+  .empty-hint{padding:14px;border-radius:13px;background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-size:15.5px;line-height:1.5}
+
+  /* 미리보기(웹) 도구 */
+  .demo-box{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:14px}
+  .demo-box__title{font-size:13px;font-weight:800;color:var(--muted);margin:0 0 10px}
+  .demo-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .mini-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+
+  /* 광고 자리 */
+  .ad-slot{height:var(--ad-h);transition:height .2s ease}
+
+  /* ── 토스트 ──────────────────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom) + var(--ad-h));
+    transform:translateX(-50%) translateY(16px);background:#1b1f1d;color:#fff;padding:13px 20px;border-radius:16px;
+    font-size:16px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+    max-width:92vw;text-align:center;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.28);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.is-busy{background:#33403a}
+
+  /* ── 시트/모달 ───────────────────────── */
+  .veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:60;padding:0}
+  .veil.center{align-items:center;padding:16px}
+  #pinVeil{z-index:90}
+  #confirmVeil{z-index:95}
+  .sheet{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+  .modal{width:100%;max-width:420px;background:var(--card);border-radius:24px;padding:22px 20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .modal h3,.sheet h3{margin:0 0 8px;font-size:21px;font-weight:800}
+  .modal p,.sheet p{margin:0 0 16px;font-size:16px;color:var(--muted);line-height:1.45}
+  .modal-list{max-height:190px;overflow:auto;margin-bottom:16px;display:flex;flex-direction:column;gap:6px}
+  .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal-btns.one{grid-template-columns:1fr}
+  .mbtn{border:none;border-radius:15px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+  .mbtn-cancel{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+  .mbtn-ok{background:var(--restore);color:#fff}
+  .mbtn-ok.is-vault{background:var(--vault)}
+  .mbtn-ok.is-warn{background:var(--warn)}
+  .sheet-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 2px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700}
+  .sheet-row:last-of-type{border-bottom:none}
+  .sheet-row small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+  .sheet-row button{flex:0 0 auto}
+
+  /* 스위치 */
+  .switch{width:58px;height:34px;border-radius:999px;border:none;background:#cfc9bb;position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s}
+  .switch.on{background:var(--vault)}
+  .switch i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .switch.on i{left:27px}
+
+  /* ── 키패드 / 잠금화면 ───────────────── */
+  .lock{position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+  .lock__inner{width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .lock__badge{width:70px;height:70px;border-radius:22px;background:var(--vault);color:#fff;display:grid;place-items:center;font-size:34px;margin-bottom:6px;box-shadow:0 6px 16px rgba(21,94,59,.28)}
+  .lock h2{margin:0;font-size:24px;font-weight:800}
+  .lock p{margin:4px 0 0;font-size:16px;color:var(--muted);font-weight:600}
+  .dots{display:flex;gap:14px;margin:22px 0 6px}
+  .dots i{width:16px;height:16px;border-radius:50%;background:var(--line);display:block;transition:background .12s}
+  .dots i.on{background:var(--vault)}
+  .dots.shake{animation:shake .3s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:330px;margin-top:14px}
+  .keypad button{
+    height:64px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:26px;font-weight:800;cursor:pointer;font-family:inherit;
+  }
+  .keypad button:active{background:var(--bg);transform:scale(.97)}
+  .keypad button.ghost{border:none;background:transparent;font-size:16px;color:var(--muted)}
+  .lock__skip{margin-top:18px;border:none;background:none;color:var(--muted);font-size:14.5px;text-decoration:underline;cursor:pointer;font-family:inherit}
+  .pin-error{color:var(--warn);font-size:15px;font-weight:800;margin-top:6px;min-height:20px}
+</style>
+</head>
+<body>
+
+<!-- ── 잠금 화면 (비밀번호를 켠 경우에만 나온다) ── -->
+<div class="lock" id="lockScreen" hidden>
+  <div class="lock__inner">
+    <div class="lock__badge" aria-hidden="true">🔐</div>
+    <h2>연락처 안전금고</h2>
+    <p id="lockDesc">비밀번호 4자리를 눌러 주세요</p>
+    <div class="dots" id="lockDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-error" id="lockError"></div>
+    <div class="keypad" id="lockPad"></div>
+    <button type="button" class="lock__skip" id="lockSkip">비밀번호를 잊으셨나요?</button>
+  </div>
+</div>
+
+<div class="wrap" id="appRoot" hidden>
+  <header class="hdr">
+    <div class="brand">
+      <div class="brand__badge" aria-hidden="true">🔐</div>
+      <div>
+        <h1 class="brand__title">연락처 안전금고</h1>
+        <p class="brand__sub">지워진 전화번호를 되살려 드려요</p>
+      </div>
+    </div>
+    <button type="button" class="gear" id="btnSettings" aria-label="설정">⚙️</button>
+  </header>
+
+  <section class="status-card" aria-label="금고 상태">
+    <div class="status-top">
+      <span class="status-pill" id="statusPill">안전하게 보관 중</span>
+      <span class="status-time" id="lastSaved">아직 저장한 적이 없어요</span>
+    </div>
+    <div class="counts">
+      <div class="count-box">
+        <div class="count-box__label">내 폰 연락처</div>
+        <div class="count-box__num" id="phoneCount">-<span>명</span></div>
+      </div>
+      <div class="count-box">
+        <div class="count-box__label">금고 보관 중</div>
+        <div class="count-box__num" id="vaultCount">0<span>명</span></div>
+      </div>
+    </div>
+    <div class="alert-banner" id="missingBanner" hidden><span id="missingText"></span></div>
+    <div class="new-banner" id="newBanner" hidden><span id="newText"></span></div>
+  </section>
+
+  <section class="actions" aria-label="주요 기능">
+    <button type="button" class="big-btn btn-save" id="btnSave">
+      <span class="big-btn__icon" aria-hidden="true">🔒</span>
+      <span>
+        <span class="big-btn__title">내 연락처 금고에 저장하기</span>
+        <span class="big-btn__desc" id="saveDesc">지금 폰에 있는 번호를 안전하게 넣어 둬요</span>
+      </span>
+    </button>
+
+    <button type="button" class="big-btn btn-restore" id="btnRestore">
+      <span class="big-btn__icon" aria-hidden="true">🔄</span>
+      <span>
+        <span class="big-btn__title">지워진 연락처 다시 불러오기</span>
+        <span class="big-btn__desc" id="restoreDesc">사라진 번호를 찾아 폰에 다시 넣어요</span>
+      </span>
+    </button>
+
+    <button type="button" class="big-btn btn-kakao" id="btnShare">
+      <span class="big-btn__icon" aria-hidden="true">💬</span>
+      <span>
+        <span class="big-btn__title">금고 파일 카카오톡으로 보내기</span>
+        <span class="big-btn__desc">내 카톡이나 자녀분께 백업 파일 보내기</span>
+      </span>
+    </button>
+
+    <button type="button" class="big-btn btn-file" id="btnImport">
+      <span class="big-btn__icon" aria-hidden="true">📂</span>
+      <span>
+        <span class="big-btn__title">금고 파일에서 불러오기</span>
+        <span class="big-btn__desc">카톡으로 받은 백업 파일을 열어 채워요</span>
+      </span>
+    </button>
+    <input type="file" id="filePick" accept=".txt,.vcf,text/plain,text/x-vcard,text/vcard,text/directory" hidden>
+  </section>
+
+  <section class="list-card" aria-label="금고 보관 목록">
+    <div class="list-head">
+      <h2>금고 안 연락처</h2>
+      <button type="button" id="btnMore" hidden>전체 보기</button>
+    </div>
+    <div class="contact-list" id="contactList"></div>
+  </section>
+
+  <section class="demo-box" id="demoBox" hidden aria-label="미리보기 도구">
+    <p class="demo-box__title">🧪 미리보기 모드 (웹에서만 보이는 체험 버튼)</p>
+    <div class="demo-btns">
+      <button type="button" class="mini-btn" id="demoDelete2">실수로 2명 지워보기</button>
+      <button type="button" class="mini-btn" id="demoAdd1">새 번호 1명 추가</button>
+      <button type="button" class="mini-btn" id="demoReset">처음으로</button>
+    </div>
+  </section>
+
+  <div class="ad-slot" id="adSlot" aria-hidden="true"></div>
+</div>
+
+<!-- 확인 모달 -->
+<div class="veil center" id="confirmVeil" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <h3 id="cfTitle">확인</h3>
+    <p id="cfDesc"></p>
+    <div class="modal-list" id="cfList"></div>
+    <div class="modal-btns" id="cfBtns">
+      <button type="button" class="mbtn mbtn-cancel" id="cfCancel">닫기</button>
+      <button type="button" class="mbtn mbtn-ok" id="cfOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 비밀번호 입력 모달 -->
+<div class="veil center" id="pinVeil" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <h3 id="pinTitle">비밀번호</h3>
+    <p id="pinDesc">4자리를 눌러 주세요</p>
+    <div class="dots" id="pinDots" style="margin:6px 0 10px"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="keypad" id="pinPad" style="max-width:none"></div>
+    <div class="modal-btns" style="margin-top:14px"><button type="button" class="mbtn mbtn-cancel" id="pinCancel">취소</button></div>
+  </div>
+</div>
+
+<!-- 설정 시트 -->
+<div class="veil" id="setVeil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h3 id="setTitle">설정</h3>
+    <div class="sheet-row">
+      <div>
+        앱 비밀번호 (4자리)
+        <small id="pinStateText">지금은 꺼져 있어요 (누구나 열 수 있음)</small>
+      </div>
+      <button type="button" class="switch" id="pinSwitch" aria-label="앱 비밀번호 사용"><i></i></button>
+    </div>
+    <div class="sheet-row">
+      <div>
+        광고 개인정보 설정<small>맞춤 광고 관련 설정을 바꿔요</small>
+      </div>
+      <button type="button" class="mini-btn" id="btnAdPrivacy">열기</button>
+    </div>
+    <div class="sheet-row">
+      <div>
+        개인정보처리방침<small>앱이 무엇을 저장하는지 보여 드려요</small>
+      </div>
+      <button type="button" class="mini-btn" id="btnPrivacy">보기</button>
+    </div>
+    <div class="sheet-row">
+      <div>
+        앱 정보<small id="appInfo">어르신 연락처 안전금고 · 만든 곳 AJ통신</small>
+      </div>
+    </div>
+    <div class="modal-btns one" style="margin-top:16px">
+      <button type="button" class="mbtn mbtn-cancel" id="setClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 보내기 형식 시트 -->
+<div class="veil" id="shareVeil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <h3 id="shareTitle">백업 파일 보내기</h3>
+    <p id="shareDesc">카카오톡에서 잘 열리는 <strong>.txt</strong> 파일을 권해 드려요.</p>
+    <div class="modal-btns one" style="gap:10px">
+      <button type="button" class="mbtn mbtn-ok is-vault" id="shareTxt">카톡용 파일(.txt)로 보내기</button>
+      <button type="button" class="mbtn mbtn-ok" id="shareVcf">연락처 파일(.vcf)로 보내기</button>
+      <button type="button" class="mbtn mbtn-cancel" id="shareCancel">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="bridge.js"></script>
+<script src="admob.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var APP_VERSION = '1.0.0';
+  var K_VAULT = 'cvault.contacts.v1';
+  var K_TIME = 'cvault.lastSaved.v1';
+  var K_PIN = 'cvault.pin.v1';
+  var LIST_PAGE = 20;
+
+  var state = {
+    vault: [],          // [{name, number}]
+    phone: [],          // [{name, number}] (폰 주소록에서 읽은 것)
+    lastSaved: '',
+    pin: { enabled: false, salt: '', hash: '' },
+    unlocked: false,
+    pinMemory: '',      // 이번 실행 동안만 기억(백업 암호화용)
+    showAll: false,
+    phoneRead: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var native = window.ContactVaultNative;
+
+  /* ── 공통 유틸 ─────────────────────────────────────────── */
+  function norm(raw) {
+    var d = String(raw == null ? '' : raw).replace(/[^0-9+]/g, '').replace(/^\+/, '');
+    if (d.indexOf('82') === 0 && d.length >= 11) d = '0' + d.slice(2);
+    return d;
+  }
+
+  function prettyNumber(raw) {
+    return String(raw == null ? '' : raw).trim();
+  }
+
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+
+  function stampText(d) {
+    var h = d.getHours();
+    var ampm = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ampm + ' ' + hh + ':' + two(d.getMinutes());
+  }
+
+  function fileStamp(d) {
+    return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()) + '-' + two(d.getHours()) + two(d.getMinutes());
+  }
+
+  var toastTimer = null;
+  function toast(msg, opts) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.toggle('is-busy', !!(opts && opts.busy));
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, (opts && opts.ms) || 2600);
+  }
+
+  function busy(on, why) {
+    var ids = ['btnSave', 'btnRestore', 'btnShare', 'btnImport', 'btnSettings'];
+    ids.forEach(function (id) { var b = $(id); if (b) b.disabled = !!on; });
+    if (on) toast(why || '잠시만 기다려 주세요…', { busy: true, ms: 20000 });
+    else { $('toast').classList.remove('show'); }
+  }
+
+  /* ── 저장소 (네이티브 SharedPreferences ↔ 웹 localStorage) ── */
+  async function storeGet(key) {
+    if (native) {
+      try {
+        var r = await native.getItem(key);
+        if (r && r.value !== undefined && r.value !== null) return r.value;
+        return null;
+      } catch (e) { /* 아래 localStorage 로 대체 */ }
+    }
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  async function storeSet(key, value) {
+    if (native) {
+      try { await native.setItem(key, String(value)); return; } catch (e) { /* 대체 */ }
+    }
+    try { localStorage.setItem(key, String(value)); } catch (e) {}
+  }
+
+  /* ── 암호 (PIN 백업 파일 잠금) ─────────────────────────── */
+  var cryptoOK = !!(window.crypto && window.crypto.subtle && window.TextEncoder);
+
+  function b64enc(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+  function b64dec(str) {
+    var raw = atob(str);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  async function deriveKey(pin, salt) {
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: 120000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptText(pin, text) {
+    if (!cryptoOK) throw new Error('no-crypto');
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await deriveKey(pin, salt);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(text));
+    return 'AJCV1:' + b64enc(salt) + ':' + b64enc(iv) + ':' + b64enc(new Uint8Array(ct));
+  }
+
+  async function decryptText(pin, payload) {
+    if (!cryptoOK) throw new Error('no-crypto');
+    var parts = String(payload).trim().split(':');
+    if (parts.length !== 4 || parts[0] !== 'AJCV1') throw new Error('bad-format');
+    var salt = b64dec(parts[1]), iv = b64dec(parts[2]), data = b64dec(parts[3]);
+    var key = await deriveKey(pin, salt);
+    var clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
+    return new TextDecoder().decode(clear);
+  }
+
+  function simpleHash(str) {
+    var h = 0;
+    for (var i = 0; i < str.length; i++) { h = ((h << 5) - h + str.charCodeAt(i)) | 0; }
+    return 'h' + (h >>> 0).toString(16) + '-' + str.length;
+  }
+
+  async function hashPin(pin, salt) {
+    if (cryptoOK) {
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
+      return b64enc(new Uint8Array(buf));
+    }
+    return simpleHash(salt + ':' + pin);
+  }
+
+  function newSalt() {
+    if (cryptoOK) return b64enc(crypto.getRandomValues(new Uint8Array(16)));
+    return 's' + Date.now().toString(36);
+  }
+
+  /* ── 비교 ─────────────────────────────────────────────── */
+  function mapByNumber(list) {
+    var m = new Map();
+    (list || []).forEach(function (c) {
+      var k = norm(c.number);
+      if (!k || k.length < 4) return;
+      if (!m.has(k)) m.set(k, c);
+    });
+    return m;
+  }
+
+  function diff() {
+    var vM = mapByNumber(state.vault);
+    var pM = mapByNumber(state.phone);
+    var missing = [];
+    var added = [];
+    vM.forEach(function (c, k) { if (!pM.has(k)) missing.push(c); });
+    pM.forEach(function (c, k) { if (!vM.has(k)) added.push(c); });
+    return { missing: missing, added: added };
+  }
+
+  /* ── 렌더 ─────────────────────────────────────────────── */
+  function render() {
+    var d = diff();
+    var vaultCount = state.vault.length;
+
+    $('vaultCount').innerHTML = vaultCount + '<span>명</span>';
+    $('phoneCount').innerHTML = state.phoneRead ? (state.phone.length + '<span>명</span>') : ('-<span>명</span>');
+    $('lastSaved').textContent = state.lastSaved || '아직 저장한 적이 없어요';
+
+    var pill = $('statusPill');
+    if (d.missing.length) {
+      pill.textContent = '지워진 번호 ' + d.missing.length + '명';
+      pill.classList.add('is-warn');
+      $('missingBanner').hidden = false;
+      $('missingText').textContent = '지워진 연락처 ' + d.missing.length + '명을 찾았어요. 아래 파란 버튼을 눌러 되살려 주세요.';
+      $('restoreDesc').textContent = '사라진 ' + d.missing.length + '명을 바로 되살릴 수 있어요';
+    } else if (state.phoneRead) {
+      pill.textContent = '안전하게 보관 중';
+      pill.classList.remove('is-warn');
+      $('missingBanner').hidden = true;
+      $('restoreDesc').textContent = '지워진 번호가 없어요. 모두 폰에 있어요';
+    } else if (!vaultCount) {
+      pill.textContent = '금고가 비어 있어요';
+      pill.classList.remove('is-warn');
+      $('missingBanner').hidden = true;
+    } else {
+      pill.textContent = '금고 ' + vaultCount + '명 보관 중';
+      pill.classList.remove('is-warn');
+      $('missingBanner').hidden = true;
+    }
+
+    if (d.added.length) {
+      $('newBanner').hidden = false;
+      $('newText').textContent = '새로 생긴 연락처 ' + d.added.length + '명이 있어요. 금고에 넣어 둘까요?';
+      $('saveDesc').textContent = '새 번호 ' + d.added.length + '명을 금고에 넣어요';
+    } else {
+      $('newBanner').hidden = true;
+      $('saveDesc').textContent = '지금 폰에 있는 번호를 안전하게 넣어 둬요';
+    }
+
+    renderList(d);
+  }
+
+  function renderList(d) {
+    var box = $('contactList');
+    box.innerHTML = '';
+    if (!state.vault.length) {
+      var hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = '아직 금고가 비어 있어요. 위의 초록색 “내 연락처 금고에 저장하기”를 한 번만 눌러 주세요.';
+      box.appendChild(hint);
+      $('btnMore').hidden = true;
+      return;
+    }
+
+    var pM = mapByNumber(state.phone);
+    var items = state.vault.slice().reverse();
+    var limit = state.showAll ? items.length : LIST_PAGE;
+
+    items.slice(0, limit).forEach(function (c) {
+      var k = norm(c.number);
+      var isMissing = state.phoneRead && !pM.has(k);
+      var row = document.createElement('div');
+      row.className = 'contact-row' + (isMissing ? ' is-missing' : '');
+      var left = document.createElement('div');
+      var nm = document.createElement('div');
+      nm.className = 'contact-name';
+      nm.textContent = c.name || '이름 없음';
+      var ph = document.createElement('div');
+      ph.className = 'contact-phone';
+      ph.textContent = prettyNumber(c.number);
+      left.appendChild(nm); left.appendChild(ph);
+      var tag = document.createElement('span');
+      if (isMissing) { tag.className = 'tag tag-miss'; tag.textContent = '지워짐'; }
+      else { tag.className = 'tag tag-ok'; tag.textContent = '보관 중'; }
+      row.appendChild(left); row.appendChild(tag);
+      box.appendChild(row);
+    });
+
+    if (items.length > LIST_PAGE) {
+      $('btnMore').hidden = false;
+      $('btnMore').textContent = state.showAll ? '접기' : '전체 보기 (' + items.length + '명)';
+    } else {
+      $('btnMore').hidden = true;
+    }
+  }
+
+  /* ── 저장/불러오기 ────────────────────────────────────── */
+  async function persist() {
+    await storeSet(K_VAULT, JSON.stringify(state.vault));
+    await storeSet(K_TIME, state.lastSaved || '');
+  }
+
+  async function loadAll() {
+    var rawVault = await storeGet(K_VAULT);
+    if (rawVault) {
+      try {
+        var arr = JSON.parse(rawVault);
+        if (Array.isArray(arr)) state.vault = arr.filter(function (c) { return c && norm(c.number); });
+      } catch (e) {}
+    }
+    state.lastSaved = (await storeGet(K_TIME)) || '';
+
+    var rawPin = await storeGet(K_PIN);
+    if (rawPin) {
+      try {
+        var p = JSON.parse(rawPin);
+        if (p && p.enabled) state.pin = { enabled: true, salt: p.salt || '', hash: p.hash || '' };
+      } catch (e) {}
+    }
+  }
+
+  async function savePinConfig() {
+    await storeSet(K_PIN, JSON.stringify(state.pin));
+  }
+
+  /* ── 폰 주소록 읽기 ───────────────────────────────────── */
+  async function readPhone(quiet) {
+    if (!native) {
+      state.phoneRead = true;
+      if (!state.phone.length) state.phone = demoContacts();
+      return true;
+    }
+    try {
+      var res = await native.readContacts();
+      var list = (res && res.contacts) || [];
+      state.phone = list.map(function (c) {
+        return { name: (c.name || '').trim() || '이름 없음', number: String(c.number || '').trim() };
+      }).filter(function (c) { return norm(c.number).length >= 4; });
+      state.phoneRead = true;
+      return true;
+    } catch (e) {
+      state.phoneRead = false;
+      if (!quiet) {
+        if (e && e.code === 'PERMISSION_DENIED') {
+          toast('연락처를 읽으려면 “허용”을 눌러 주세요. 설정 → 앱 → 권한에서 바꿀 수 있어요.', { ms: 4000 });
+        } else {
+          toast('폰 주소록을 읽지 못했어요. 잠시 뒤 다시 해 주세요.', { ms: 3600 });
+        }
+      }
+      return false;
+    }
+  }
+
+  /* ── 버튼 1: 금고에 저장 ──────────────────────────────── */
+  async function onSave() {
+    busy(true, '폰 주소록을 확인하고 있어요…');
+    var ok = await readPhone(false);
+    if (!ok) { busy(false); render(); return; }
+    var d = diff();
+
+    if (!d.added.length) {
+      state.lastSaved = stampText(new Date()) + ' 확인';
+      await persist();
+      busy(false);
+      render();
+      toast('이미 모든 연락처(' + state.vault.length + '명)가 금고에 안전하게 있어요!');
+      return;
+    }
+
+    busy(false);
+    askConfirm({
+      title: '새로 생긴 연락처 ' + d.added.length + '명이 있어요',
+      desc: '금고에 넣어 둘까요? 금고에 있던 연락처는 지우지 않아요.',
+      okText: d.added.length + '명 금고에 넣기',
+      okClass: 'is-vault',
+      items: d.added,
+      onOk: async function () {
+        state.vault = state.vault.concat(d.added.map(function (c) {
+          return { name: c.name || '이름 없음', number: prettyNumber(c.number) };
+        }));
+        state.lastSaved = stampText(new Date()) + ' 저장';
+        await persist();
+        render();
+        toast('새 연락처 ' + d.added.length + '명을 금고에 안전하게 넣었어요!');
+      }
+    });
+  }
+
+  /* ── 버튼 2: 지워진 연락처 되살리기 ───────────────────── */
+  async function onRestore() {
+    busy(true, '폰 주소록을 확인하고 있어요…');
+    var ok = await readPhone(false);
+    if (!ok) { busy(false); render(); return; }
+    var d = diff();
+    busy(false);
+    render();
+
+    if (!d.missing.length) {
+      toast('지워진 연락처가 없어요. 모두 폰에 그대로 있어요!');
+      return;
+    }
+
+    askConfirm({
+      title: '지워진 ' + d.missing.length + '명을 찾았어요',
+      desc: '금고에 보관해 둔 번호예요. 폰 주소록에 다시 넣을까요?',
+      okText: d.missing.length + '명 되살리기',
+      okClass: 'is-ok',
+      items: d.missing,
+      onOk: async function () {
+        busy(true, '주소록에 다시 넣고 있어요…');
+        var added = 0, skipped = 0, failed = 0;
+        if (native) {
+          try {
+            var res = await native.addContacts(d.missing.map(function (c) {
+              return { name: c.name || '이름 없음', number: prettyNumber(c.number) };
+            }));
+            added = (res && res.added) || 0;
+            skipped = (res && res.skipped) || 0;
+            failed = (res && res.failed) || 0;
+          } catch (e) {
+            busy(false);
+            toast(failText(e), { ms: 4200 });
+            return;
+          }
+        } else {
+          state.phone = state.phone.concat(d.missing);
+          added = d.missing.length;
+        }
+        await readPhone(!failed);
+        busy(false);
+        render();
+        if (failed) toast(added + '명은 되살렸어요. ' + failed + '명은 넣지 못했어요.', { ms: 4200 });
+        else if (skipped) toast(added + '명을 되살렸어요. ' + skipped + '명은 이미 폰에 있었어요.');
+        else toast('지워진 연락처 ' + added + '명을 모두 되살렸어요!');
+      }
+    });
+  }
+
+  function failText(e) {
+    if (e && e.code === 'PERMISSION_DENIED') return '주소록에 넣으려면 “허용”이 필요해요. 설정 → 앱 → 권한에서 켜 주세요.';
+    return '주소록에 넣지 못했어요. 잠시 뒤 다시 해 주세요.';
+  }
+
+  /* ── 버튼 3: 백업 파일 보내기 ─────────────────────────── */
+  function buildTxt() {
+    var lines = ['# 어르신 연락처 안전금고 백업'];
+    lines.push('# 보관 ' + state.vault.length + '명 · ' + stampText(new Date()));
+    lines.push('# 형식: 이름 | 전화번호  (첫 줄이 # 으로 시작하면 설명으로 봅니다)');
+    state.vault.forEach(function (c) {
+      lines.push((c.name || '이름 없음') + ' | ' + prettyNumber(c.number));
+    });
+    return lines.join('\r\n');
+  }
+
+  function buildVcf() {
+    var out = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:어르신 연락처 안전금고 백업', 'END:VCARD'];
+    state.vault.forEach(function (c) {
+      var name = String(c.name || '이름 없음').replace(/[\r\n;]/g, ' ').replace(/,/g, ' ');
+      var num = norm(c.number) ? prettyNumber(c.number) : '';
+      out.push('BEGIN:VCARD');
+      out.push('VERSION:3.0');
+      out.push('FN:' + name);
+      out.push('N:' + name + ';;;;');
+      out.push('TEL;TYPE=CELL:' + num);
+      out.push('END:VCARD');
+    });
+    return out.join('\r\n');
+  }
+
+  function onShare() {
+    if (!state.vault.length) { toast('금고가 비어 있어요. 먼저 연락처를 저장해 주세요.'); return; }
+    $('shareVeil').hidden = false;
+    $('shareDesc').innerHTML = '지금 금고에 있는 <strong>' + state.vault.length + '명</strong>이 담긴 백업 파일을 보내요.<br>카카오톡에서 잘 열리는 <strong>.txt</strong> 파일을 권해 드려요.';
+  }
+
+  async function doShare(format) {
+    $('shareVeil').hidden = true;
+    busy(true, '백업 파일을 만들고 있어요…');
+    var content = format === 'vcf' ? buildVcf() : buildTxt();
+    var ext = format === 'vcf' ? 'vcf' : 'txt';
+    var mime = format === 'vcf' ? 'text/x-vcard' : 'text/plain';
+    var filename = '어르신_연락처_안전금고_' + fileStamp(new Date()) + '.' + ext;
+
+    if (state.pin.enabled) {
+      var pin = state.pinMemory;
+      if (!pin) {
+        busy(false);
+        pin = await askPin('백업 파일에 걸 비밀번호', '금고 비밀번호 4자리를 눌러 주세요. 이 비밀번호를 아는 사람만 이 파일을 열 수 있어요.');
+        if (!pin) return;
+        busy(true, '백업 파일을 잠그고 있어요…');
+      }
+      try {
+        content = await encryptText(pin, content);
+        filename = '어르신_연락처_안전금고_잠금_' + fileStamp(new Date()) + '.txt';
+        mime = 'text/plain';
+      } catch (e) {
+        busy(false);
+        toast('파일을 잠그지 못했어요. 잠시 뒤 다시 해 주세요.', { ms: 3600 });
+        return;
+      }
+    }
+
+    if (native) {
+      try {
+        await native.shareBackup({
+          filename: filename,
+          content: content,
+          mimeType: mime,
+          subject: '어르신 연락처 안전금고 백업',
+          text: '연락처 안전금고 백업 파일입니다. (' + state.vault.length + '명)'
+        });
+        busy(false);
+        toast('보낼 앱을 고르는 화면이 나옵니다. 카카오톡을 눌러 주세요.', { ms: 3400 });
+      } catch (e) {
+        busy(false);
+        toast('파일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.', { ms: 3600 });
+      }
+      return;
+    }
+
+    /* 웹 미리보기: 파일 내려받기 */
+    var a = document.createElement('a');
+    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); }, 1200);
+    busy(false);
+    toast('미리보기 모드라 파일로 내려받았어요.');
+  }
+
+  /* ── 버튼 4: 파일에서 불러오기 ────────────────────────── */
+  function parseBackup(text) {
+    var rows = [];
+    var cur = null;
+    String(text).split(/\r?\n/).forEach(function (raw) {
+      var s = raw.trim();
+      if (!s) return;
+      if (s.charAt(0) === '#') return;
+      if (/^BEGIN:VCARD/i.test(s)) { cur = { name: '', numbers: [] }; return; }
+      if (/^END:VCARD/i.test(s)) {
+        if (cur && cur.numbers.length) {
+          cur.numbers.forEach(function (n) {
+            if (norm(n)) rows.push({ name: cur.name || '이름 없음', number: n });
+          });
+        }
+        cur = null; return;
+      }
+      if (cur) {
+        if (/^FN[;:]/i.test(s)) { var i1 = s.indexOf(':'); if (i1 > 0) cur.name = s.slice(i1 + 1).trim(); return; }
+        if (/^N[;:]/i.test(s)) {
+          if (!cur.name) {
+            var i2 = s.indexOf(':');
+            if (i2 > 0) {
+              var parts = s.slice(i2 + 1).split(';');
+              var nm = (parts[1] || parts[0] || '').trim();
+              if (nm) cur.name = nm;
+            }
+          }
+          return;
+        }
+        if (/^TEL[^:]*:/i.test(s)) { cur.numbers.push(s.slice(s.indexOf(':') + 1).trim()); return; }
+        return;
+      }
+      var bar = s.indexOf('|');
+      if (bar === -1) bar = s.indexOf('\t');
+      if (bar !== -1) {
+        var name = s.slice(0, bar).trim().replace(/^["']|["']$/g, '');
+        var phone = s.slice(bar + 1).trim();
+        if (norm(phone)) rows.push({ name: name || '이름 없음', number: phone });
+        return;
+      }
+      var m = s.match(/([0-9][0-9\-+()\s]{5,})$/);
+      if (m && norm(m[1])) {
+        var nm2 = s.slice(0, s.length - m[1].length).trim().replace(/[|,\t]+$/, '');
+        rows.push({ name: nm2 || '이름 없음', number: m[1].trim() });
+      }
+    });
+    return rows;
+  }
+
+  async function readFileText(file) {
+    if (file.text) {
+      try { return await file.text(); } catch (e) {}
+    }
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsText(file, 'utf-8');
+    });
+  }
+
+  async function onFilePicked(input) {
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    busy(true, '파일을 읽고 있어요…');
+    var raw;
+    try { raw = await readFileText(file); }
+    catch (e) { busy(false); toast('파일을 읽지 못했어요. 다른 파일로 해 보세요.', { ms: 3600 }); return; }
+
+    var text = raw.replace(/^\uFEFF/, '');
+    if (text.indexOf('AJCV1:') === 0) {
+      busy(false);
+      var pin = await askPin('잠긴 백업 파일 열기', '이 파일은 비밀번호로 잠겨 있어요. 그때 정한 4자리를 눌러 주세요.');
+      if (!pin) return;
+      busy(true, '파일을 여는 중이에요…');
+      try { text = await decryptText(pin, text.trim()); }
+      catch (e) { busy(false); toast('비밀번호가 맞지 않아요. 다시 해 보세요.', { ms: 3600 }); return; }
+    }
+
+    var rows = parseBackup(text);
+    if (!rows.length) { busy(false); toast('이 파일에서는 연락처를 찾지 못했어요.', { ms: 3400 }); return; }
+
+    var vM = mapByNumber(state.vault);
+    var fresh = [];
+    rows.forEach(function (c) {
+      var k = norm(c.number);
+      if (!k || vM.has(k)) return;
+      vM.set(k, c);
+      fresh.push({ name: c.name || '이름 없음', number: prettyNumber(c.number) });
+    });
+    busy(false);
+
+    if (!fresh.length) {
+      toast('이미 금고에 있는 연락처예요. (' + rows.length + '명 확인)');
+      return;
+    }
+
+    askConfirm({
+      title: '금고 파일에서 ' + fresh.length + '명을 찾았어요',
+      desc: '금고에 넣고, 폰 주소록에 없는 번호는 폰에도 채울까요?',
+      okText: fresh.length + '명 불러오기',
+      okClass: 'is-ok',
+      items: fresh,
+      onOk: async function () {
+        state.vault = state.vault.concat(fresh);
+        state.lastSaved = stampText(new Date()) + ' 불러옴';
+        await persist();
+
+        busy(true, '폰 주소록에 채우고 있어요…');
+        var okRead = await readPhone(true);
+        var toAdd = [];
+        if (okRead) {
+          var pM = mapByNumber(state.phone);
+          fresh.forEach(function (c) { if (!pM.has(norm(c.number))) toAdd.push(c); });
+        }
+        if (native && toAdd.length) {
+          try { await native.addContacts(toAdd); } catch (e) {}
+          await readPhone(true);
+        } else if (!native) {
+          state.phone = state.phone.concat(toAdd);
+        }
+        busy(false);
+        render();
+        toast('백업 파일에서 ' + fresh.length + '명을 금고에 넣었어요!' + (toAdd.length ? ' 폰에도 ' + toAdd.length + '명 채웠어요.' : ''));
+      }
+    });
+  }
+
+  /* ── 확인 모달 ────────────────────────────────────────── */
+  var confirmHandler = null;
+  function askConfirm(opts) {
+    $('cfTitle').textContent = opts.title || '확인';
+    $('cfDesc').textContent = opts.desc || '';
+    var list = $('cfList');
+    list.innerHTML = '';
+    var items = opts.items || [];
+    items.slice(0, 60).forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'contact-row';
+      var left = document.createElement('div');
+      var nm = document.createElement('div');
+      nm.className = 'contact-name'; nm.textContent = c.name || '이름 없음';
+      var ph = document.createElement('div');
+      ph.className = 'contact-phone'; ph.textContent = prettyNumber(c.number);
+      left.appendChild(nm); left.appendChild(ph); row.appendChild(left);
+      list.appendChild(row);
+    });
+    if (items.length > 60) {
+      var more = document.createElement('div');
+      more.className = 'contact-phone';
+      more.style.padding = '6px 4px';
+      more.textContent = '… 외 ' + (items.length - 60) + '명';
+      list.appendChild(more);
+    }
+    list.hidden = !items.length;
+
+    var ok = $('cfOk');
+    ok.textContent = opts.okText || '확인';
+    ok.className = 'mbtn mbtn-ok ' + (opts.okClass || '');
+
+    $('cfCancel').textContent = opts.cancelText || '닫기';
+    confirmHandler = opts.onOk || null;
+    $('confirmVeil').hidden = false;
+  }
+
+  function closeConfirm() {
+    $('confirmVeil').hidden = true;
+    confirmHandler = null;
+  }
+
+  $('cfCancel').addEventListener('click', closeConfirm);
+  $('cfOk').addEventListener('click', async function () {
+    var fn = confirmHandler;
+    closeConfirm();
+    if (fn) { try { await fn(); } catch (e) { busy(false); toast('처리하지 못했어요. 다시 해 주세요.'); } }
+  });
+
+  /* ── 비밀번호 입력/설정 모달 ──────────────────────────── */
+  var pinState = { buffer: '', resolve: null, mode: 'ask', first: '', titleAsk: '', descAsk: '' };
+
+  function renderDots(el, count) {
+    var dots = el.querySelectorAll('i');
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i < count);
+  }
+
+  function buildKeypad(el, onKey) {
+    el.innerHTML = '';
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '취소', '0', '⌫'].forEach(function (label) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      if (label === '취소' || label === '⌫') b.className = 'ghost';
+      b.addEventListener('click', function () { onKey(label); });
+      el.appendChild(b);
+    });
+  }
+
+  function askPin(title, desc) {
+    return new Promise(function (resolve) {
+      pinState.buffer = '';
+      pinState.resolve = resolve;
+      pinState.mode = 'ask';
+      pinState.titleAsk = title || '비밀번호';
+      pinState.descAsk = desc || '4자리를 눌러 주세요';
+      $('pinTitle').textContent = pinState.titleAsk;
+      $('pinDesc').textContent = pinState.descAsk;
+      $('pinError').textContent = '';
+      renderDots($('pinDots'), 0);
+      $('pinVeil').hidden = false;
+    });
+  }
+
+  function askPinTwice(title, desc) {
+    return new Promise(function (resolve) {
+      pinState.buffer = '';
+      pinState.first = '';
+      pinState.resolve = resolve;
+      pinState.mode = 'set';
+      $('pinTitle').textContent = title || '비밀번호 정하기';
+      $('pinDesc').textContent = desc || '새 비밀번호 4자리를 눌러 주세요';
+      $('pinError').textContent = '';
+      renderDots($('pinDots'), 0);
+      $('pinVeil').hidden = false;
+    });
+  }
+
+  function closePin(result) {
+    $('pinVeil').hidden = true;
+    var r = pinState.resolve;
+    pinState.resolve = null;
+    pinState.buffer = '';
+    pinState.first = '';
+    if (r) r(result);
+  }
+
+  async function onPinKey(label) {
+    if (label === '취소') { closePin(null); return; }
+    if (label === '⌫') {
+      pinState.buffer = pinState.buffer.slice(0, -1);
+      renderDots($('pinDots'), pinState.buffer.length);
+      return;
+    }
+    if (pinState.buffer.length >= 4) return;
+    pinState.buffer += label;
+    renderDots($('pinDots'), pinState.buffer.length);
+    if (pinState.buffer.length < 4) return;
+
+    var pin = pinState.buffer;
+    pinState.buffer = '';
+
+    if (pinState.mode === 'ask') { closePin(pin); return; }
+
+    /* mode === 'set': 두 번 확인 */
+    if (!pinState.first) {
+      pinState.first = pin;
+      $('pinDesc').textContent = '한 번 더 눌러 확인해 주세요';
+      $('pinError').textContent = '';
+      renderDots($('pinDots'), 0);
+      return;
+    }
+    if (pinState.first !== pin) {
+      pinState.first = '';
+      $('pinError').textContent = '두 번이 서로 달라요. 처음부터 다시 눌러 주세요.';
+      $('pinDesc').textContent = '새 비밀번호 4자리를 눌러 주세요';
+      renderDots($('pinDots'), 0);
+      return;
+    }
+    closePin(pin);
+  }
+
+  buildKeypad($('pinPad'), onPinKey);
+  $('pinCancel').addEventListener('click', function () { closePin(null); });
+
+  /* ── 잠금 화면 ────────────────────────────────────────── */
+  var lockBuf = '';
+  function showLock() {
+    $('lockScreen').hidden = false;
+    $('appRoot').hidden = true;
+    lockBuf = '';
+    $('lockError').textContent = '';
+    renderDots($('lockDots'), 0);
+  }
+
+  async function onLockKey(k) {
+    if (k === '취소' || k === '⌫') {
+      lockBuf = lockBuf.slice(0, -1);
+      renderDots($('lockDots'), lockBuf.length);
+      return;
+    }
+    if (lockBuf.length >= 4) return;
+    lockBuf += k;
+    renderDots($('lockDots'), lockBuf.length);
+    if (lockBuf.length < 4) return;
+
+    var pin = lockBuf;
+    lockBuf = '';
+    var h = await hashPin(pin, state.pin.salt);
+    if (h === state.pin.hash) {
+      state.pinMemory = pin;
+      state.unlocked = true;
+      $('lockScreen').hidden = true;
+      await start();
+    } else {
+      $('lockDots').classList.add('shake');
+      setTimeout(function () { $('lockDots').classList.remove('shake'); }, 320);
+      renderDots($('lockDots'), 0);
+      $('lockError').textContent = '비밀번호가 맞지 않아요';
+    }
+  }
+
+  buildKeypad($('lockPad'), onLockKey);
+
+  $('lockSkip').addEventListener('click', function () {
+    askConfirm({
+      title: '비밀번호를 잊으셨나요?',
+      desc: '비밀번호를 끄면 앱을 바로 열 수 있어요. 금고에 보관한 연락처는 그대로 남습니다. (비밀번호로 잠근 백업 파일은 비밀번호를 알아야 열 수 있어요.)',
+      okText: '비밀번호 끄고 열기',
+      okClass: 'is-warn',
+      onOk: async function () {
+        state.pin = { enabled: false, salt: '', hash: '' };
+        await savePinConfig();
+        state.unlocked = true;
+        state.pinMemory = '';
+        $('lockScreen').hidden = true;
+        await start();
+      }
+    });
+  });
+
+  /* ── 설정 시트 ────────────────────────────────────────── */
+  function refreshPinUI() {
+    var sw = $('pinSwitch');
+    sw.classList.toggle('on', state.pin.enabled);
+    $('pinStateText').textContent = state.pin.enabled
+      ? '켜져 있어요 (앱을 열 때 4자리를 물어봐요)'
+      : '지금은 꺼져 있어요 (누구나 열 수 있음)';
+  }
+
+  $('btnSettings').addEventListener('click', function () {
+    refreshPinUI();
+    $('appInfo').textContent = '어르신 연락처 안전금고 ' + APP_VERSION + ' · 만든 곳 AJ통신';
+    $('setVeil').hidden = false;
+  });
+  $('setClose').addEventListener('click', function () { $('setVeil').hidden = true; });
+  $('setVeil').addEventListener('click', function (e) { if (e.target === $('setVeil')) $('setVeil').hidden = true; });
+
+  $('pinSwitch').addEventListener('click', async function () {
+    if (!state.pin.enabled) {
+      var pin = await askPinTwice('앱 비밀번호 정하기', '새 비밀번호 4자리를 눌러 주세요');
+      if (!pin) return;
+      var salt = newSalt();
+      state.pin = { enabled: true, salt: salt, hash: await hashPin(pin, salt) };
+      state.pinMemory = pin;
+      await savePinConfig();
+      refreshPinUI();
+      toast('이제 앱을 열 때 비밀번호를 물어봐요. 잊지 않게 적어 두세요!', { ms: 3600 });
+    } else {
+      var now = await askPin('비밀번호 확인', '지금 쓰는 비밀번호 4자리를 눌러 주세요');
+      if (!now) return;
+      var h = await hashPin(now, state.pin.salt);
+      if (h !== state.pin.hash) { toast('비밀번호가 맞지 않아요.', { ms: 3000 }); return; }
+      state.pin = { enabled: false, salt: '', hash: '' };
+      state.pinMemory = '';
+      await savePinConfig();
+      refreshPinUI();
+      toast('비밀번호를 껐어요. 이제 바로 열립니다.');
+    }
+  });
+
+  $('btnPrivacy').addEventListener('click', function () {
+    var url = 'https://sky1982sk.github.io/telecom-calculator/privacy-contact-vault.html';
+    if (native) {
+      try {
+        window.open(url, '_system');
+        return;
+      } catch (e) {}
+    }
+    window.open(url, '_blank');
+  });
+
+  $('btnAdPrivacy').addEventListener('click', function () {
+    var api = window.ContactVaultAds;
+    if (api && api.available && api.showPrivacyOptions) {
+      api.showPrivacyOptions().then(function (ok) {
+        if (!ok) toast('광고 설정을 열지 못했어요.');
+      });
+    } else {
+      toast('이 화면은 앱에서만 쓸 수 있어요.');
+    }
+  });
+
+  /* ── 보내기 시트 ──────────────────────────────────────── */
+  $('btnShare').addEventListener('click', onShare);
+  $('shareTxt').addEventListener('click', function () { doShare('txt'); });
+  $('shareVcf').addEventListener('click', function () { doShare('vcf'); });
+  $('shareCancel').addEventListener('click', function () { $('shareVeil').hidden = true; });
+  $('shareVeil').addEventListener('click', function (e) { if (e.target === $('shareVeil')) $('shareVeil').hidden = true; });
+
+  /* ── 나머지 버튼 ──────────────────────────────────────── */
+  $('btnSave').addEventListener('click', onSave);
+  $('btnRestore').addEventListener('click', onRestore);
+  $('btnImport').addEventListener('click', function () { $('filePick').click(); });
+  $('filePick').addEventListener('change', function () { onFilePicked(this); });
+  $('btnMore').addEventListener('click', function () { state.showAll = !state.showAll; render(); });
+
+  /* ── 미리보기(웹) 체험 도구 ───────────────────────────── */
+  function demoContacts() {
+    return [
+      { name: '큰아들 민수', number: '010-2345-6789' },
+      { name: '작은딸 지영', number: '010-3456-7890' },
+      { name: '김영숙 여사님', number: '010-4567-8901' },
+      { name: '동네 내과 원장님', number: '053-621-1234' },
+      { name: 'AJ통신 사장님', number: '010-8214-0004' }
+    ];
+  }
+
+  if (!native) {
+    $('demoBox').hidden = false;
+    $('demoDelete2').addEventListener('click', function () {
+      if (state.phone.length <= 2) { toast('더 지울 체험 연락처가 없어요.'); return; }
+      state.phone = state.phone.slice(2);
+      state.phoneRead = true;
+      render();
+      toast('폰 연락처 2명을 지운 것처럼 만들었어요. “다시 불러오기”를 눌러 보세요!');
+    });
+    $('demoAdd1').addEventListener('click', function () {
+      var num = '010-' + String(1000 + Math.floor(Math.random() * 8999)) + '-' + String(1000 + Math.floor(Math.random() * 8999));
+      state.phone = state.phone.concat([{ name: '새 이웃 박씨', number: num }]);
+      state.phoneRead = true;
+      render();
+      toast('새 번호 1명이 생긴 것처럼 만들었어요. “저장하기”를 눌러 보세요!');
+    });
+    $('demoReset').addEventListener('click', function () {
+      state.phone = demoContacts();
+      state.phoneRead = true;
+      render();
+      toast('체험 상태를 처음으로 되돌렸어요.');
+    });
+  }
+
+  /* ── 시작 ─────────────────────────────────────────────── */
+  async function start() {
+    $('lockScreen').hidden = true;
+    $('appRoot').hidden = false;
+    render();
+    var ok = await readPhone(true);
+    if (!ok && native) {
+      /* 권한이 아직 없을 수 있으니 저장 버튼을 누를 때 정식으로 요청한다 */
+      state.phoneRead = false;
+    }
+    render();
+    if (native && !state.vault.length && state.phone.length) {
+      toast('처음이시죠? 초록색 “금고에 저장하기”를 한 번만 눌러 주세요.', { ms: 4200 });
+    }
+  }
+
+  async function boot() {
+    await loadAll();
+    if (state.pin.enabled) {
+      showLock();
+    } else {
+      $('appRoot').hidden = false;
+      await start();
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState !== 'loading') boot();
+})();
+</script>
+</body>
+</html>

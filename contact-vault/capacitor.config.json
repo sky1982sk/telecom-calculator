@@ -1,0 +1,13 @@
+{
+  "appId": "com.ajtelecom.contactvault",
+  "appName": "어르신 연락처 안전금고",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f6f3ec",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
