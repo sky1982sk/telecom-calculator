@@ -19,7 +19,8 @@
  *   · 폰이 소리(RINGER_MODE_NORMAL)이고 앱 설정의 '경보 소리'가 켜져 있을 때만
  *     STREAM_ALARM(USAGE_ALARM)으로 재생합니다. 그래야 미디어 볼륨이 낮아도
  *     알람 볼륨 기준으로 크게 울립니다.
- *   · 반복 재생하되 최대 15초 뒤 스스로 멈칩니다. 화면이 닫히거나 앱이
+ *   · 1.38초 루프를 두 번(딱 2번 '삐뽀삐뽀') 울리고 약 3초(3,000ms) 뒤
+ *     소리·진동 모두 스스로 멈춥니다(v1.0.2). 화면이 닫히거나 앱이
  *     백그라운드로 가면(handleOnPause) 즉시 멈춥니다.
  *
  * scripts/patch-android.py 가 android/app/src/main/java/com/ajtelecom/paidguard/
@@ -69,7 +70,8 @@ import java.util.Set;
 public class PaidGuardPlugin extends Plugin {
 
     /* ── 경보음(사이렌) ─────────────────────────────── */
-    private static final int SIREN_MAX_MS = 15000;
+    /* 1.38초 루프 × 2회 ≈ 2.76초 → 약 3초에서 자동 정지 (v1.0.2) */
+    private static final int SIREN_MAX_MS = 3000;
     private static final long[] ALARM_VIBRATION = new long[] { 0, 420, 180, 420, 180, 700 };
 
     private MediaPlayer sirenPlayer;

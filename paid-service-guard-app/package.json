@@ -1,7 +1,7 @@
 {
   "name": "paid-service-guard",
-  "version": "1.0.1",
-  "androidVersionCode": 2,
+  "version": "1.0.2",
+  "androidVersionCode": 3,
   "private": true,
   "description": "유료 부가서비스 경보 — 모르고 가입되는 유료 서비스를 폰 안에서 감지해 큰 글씨·큰 소리로 알려 주는 안드로이드 앱 (Capacitor + NotificationListenerService + AdMob)",
   "license": "UNLICENSED",
