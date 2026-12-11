@@ -119,6 +119,8 @@ def main() -> int:
         ck(page.is_visible("#missingBanner"), "지워짐 안내 배너가 뜬다")
         ck("2명" in page.inner_text("#missingText"), "지워진 인원 표시", page.inner_text("#missingText"))
         if shots:
+            page.wait_for_timeout(2700)   # 토스트가 사라진 뒤
+            page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(SHOTS / "02-missing.png"))
 
         # 4. 되살리기

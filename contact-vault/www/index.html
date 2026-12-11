@@ -644,6 +644,16 @@
     await storeSet(K_PIN, JSON.stringify(state.pin));
   }
 
+  /* ── 권한 확인(아직 묻지 않고 상태만 본다) ───────────────── */
+  async function hasReadPermission() {
+    if (!native) return true;
+    try {
+      if (typeof native.checkPermissions !== 'function') return false;
+      var r = await native.checkPermissions();
+      return !!(r && r.read === 'granted');
+    } catch (e) { return false; }
+  }
+
   /* ── 폰 주소록 읽기 ───────────────────────────────────── */
   async function readPhone(quiet) {
     if (!native) {
@@ -1297,9 +1307,11 @@
     $('lockScreen').hidden = true;
     $('appRoot').hidden = false;
     render();
-    var ok = await readPhone(true);
-    if (!ok && native) {
-      /* 권한이 아직 없을 수 있으니 저장 버튼을 누를 때 정식으로 요청한다 */
+    /* 첫 실행에 권한 창이 불쑥 뜨지 않도록, 이미 허용된 경우에만 읽는다.
+       허용 전이면 저장/되살리기 버튼을 눌렀을 때 그때 물어본다. */
+    if (await hasReadPermission()) {
+      await readPhone(true);
+    } else {
       state.phoneRead = false;
     }
     render();
