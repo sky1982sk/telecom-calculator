@@ -47,7 +47,16 @@ contact-vault/
 
 ## 빌드 (GitHub Actions)
 
-`.github/workflows/build-contact-vault.yml` 이 `contact-vault/` 안에서 아래를 자동으로 합니다.
+워크플로 파일은 **`contact-vault/ci/build-contact-vault.yml`** 에 있습니다.
+지금 GitHub 연결(Pickle 앱)에 **workflows 권한이 없어** `.github/workflows/` 로 옮겨 푸시하면
+`refusing to allow a GitHub App to create or update workflow … without workflows permission` 으로 거부됩니다.
+권한이 열리면 아래처럼 옮기고 푸시하면 Actions 가 그대로 빌드합니다.
+
+```bash
+mkdir -p .github/workflows && git mv contact-vault/ci/build-contact-vault.yml .github/workflows/
+```
+
+그 워크플로는 `contact-vault/` 안에서 아래를 자동으로 합니다.
 
 1. Node 22 · JDK 21, `npm install`
 2. 개인정보처리방침 복사 → `npx cap add android`(없을 때) → `npx cap sync android`
@@ -72,6 +81,27 @@ gh run download <run-id> -R sky1982sk/telecom-calculator -n contact-vault-apk
 - 카카오톡에서 `.txt`·`.vcf` 파일이 실제로 보내지고 열리는지
 - 카카오톡으로 받은 파일을 ‘금고 파일에서 불러오기’로 골랐을 때 읽히는지
 - 잠긴 백업 파일을 다른 폰에서 비밀번호로 여는지
+
+## 빌드 (이 작업 환경에서 직접 — Actions 권한이 없을 때 쓴 방법)
+
+2026-12-11 에는 Node 22 · JDK 21 · Android SDK(cmdline-tools, platform 36, build-tools 36)를
+작업 폴더에 직접 내려받아 같은 순서를 로컬에서 돌려 APK·AAB 를 만들었습니다.
+
+```bash
+# 준비: JDK 21, Node 22, ANDROID_HOME(platform-tools · platforms;android-36 · build-tools;36.0.0)
+npm install
+python3 scripts/sync-privacy.py
+npx cap add android && npx cap sync android
+python3 scripts/patch-android.py
+npx @capacitor/assets generate --android
+cd android && ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon --max-workers=1
+# 서명하려면: KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD 환경변수 지정
+```
+
+> 메모리를 4GB 정도만 쓰는 환경에서는 기본 Gradle 힙으로 `bundleRelease` 가
+> “Gradle build daemon disappeared”로 죽습니다. `android/gradle.properties` 의
+> `org.gradle.jvmargs` 를 `-Xmx1024m -Xss512k -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC` 로 낮추고
+> `--max-workers=1`, `MALLOC_ARENA_MAX=2` 로 돌리면 됩니다.
 
 ## 버전 올리기
 
