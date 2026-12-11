@@ -1,7 +1,7 @@
 {
   "name": "store-crm-app",
-  "version": "1.0.0",
-  "androidVersionCode": 1,
+  "version": "1.0.1",
+  "androidVersionCode": 2,
   "private": true,
   "description": "휴대폰 매장 고객관리 — 전국 판매점 사장님용 사후관리 안드로이드 앱 (Capacitor)",
   "license": "UNLICENSED",

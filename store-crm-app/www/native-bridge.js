@@ -6,6 +6,7 @@
    2) 백업           : 내보내기 → 폰 공유 시트, 가져오기 → 파일 선택기 (JSON 형식 그대로)
    3) 알림 탭        : 알림을 누르면 그 고객 카드가 열린다
    4) 알람 설정 안내  : 권한·정확한 알람·배터리 예외 상태를 보여 주고 설정 화면을 연다
+   5) 뒤로가기       : 창(모달)이 열려 있으면 그것만 닫고, 없으면 앱을 종료한다
 
    웹 브라우저(PC·미니앱)에서 열면 이 파일은 곧바로 끝나 아무 일도 하지 않는다.
    고객 정보는 기기 안(localStorage·SharedPreferences)에만 있고 어디로도 보내지 않는다.
@@ -17,7 +18,54 @@
   var isNative = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform());
   var Plugins = (Cap && Cap.Plugins) || {};
   var Alarm = isNative ? Plugins.StoreAlarm : null;
-  var AppPlugin = isNative ? Plugins.App : null;
+  /* @capacitor/app 은 화면 번들에 따로 넣지 않았으므로, Plugins.App 이 없으면 직접 만든다
+     (Capacitor.registerPlugin). 이렇게 해야 뒤로가기 이벤트가 JS 로 들어온다. */
+  var AppPlugin = null;
+  if (isNative) {
+    try {
+      AppPlugin = Plugins.App || (typeof Cap.registerPlugin === 'function' ? Cap.registerPlugin('App') : null);
+    } catch (e) { AppPlugin = null; }
+  }
+
+  /* ── 안드로이드 뒤로가기 ─────────────────────────────────
+     · 앱 안에 창(모달)이 열려 있으면 그 창만 닫는다.
+     · 닫을 창이 없으면 앱을 종료한다(탭 이동은 하지 않는다).
+     네이티브(MainActivity)는 window.__crmHandleBack() 의 결과를 보고 종료 여부를 정하고,
+     @capacitor/app 의 backButton 이벤트도 같은 함수를 쓴다. */
+  var backLastAt = 0;
+  var backClosedModal = false;
+
+  function closeTopModal() {
+    var modal = document.getElementById('modal');
+    if (!modal || modal.hidden) return false;
+    var d = window.__crmDebug;
+    if (d && typeof d.closeModal === 'function') {
+      d.closeModal();
+    } else {
+      modal.hidden = true;
+      document.body.classList.remove('is-modal');
+    }
+    return true;
+  }
+
+  /* true  → 앱 안에서 처리했다(창을 닫았다) = 앱을 끄지 않는다
+     false → 닫을 창이 없다 = 앱을 종료한다 */
+  window.__crmHandleBack = function () {
+    var now = Date.now();
+    if (backClosedModal && now - backLastAt < 400) return true; /* 같은 누름이 두 경로로 들어온 경우 */
+    backLastAt = now;
+    backClosedModal = closeTopModal();
+    return backClosedModal;
+  };
+
+  if (AppPlugin && typeof AppPlugin.addListener === 'function') {
+    try {
+      AppPlugin.addListener('backButton', function () {
+        if (window.__crmHandleBack()) return;
+        try { if (AppPlugin.exitApp) AppPlugin.exitApp(); } catch (e) { }
+      });
+    } catch (e) { /* 네이티브(MainActivity) 쪽 처리만으로도 동작한다 */ }
+  }
 
   window.StoreCRMApp = { native: !!Alarm };
   if (!isNative || !Alarm) return;
@@ -289,25 +337,6 @@
       doImport();
     }
   }, true);
-
-  /* ── 6. 안드로이드 뒤로가기 ─────────────────────────────── */
-
-  if (AppPlugin && typeof AppPlugin.addListener === 'function') {
-    AppPlugin.addListener('backButton', function () {
-      var modal = document.getElementById('modal');
-      var d = dbg();
-      if (modal && !modal.hidden && d && typeof d.closeModal === 'function') {
-        d.closeModal();
-        return;
-      }
-      var activeTab = document.querySelector('.tab[aria-selected="true"]');
-      if (activeTab && activeTab.getAttribute('data-tab') !== 'todo' && d && typeof d.switchTab === 'function') {
-        d.switchTab('todo');
-        return;
-      }
-      if (AppPlugin.exitApp) AppPlugin.exitApp();
-    });
-  }
 
   /* ── 7. 시작 ───────────────────────────────────────────── */
 
