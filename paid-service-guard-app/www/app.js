@@ -221,8 +221,27 @@
     }
 
     // '다른 앱 위에 표시'(v1.0.3) — 있으면 다른 앱을 쓰는 중에도 빨간 화면이 바로 뜹니다.
+    // 안드로이드 14+ 는 '전체 화면 알림'도 따로 허용해야 잠금화면에서 바로 뜹니다.
+    var full = !(state.status && state.status.fullScreen === false);
     var obox = $('overlayBox');
-    if (obox) obox.hidden = !(access && notif && !overlay);
+    if (obox) {
+      var showQuick = access && notif && (!overlay || !full);
+      obox.hidden = !showQuick;
+      if (showQuick) {
+        var ob = $('overlayBtn');
+        if (!overlay) {
+          $('overlayTitle').textContent = '‘다른 앱 위에 표시’를 켜 두면 더 빨라요';
+          $('overlayDesc').textContent = '카톡·유튜브를 보는 중에도 빨간 경보 화면이 바로 떠요. 안 켜도 알림과 큰 소리는 울려요.';
+          ob.setAttribute('data-mode', 'overlay');
+          $('overlayBtnText').textContent = '다른 앱 위에 표시 허용';
+        } else {
+          $('overlayTitle').textContent = '‘전체 화면 알림’을 허용해 주세요';
+          $('overlayDesc').textContent = '화면이 꺼져 있거나 잠금화면일 때도 빨간 경보가 바로 뜨려면 이 허용이 필요해요.';
+          ob.setAttribute('data-mode', 'fullscreen');
+          $('overlayBtnText').textContent = '전체 화면 알림 허용';
+        }
+      }
+    }
 
     var chip = $('chipPerm');
     chip.textContent = access ? (notif ? '알림 권한 켜짐' : '알림 표시 꺼짐') : '알림 권한 필요';
@@ -730,15 +749,25 @@
       });
     });
 
-    // '다른 앱 위에 표시' 권한(v1.0.3)
+    // '다른 앱 위에 표시'·'전체 화면 알림' 권한(v1.0.3)
     var overlayBtn = $('overlayBtn');
     if (overlayBtn) {
       overlayBtn.addEventListener('click', function () {
-        safe(PG.openOverlaySettings ? PG.openOverlaySettings() : null, null).then(function (r) {
+        var mode = overlayBtn.getAttribute('data-mode') || 'overlay';
+        var call = mode === 'fullscreen'
+          ? (PG.openFullScreenIntentSettings ? PG.openFullScreenIntentSettings() : null)
+          : (PG.openOverlaySettings ? PG.openOverlaySettings() : null);
+        safe(call, null).then(function (r) {
           if (!nativeApp()) {
-            state.status.overlay = true;
+            if (mode === 'fullscreen') state.status.fullScreen = true;
+            else state.status.overlay = true;
             paintPerm();
             toast('미리보기에서는 권한이 켜진 것으로 보여 드려요');
+            return;
+          }
+          if (mode === 'fullscreen') {
+            if (r && r.fullScreen === true) { state.status.fullScreen = true; paintPerm(); toast('전체 화면 알림을 켰어요'); }
+            else toast('설정에서 ‘유료 부가서비스 경보’의 전체 화면 알림을 허용해 주세요');
             return;
           }
           if (r && r.overlay === true) {

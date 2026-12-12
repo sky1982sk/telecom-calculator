@@ -8,6 +8,7 @@
  *   testDetection            매장 시연용 기록
  *   openNotificationAccess   '설정 → 알림 접근' 화면 열기
  *   openOverlaySettings      '다른 앱 위에 표시' 권한 설정 화면 열기 (v1.0.3)
+ *   openFullScreenIntentSettings  '전체 화면 알림' 허용 설정 화면 열기 (안드로이드 14+, v1.0.3)
  *   requestNotificationPermission  안드로이드 13+ 알림 표시 권한
  *   dial / sendSms / share / openStoreSearch
  *   syncWeekly               주 1회 안심 점검 알림 예약/해제
@@ -113,6 +114,7 @@ public class PaidGuardPlugin extends Plugin {
         r.put("notificationAccess", hasNotificationAccess(ctx));
         r.put("postNotifications", NotificationManagerCompat.from(ctx).areNotificationsEnabled());
         r.put("overlay", canDrawOverlays(ctx));
+        r.put("fullScreen", canUseFullScreenIntent(ctx));
         r.put("weekly", DetectionStore.weeklyOn(ctx));
         r.put("platform", "android");
         call.resolve(r);
@@ -125,6 +127,21 @@ public class PaidGuardPlugin extends Plugin {
             return Settings.canDrawOverlays(ctx);
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    /**
+     * 안드로이드 14+ 는 '전체 화면 알림'을 기본으로 막아 둘 수 있습니다.
+     * 그 아래 버전은 늘 쓸 수 있는 것으로 봅니다.
+     */
+    private static boolean canUseFullScreenIntent(Context ctx) {
+        try {
+            if (Build.VERSION.SDK_INT < 34) return true;
+            android.app.NotificationManager nm =
+                (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm == null || nm.canUseFullScreenIntent();
+        } catch (Throwable t) {
+            return true;
         }
     }
 
@@ -428,6 +445,42 @@ public class PaidGuardPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("ok", opened);
         r.put("overlay", canDrawOverlays(ctx));
+        call.resolve(r);
+    }
+
+    /**
+     * 안드로이드 14+ 의 '전체 화면 알림' 허용 설정 화면을 엽니다(v1.0.3).
+     * 켜 두면 화면이 꺼져 있거나 잠금화면일 때도 빨간 경보가 바로 뜹니다.
+     */
+    @PluginMethod
+    public void openFullScreenIntentSettings(PluginCall call) {
+        Context ctx = getContext();
+        boolean opened = false;
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                Intent i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    Uri.parse("package:" + ctx.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(i);
+                opened = true;
+            } catch (Throwable ignored) {
+                opened = false;
+            }
+        }
+        if (!opened) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + ctx.getPackageName()));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(fallback);
+                opened = true;
+            } catch (Throwable t2) {
+                opened = false;
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("ok", opened);
+        r.put("fullScreen", canUseFullScreenIntent(ctx));
         call.resolve(r);
     }
 

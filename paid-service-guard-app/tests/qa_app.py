@@ -168,6 +168,18 @@ def main() -> int:
         page.wait_for_timeout(300)
         ck(page.eval_on_selector("#overlayBox", "e => e.hidden"), "오버레이 허용 → 안내 사라짐")
 
+        # 안드로이드 14+ '전체 화면 알림' 허용 안내
+        page.evaluate("() => localStorage.setItem('psg_mock_fullscreen', JSON.stringify('0'))")
+        page.reload()
+        page.wait_for_timeout(400)
+        ck(not page.eval_on_selector("#overlayBox", "e => e.hidden"), "전체 화면 알림 꺼짐 → 안내 보임")
+        ck("전체 화면 알림" in page.inner_text("#overlayTitle"), "전체 화면 알림 안내 문구",
+           page.inner_text("#overlayTitle"))
+        ck(page.get_attribute("#overlayBtn", "data-mode") == "fullscreen", "전체 화면 알림 모드 버튼")
+        page.click("#overlayBtn")
+        page.wait_for_timeout(300)
+        ck(page.eval_on_selector("#overlayBox", "e => e.hidden"), "전체 화면 알림 허용 → 안내 사라짐")
+
         # 알림 접근 권한이 꺼져 있으면 오버레이 안내는 숨긴다(먼저 할 일 하나만)
         page.evaluate("() => { localStorage.setItem('psg_mock_access', JSON.stringify('0')); localStorage.setItem('psg_mock_overlay', JSON.stringify('0')); }")
         page.reload()

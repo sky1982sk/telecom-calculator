@@ -7,7 +7,7 @@
      모든 화면을 눌러 볼 수 있습니다.
 
    네이티브 플러그인(android/.../PaidGuardPlugin.java)이 제공하는 메서드
-     getStatus()                       { notificationAccess, postNotifications, weekly }
+     getStatus()                       { notificationAccess, postNotifications, overlay, fullScreen, weekly }
      getDetections()                   { items:[{id, ts, pkg, app, title, text, keyword,
                                                  amount, period, name, sig, test, status}] }
      getSettings()                     { guard, carrier, gname, gphone, sound, vib, weekly }
@@ -21,6 +21,7 @@
      openNotificationAccess()          알림 접근 권한 설정 화면 열기
      openNotificationSettings()        이 앱의 알림 표시 설정 화면 열기
      openOverlaySettings()             '다른 앱 위에 표시' 권한 설정 화면 열기(v1.0.3)
+     openFullScreenIntentSettings()    '전체 화면 알림' 허용 설정 화면 열기(안드로이드 14+, v1.0.3)
      requestNotificationPermission()   알림 표시 권한(안드로이드 13+)
      dial({number}) / sendSms({number, body}) / share({text})
      openStoreSearch({q})              플레이스토어 검색
@@ -54,6 +55,7 @@
     access: 'psg_mock_access',
     notif: 'psg_mock_notif',
     overlay: 'psg_mock_overlay',
+    fullscreen: 'psg_mock_fullscreen',
     alertReq: 'psg_mock_alert_request'
   };
 
@@ -138,6 +140,7 @@
         notificationAccess: lsGet(MK.access, '1') !== '0',
         postNotifications: lsGet(MK.notif, '1') !== '0',
         overlay: lsGet(MK.overlay, '1') !== '0',
+        fullScreen: lsGet(MK.fullscreen, '1') !== '0',
         weekly: mockSettings().weekly
       });
     },
@@ -232,6 +235,12 @@
       if (NATIVE) return NATIVE.openOverlaySettings();
       lsSet(MK.overlay, '1');
       return resolve({ ok: true, overlay: true, preview: true });
+    },
+
+    openFullScreenIntentSettings: function () {
+      if (NATIVE) return NATIVE.openFullScreenIntentSettings();
+      lsSet(MK.fullscreen, '1');
+      return resolve({ ok: true, fullScreen: true, preview: true });
     },
 
     requestNotificationPermission: function () {

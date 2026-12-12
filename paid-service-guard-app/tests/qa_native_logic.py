@@ -166,8 +166,10 @@ def static_checks() -> list[str]:
 
     plugin = (ROOT / "scripts/android/PaidGuardPlugin.java").read_text(encoding="utf-8")
     ck("openOverlaySettings" in plugin, "오버레이 권한 설정 열기 브릿지")
+    ck("openFullScreenIntentSettings" in plugin, "전체 화면 알림 설정 열기 브릿지")
     ck("consumeAlertRequest" in plugin, "감지 알림으로 열렸는지 알려 주는 브릿지")
     ck("canDrawOverlays(ctx)" in plugin and 'r.put("overlay"' in plugin, "getStatus 에 오버레이 상태 포함")
+    ck("canUseFullScreenIntent(ctx)" in plugin and 'r.put("fullScreen"' in plugin, "getStatus 에 전체 화면 알림 상태 포함")
 
     return results
 
