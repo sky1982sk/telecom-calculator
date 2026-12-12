@@ -36,6 +36,6 @@
   window.ContactVaultNative = plugin;
   window.ContactVaultBridge = {
     available: !!plugin,
-    version: '1.0.3'
+    version: '1.0.4'
   };
 })();

@@ -156,6 +156,11 @@
   .mbtn-ok{background:var(--restore);color:#fff}
   .mbtn-ok.is-vault{background:var(--vault)}
   .mbtn-ok.is-warn{background:var(--warn)}
+  .mbtn small{display:block;font-size:13px;font-weight:600;line-height:1.35;margin-top:5px;opacity:.95;letter-spacing:-.2px}
+  .mbtn .rec{display:inline-block;background-color:#fff;color:var(--vault);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900;margin-right:7px;vertical-align:2px}
+  .mbtn.share-primary{padding:20px 14px;font-size:19px;box-shadow:0 6px 16px rgba(21,94,59,.22)}
+  .mbtn.share-secondary{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left}
+  .mbtn.share-secondary small{color:var(--muted)}
   .sheet-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 2px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700}
   .sheet-row:last-of-type{border-bottom:none}
   .sheet-row small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
@@ -500,10 +505,10 @@
 <div class="veil" id="shareVeil" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <h3 id="shareTitle">백업 파일 보내기</h3>
-    <p id="shareDesc">카카오톡에서 잘 열리는 <strong>.txt</strong> 파일을 권해 드려요.</p>
+    <p id="shareDesc">지금 금고에 있는 연락처를 파일로 만들어 보내요.</p>
     <div class="modal-btns one" style="gap:10px">
-      <button type="button" class="mbtn mbtn-ok is-vault" id="shareTxt">카톡용 파일(.txt)로 보내기</button>
-      <button type="button" class="mbtn mbtn-ok" id="shareVcf">연락처 파일(.vcf)로 보내기</button>
+      <button type="button" class="mbtn mbtn-ok is-vault share-primary" id="shareTxt"><span class="rec">권장</span>카톡용 파일(.txt)로 보내기<small>카카오톡에서 파일로 저장돼요 · 새 폰에서는 ‘금고 파일에서 불러오기’로 되살려요</small></button>
+      <button type="button" class="mbtn mbtn-ok share-secondary" id="shareVcf">연락처 파일(.vcf)로 보내기<small>메일·파일 앱으로 보낼 때 쓰세요. 카카오톡에서는 ‘연락처 카드’로만 보여 저장이 안 돼요.</small></button>
       <button type="button" class="mbtn mbtn-cancel" id="shareCancel">닫기</button>
     </div>
   </div>
@@ -518,7 +523,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.3';
+  var APP_VERSION = '1.0.4';
   var K_VAULT = 'cvault.contacts.v1';
   var K_TIME = 'cvault.lastSaved.v1';
   var K_PIN = 'cvault.pin.v1';
@@ -976,10 +981,14 @@
   }
 
   function buildVcf() {
-    var out = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:어르신 연락처 안전금고 백업', 'END:VCARD'];
+    /* 첫 카드부터 실제 연락처만 넣는다.
+       예전에는 맨 앞에 전화번호가 없는 '어르신 연락처 안전금고 백업' 더미 카드가 있어서,
+       카카오톡으로 받은 .vcf 를 연락처 앱으로 열면 그 빈 카드만 읽혔다. */
+    var out = [];
     state.vault.forEach(function (c) {
+      if (!norm(c.number)) return;   /* 번호 없는 항목은 카드로 만들지 않는다 */
       var name = String(c.name || '이름 없음').replace(/[\r\n;]/g, ' ').replace(/,/g, ' ');
-      var num = norm(c.number) ? prettyNumber(c.number) : '';
+      var num = prettyNumber(c.number);
       out.push('BEGIN:VCARD');
       out.push('VERSION:3.0');
       out.push('FN:' + name);
@@ -993,7 +1002,7 @@
   function onShare() {
     if (!state.vault.length) { toast('금고가 비어 있어요. 먼저 연락처를 저장해 주세요.'); return; }
     $('shareVeil').hidden = false;
-    $('shareDesc').innerHTML = '지금 금고에 있는 <strong>' + state.vault.length + '명</strong>이 담긴 백업 파일을 보내요.<br>카카오톡에서 잘 열리는 <strong>.txt</strong> 파일을 권해 드려요.';
+    $('shareDesc').innerHTML = '지금 금고에 있는 <strong>' + state.vault.length + '명</strong>이 담긴 백업 파일을 보내요.<br>카카오톡으로 보낼 때는 <strong>.txt 파일</strong>을 눌러 주세요.';
   }
 
   async function doShare(format) {
@@ -1032,7 +1041,11 @@
           /* 제목·글은 넣지 않는다 — 카카오톡이 글이 있으면 파일을 빼고 글만 보낸다 */
         });
         busy(false);
-        toast('보낼 앱을 고르는 화면이 나옵니다. 카카오톡을 눌러 주세요.', { ms: 3400 });
+        if (format === 'vcf') {
+          toast('보낼 앱을 고르는 화면이 나옵니다. 메일·파일 앱을 눌러 주세요.', { ms: 3600 });
+        } else {
+          toast('보낼 앱을 고르는 화면이 나옵니다. 카카오톡을 눌러 주세요.', { ms: 3400 });
+        }
       } catch (e) {
         busy(false);
         toast('파일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.', { ms: 3600 });

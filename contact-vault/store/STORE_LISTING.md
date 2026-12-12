@@ -18,7 +18,7 @@
 | 앱 아이콘 | `store/play-icon-512.png` (512×512) |
 | 프로모션 그래픽 | `store/feature-graphic.png` (1024×500) |
 | 스크린샷 | `store/screenshots/01-main.png`, `02-missing.png`, `03-settings.png`, `04-lock.png`, `05-check-safe.png`, `06-check-warn.png` (1215×2160) |
-| 업로드 파일 | `dist/contact-vault-1.0.3-release.aab` |
+| 업로드 파일 | `dist/contact-vault-1.0.4-release.aab` |
 
 ## 짧은 설명 (80자 이내)
 
