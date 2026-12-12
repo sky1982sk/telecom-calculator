@@ -107,7 +107,7 @@ STUB = r"""
     openNotificationSettings: function () { return Promise.resolve({ ok: true }); },
     takePendingAction: function () { return Promise.resolve({ action: '' }); }
   };
-  window.ContactVaultBridge = { available: true, version: '1.0.4' };
+  window.ContactVaultBridge = { available: true, version: '1.0.5' };
 })();
 """
 
@@ -133,18 +133,21 @@ def app_mode(browser, base, errors):
     page.click("#btnShare")
     page.wait_for_timeout(300)
 
-    # 0. 보내기 시트가 .txt 를 권장으로 가장 크게 보여 준다(카톡은 .vcf 를 연락처 카드로만 받는다)
+    # 0. 보내기 시트가 .html 을 권장으로 가장 크게 보여 준다(카톡은 .txt 를 장문 텍스트로 받는다)
     ck(page.is_visible("#shareVeil"), "보내기 시트가 뜬다")
+    html_btn = page.inner_text("#shareHtml")
     txt_btn = page.inner_text("#shareTxt")
     vcf_btn = page.inner_text("#shareVcf")
-    ck("권장" in txt_btn, "txt 버튼에 '권장' 표시", txt_btn.splitlines()[0])
-    ck("권장" not in vcf_btn, "vcf 버튼에는 '권장' 없음")
+    ck("권장" in html_btn, "html 버튼에 '권장' 표시", html_btn.splitlines()[0])
+    ck("권장" not in vcf_btn and "권장" not in txt_btn, "vcf·txt 버튼에는 '권장' 없음")
     ck("연락처 카드" in vcf_btn and "저장이 안 돼요" in vcf_btn, ".vcf 의 카톡 한계 안내", vcf_btn.replace("\n", " "))
-    ck("카카오톡" in page.inner_text("#shareDesc") and ".txt" in page.inner_text("#shareDesc"),
-       "시트 설명이 .txt 를 먼저 권한다", page.inner_text("#shareDesc").replace("\n", " "))
-    sz_txt = page.evaluate("document.getElementById('shareTxt').getBoundingClientRect().height")
+    ck("카카오톡" in page.inner_text("#shareDesc") and ".html" in page.inner_text("#shareDesc"),
+       "시트 설명이 .html 을 먼저 권한다", page.inner_text("#shareDesc").replace("\n", " "))
+    sz_html = page.evaluate("document.getElementById('shareHtml').getBoundingClientRect().height")
     sz_vcf = page.evaluate("document.getElementById('shareVcf').getBoundingClientRect().height")
-    ck(sz_txt > sz_vcf, "txt 버튼이 더 크다", f"{sz_txt:.0f}px vs {sz_vcf:.0f}px")
+    sz_txt = page.evaluate("document.getElementById('shareTxt').getBoundingClientRect().height")
+    ck(sz_html > sz_vcf and sz_html > sz_txt, "html 버튼이 더 크다",
+       f"{sz_html:.0f}px vs vcf {sz_vcf:.0f}px / txt {sz_txt:.0f}px")
 
     page.click("#shareVcf")
     page.wait_for_timeout(600)
@@ -192,10 +195,10 @@ def app_mode(browser, base, errors):
     ck("큰아들 민수 | 010-2345-6789" in txt, "txt 백업 내용")
     ck(DUMMY in txt.splitlines()[0], "txt 첫 줄은 # 설명(그대로 유지)", txt.splitlines()[0])
 
-    # 8. 설정 화면에 버전이 1.0.4 로 보인다
+    # 8. 설정 화면에 버전이 1.0.5 로 보인다
     page.click("#btnSettings")
     page.wait_for_timeout(300)
-    ck("1.0.4" in page.inner_text("#appInfo"), "설정 화면에 버전 1.0.4 표시", page.inner_text("#appInfo"))
+    ck("1.0.5" in page.inner_text("#appInfo"), "설정 화면에 버전 1.0.5 표시", page.inner_text("#appInfo"))
     page.click("#setClose")
     page.wait_for_timeout(200)
 

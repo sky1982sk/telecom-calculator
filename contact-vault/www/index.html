@@ -349,7 +349,7 @@
         <span class="big-btn__desc">카톡으로 받은 백업 파일을 열어 채워요</span>
       </span>
     </button>
-    <input type="file" id="filePick" accept=".txt,.vcf,text/plain,text/x-vcard,text/vcard,text/directory" hidden>
+    <input type="file" id="filePick" accept=".html,.htm,.txt,.vcf,text/html,application/xhtml+xml,text/plain,text/x-vcard,text/vcard,text/directory" hidden>
   </section>
 
   <section class="list-card" aria-label="금고 보관 목록">
@@ -507,8 +507,9 @@
     <h3 id="shareTitle">백업 파일 보내기</h3>
     <p id="shareDesc">지금 금고에 있는 연락처를 파일로 만들어 보내요.</p>
     <div class="modal-btns one" style="gap:10px">
-      <button type="button" class="mbtn mbtn-ok is-vault share-primary" id="shareTxt"><span class="rec">권장</span>카톡용 파일(.txt)로 보내기<small>카카오톡에서 파일로 저장돼요 · 새 폰에서는 ‘금고 파일에서 불러오기’로 되살려요</small></button>
+      <button type="button" class="mbtn mbtn-ok is-vault share-primary" id="shareHtml"><span class="rec">권장</span>카톡용 백업 파일(.html)로 보내기<small>카카오톡에서 ‘파일’로 저장돼요 · 눌러서 내용을 바로 볼 수도 있어요 · 새 폰에서는 ‘금고 파일에서 불러오기’로 되살려요</small></button>
       <button type="button" class="mbtn mbtn-ok share-secondary" id="shareVcf">연락처 파일(.vcf)로 보내기<small>메일·파일 앱으로 보낼 때 쓰세요. 카카오톡에서는 ‘연락처 카드’로만 보여 저장이 안 돼요.</small></button>
+      <button type="button" class="mbtn mbtn-ok share-secondary" id="shareTxt">텍스트 파일(.txt)로 보내기<small>메일·PC 메모장용이에요. 카카오톡에서는 장문 텍스트로 보여 파일로 저장되지 않아요.</small></button>
       <button type="button" class="mbtn mbtn-cancel" id="shareCancel">닫기</button>
     </div>
   </div>
@@ -523,7 +524,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.4';
+  var APP_VERSION = '1.0.5';
   var K_VAULT = 'cvault.contacts.v1';
   var K_TIME = 'cvault.lastSaved.v1';
   var K_PIN = 'cvault.pin.v1';
@@ -1002,34 +1003,163 @@
   function onShare() {
     if (!state.vault.length) { toast('금고가 비어 있어요. 먼저 연락처를 저장해 주세요.'); return; }
     $('shareVeil').hidden = false;
-    $('shareDesc').innerHTML = '지금 금고에 있는 <strong>' + state.vault.length + '명</strong>이 담긴 백업 파일을 보내요.<br>카카오톡으로 보낼 때는 <strong>.txt 파일</strong>을 눌러 주세요.';
+    $('shareDesc').innerHTML = '지금 금고에 있는 <strong>' + state.vault.length + '명</strong>이 담긴 백업 파일을 보내요.<br>카카오톡으로 보낼 때는 <strong>.html 파일</strong>을 눌러 주세요.';
+  }
+
+  /* ── 카톡용 .html 백업 파일 ───────────────────────────────
+     카카오톡은 .txt(=text/plain)를 '장문 텍스트(전체보기)'로 바꿔 받아서 저장 버튼이 없다.
+     .html(=text/html)은 카카오톡이 정상 '파일' 말풍선으로 받아 바로 저장할 수 있고,
+     받은 사람이 그냥 눌러도 브라우저에서 읽기 쉬운 한글 표로 보인다.
+     앱은 아래 <script type="application/json" id="contact-vault-data"> 블록만 읽어 복원한다. */
+  function backupPayload() {
+    return {
+      app: 'contact-vault',
+      version: 1,
+      count: state.vault.length,
+      createdAt: stampText(new Date()),
+      contacts: state.vault.map(function (c) {
+        return { name: String(c.name || '이름 없음').trim(), number: prettyNumber(c.number) };
+      })
+    };
+  }
+
+  /* JSON 안의 '<' 는 HTML 파서가 script 태그를 일찍 끝내지 않도록 \u003c 로 바꾼다 */
+  function jsonForScript(obj) {
+    return JSON.stringify(obj)
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026');
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildHtml(payload, lockedBlob) {
+    var now = new Date();
+    var title = '어르신 연락처 안전금고 백업';
+    var meta, body, dataScript;
+
+    if (lockedBlob) {
+      meta = '잠긴 백업 파일 · ' + stampText(now);
+      body = '<div class="locked">' +
+        '<div class="lockicon" aria-hidden="true">🔒</div>' +
+        '<p class="locktitle">잠긴 연락처 백업 파일입니다.</p>' +
+        '<p>어르신 연락처 안전금고 앱에서 <b>[📂 금고 파일에서 불러오기]</b>를 누르고<br>이 파일을 골라 주세요.</p>' +
+        '<p class="locksub">백업할 때 정한 비밀번호 4자리를 넣으면 연락처가 되살아납니다.</p>' +
+        '</div>';
+      dataScript = '<script type="application/json" id="contact-vault-encrypted">' +
+        jsonForScript({ app: 'contact-vault', version: 1, encrypted: lockedBlob }) +
+        '<\/script>';
+    } else {
+      var list = (payload && payload.contacts) || [];
+      meta = '보관 ' + list.length + '명 · ' + stampText(now);
+      var rows = '';
+      list.forEach(function (c, i) {
+        rows += '<tr><td class="no">' + (i + 1) + '</td><td class="name">' + escHtml(c.name || '이름 없음') +
+          '</td><td class="tel">' + escHtml(prettyNumber(c.number)) + '</td></tr>\n';
+      });
+      body = '<table>\n<thead><tr><th class="no">번호</th><th>이름</th><th>전화번호</th></tr></thead>\n<tbody>\n' +
+        rows + '</tbody>\n</table>';
+      dataScript = '<script type="application/json" id="contact-vault-data">' +
+        jsonForScript(payload) +
+        '<\/script>';
+    }
+
+    var css = [
+      'body{margin:0;padding:22px 16px 40px;background:#f6f3ec;color:#1b1f1d;',
+      'font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;',
+      '-webkit-text-size-adjust:100%}',
+      '.wrap{max-width:640px;margin:0 auto;background:#fff;border-radius:18px;padding:22px 18px;',
+      'box-shadow:0 4px 18px rgba(0,0,0,.08)}',
+      'h1{margin:0 0 6px;font-size:22px;line-height:1.35;color:#155e3b}',
+      '.meta{margin:0 0 18px;font-size:16px;font-weight:700;color:#5b6660}',
+      'table{width:100%;border-collapse:collapse;font-size:17px}',
+      'th,td{padding:11px 6px;border-bottom:1px solid #e6e1d6;text-align:left;vertical-align:top}',
+      'th{font-size:15px;color:#5b6660;background:#f3efe6}',
+      'td.no,th.no{width:44px;text-align:center;color:#7b857f}',
+      'td.tel{white-space:nowrap;font-weight:700}',
+      '.foot{margin:20px 0 0;font-size:14px;line-height:1.55;color:#7b857f}',
+      '.locked{text-align:center;padding:28px 6px}',
+      '.lockicon{font-size:52px;line-height:1}',
+      '.locktitle{margin:12px 0 10px;font-size:21px;font-weight:800;color:#155e3b}',
+      '.locked p{margin:0 0 12px;font-size:17px;line-height:1.6}',
+      '.locksub{font-size:14px !important;color:#7b857f}'
+    ].join('');
+
+    return '<!DOCTYPE html>\n' +
+      '<html lang="ko">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + title + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<div class="wrap">\n' +
+      '<h1>' + title + '</h1>\n' +
+      '<p class="meta">' + escHtml(meta) + '</p>\n' +
+      body + '\n' +
+      '<p class="foot">이 파일은 ‘어르신 연락처 안전금고’ 앱에서 만든 백업입니다. 앱의 [📂 금고 파일에서 불러오기]에서 이 파일을 고르면 연락처가 되살아납니다.</p>\n' +
+      '</div>\n' +
+      dataScript + '\n' +
+      '</body>\n</html>\n';
   }
 
   async function doShare(format) {
     $('shareVeil').hidden = true;
     busy(true, '백업 파일을 만들고 있어요…');
-    var content = format === 'vcf' ? buildVcf() : buildTxt();
-    var ext = format === 'vcf' ? 'vcf' : 'txt';
-    var mime = format === 'vcf' ? 'text/x-vcard' : 'text/plain';
-    var filename = '어르신_연락처_안전금고_' + fileStamp(new Date()) + '.' + ext;
+    var when = new Date();
+    var pin = '';
 
     if (state.pin.enabled) {
-      var pin = state.pinMemory;
+      pin = state.pinMemory;
       if (!pin) {
         busy(false);
         pin = await askPin('백업 파일에 걸 비밀번호', '금고 비밀번호 4자리를 눌러 주세요. 이 비밀번호를 아는 사람만 이 파일을 열 수 있어요.');
         if (!pin) return;
-        busy(true, '백업 파일을 잠그고 있어요…');
       }
-      try {
-        content = await encryptText(pin, content);
-        filename = '어르신_연락처_안전금고_잠금_' + fileStamp(new Date()) + '.txt';
+      busy(true, '백업 파일을 잠그고 있어요…');
+    }
+
+    var content, ext, mime, filename;
+    try {
+      if (format === 'html') {
+        /* 카톡에서 '파일'로 받히는 형식 — 내용은 브라우저로 열어도 읽기 쉬운 한글 표 */
+        var payload = backupPayload();
+        ext = 'html';
+        mime = 'text/html';
+        if (pin) {
+          var blob = await encryptText(pin, jsonForScript(payload));
+          content = buildHtml(null, blob);
+          filename = '어르신_연락처_안전금고_잠금_' + fileStamp(when) + '.html';
+        } else {
+          content = buildHtml(payload, null);
+          filename = '어르신_연락처_안전금고_' + fileStamp(when) + '.html';
+        }
+      } else if (format === 'vcf') {
+        content = buildVcf();
+        ext = 'vcf';
+        mime = 'text/x-vcard';
+        filename = '어르신_연락처_안전금고_' + fileStamp(when) + '.vcf';
+        if (pin) {
+          content = await encryptText(pin, content);
+          ext = 'txt'; mime = 'text/plain';
+          filename = '어르신_연락처_안전금고_잠금_' + fileStamp(when) + '.txt';
+        }
+      } else {
+        content = buildTxt();
+        ext = 'txt';
         mime = 'text/plain';
-      } catch (e) {
-        busy(false);
-        toast('파일을 잠그지 못했어요. 잠시 뒤 다시 해 주세요.', { ms: 3600 });
-        return;
+        filename = '어르신_연락처_안전금고_' + fileStamp(when) + '.txt';
+        if (pin) {
+          content = await encryptText(pin, content);
+          filename = '어르신_연락처_안전금고_잠금_' + fileStamp(when) + '.txt';
+        }
       }
+    } catch (e) {
+      busy(false);
+      toast('파일을 잠그지 못했어요. 잠시 뒤 다시 해 주세요.', { ms: 3600 });
+      return;
     }
 
     if (native) {
@@ -1043,8 +1173,10 @@
         busy(false);
         if (format === 'vcf') {
           toast('보낼 앱을 고르는 화면이 나옵니다. 메일·파일 앱을 눌러 주세요.', { ms: 3600 });
-        } else {
+        } else if (format === 'html') {
           toast('보낼 앱을 고르는 화면이 나옵니다. 카카오톡을 눌러 주세요.', { ms: 3400 });
+        } else {
+          toast('보낼 앱을 고르는 화면이 나옵니다. 받는 사람이 파일로 저장할 수 있는 앱을 눌러 주세요.', { ms: 3600 });
         }
       } catch (e) {
         busy(false);
@@ -1055,7 +1187,7 @@
 
     /* 웹 미리보기: 파일 내려받기 */
     var a = document.createElement('a');
-    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+    a.href = 'data:' + mime + ';charset=utf-8,' + encodeURIComponent(content);
     a.download = filename;
     document.body.appendChild(a);
     a.click();
@@ -1126,6 +1258,69 @@
     });
   }
 
+  /* ── .html 백업 파일 읽기 ──────────────────────────────────
+     buildHtml() 이 넣은 <script type="application/json" id="contact-vault-data"> /
+     id="contact-vault-encrypted" 블록을 꺼낸다. 브라우저로 열어 봐도 표로 보이는 파일이다. */
+  function isHtmlBackup(filename, text) {
+    if (/\.html?$/i.test(String(filename || ''))) return true;
+    return /^\s*<(!doctype\s+html|html[\s>])/i.test(String(text || ''));
+  }
+
+  function contactsFromPayload(obj) {
+    var list = null;
+    if (obj) {
+      if (Array.isArray(obj.contacts)) list = obj.contacts;
+      else if (Array.isArray(obj)) list = obj;
+    }
+    if (!list) return [];
+    var out = [];
+    list.forEach(function (c) {
+      if (!c) return;
+      if (typeof c === 'string') { if (norm(c)) out.push({ name: '이름 없음', number: c }); return; }
+      var num = c.number || c.tel || c.phone || c.mobile || '';
+      if (!norm(num)) return;
+      out.push({ name: String(c.name || '').trim() || '이름 없음', number: String(num) });
+    });
+    return out;
+  }
+
+  function rowsFromJsonText(text) {
+    try { return contactsFromPayload(JSON.parse(String(text || '').trim())); }
+    catch (e) { return []; }
+  }
+
+  function extractHtmlBackup(text) {
+    var s = String(text || '');
+
+    var enc = s.match(/<script[^>]*\bid\s*=\s*["']contact-vault-encrypted["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (enc) {
+      var body = enc[1].trim();
+      var blob = body;
+      try {
+        var o = JSON.parse(body);
+        if (o && typeof o.encrypted === 'string') blob = o.encrypted;
+      } catch (e) {}
+      blob = String(blob).trim();
+      if (blob.indexOf('AJCV1:') === 0) return { encrypted: blob };
+    }
+
+    var data = s.match(/<script[^>]*\bid\s*=\s*["']contact-vault-data["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (data) {
+      try {
+        var rows = contactsFromPayload(JSON.parse(data[1].trim()));
+        return { rows: rows };
+      } catch (e) { return null; }
+    }
+
+    /* script 태그가 지워졌거나 JSON 만 저장된 경우 */
+    var plain = s.trim();
+    if (plain.charAt(0) === '{') {
+      var rows2 = rowsFromJsonText(plain);
+      if (rows2.length) return { rows: rows2 };
+    }
+    return null;
+  }
+
   async function onFilePicked(input) {
     var file = input.files && input.files[0];
     input.value = '';
@@ -1136,16 +1331,40 @@
     catch (e) { busy(false); toast('파일을 읽지 못했어요. 다른 파일로 해 보세요.', { ms: 3600 }); return; }
 
     var text = raw.replace(/^\uFEFF/, '');
-    if (text.indexOf('AJCV1:') === 0) {
-      busy(false);
-      var pin = await askPin('잠긴 백업 파일 열기', '이 파일은 비밀번호로 잠겨 있어요. 그때 정한 4자리를 눌러 주세요.');
-      if (!pin) return;
-      busy(true, '파일을 여는 중이에요…');
-      try { text = await decryptText(pin, text.trim()); }
-      catch (e) { busy(false); toast('비밀번호가 맞지 않아요. 다시 해 보세요.', { ms: 3600 }); return; }
-    }
+    var rows = null;
 
-    var rows = parseBackup(text);
+    if (isHtmlBackup(file.name, text)) {
+      /* 앱에서 만든 .html 백업 — 표는 사람이 보고, 앱은 JSON 블록을 읽는다 */
+      var found = extractHtmlBackup(text);
+      if (!found) {
+        busy(false);
+        toast('이 파일은 앱에서 만든 백업 파일이 아니에요. [📂 금고 파일에서 불러오기]로 받은 .html 파일을 골라 주세요.', { ms: 4200 });
+        return;
+      }
+      if (found.encrypted) {
+        busy(false);
+        var hpin = await askPin('잠긴 백업 파일 열기', '이 파일은 비밀번호로 잠겨 있어요. 백업할 때 정한 4자리를 눌러 주세요.');
+        if (!hpin) return;
+        busy(true, '파일을 여는 중이에요…');
+        var clear = '';
+        try { clear = await decryptText(hpin, found.encrypted); }
+        catch (e) { busy(false); toast('비밀번호가 맞지 않아요. 다시 해 보세요.', { ms: 3600 }); return; }
+        rows = rowsFromJsonText(clear);
+        if (!rows.length) { busy(false); toast('파일을 열었지만 연락처를 찾지 못했어요.', { ms: 3600 }); return; }
+      } else {
+        rows = found.rows || [];
+      }
+    } else {
+      if (text.indexOf('AJCV1:') === 0) {
+        busy(false);
+        var pin = await askPin('잠긴 백업 파일 열기', '이 파일은 비밀번호로 잠겨 있어요. 그때 정한 4자리를 눌러 주세요.');
+        if (!pin) return;
+        busy(true, '파일을 여는 중이에요…');
+        try { text = await decryptText(pin, text.trim()); }
+        catch (e) { busy(false); toast('비밀번호가 맞지 않아요. 다시 해 보세요.', { ms: 3600 }); return; }
+      }
+      rows = parseBackup(text);
+    }
     if (!rows.length) { busy(false); toast('이 파일에서는 연락처를 찾지 못했어요.', { ms: 3400 }); return; }
 
     var vM = mapByNumber(state.vault);
@@ -1893,6 +2112,7 @@
 
   /* ── 보내기 시트 ──────────────────────────────────────── */
   $('btnShare').addEventListener('click', onShare);
+  $('shareHtml').addEventListener('click', function () { doShare('html'); });
   $('shareTxt').addEventListener('click', function () { doShare('txt'); });
   $('shareVcf').addEventListener('click', function () { doShare('vcf'); });
   $('shareCancel').addEventListener('click', function () { $('shareVeil').hidden = true; });
