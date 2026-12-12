@@ -1,8 +1,10 @@
-/* 유료 부가서비스 경보 — 알림 띄우기
+/* 유료 부가서비스 경보 — 경보 띄우기 (v1.0.3)
  * ---------------------------------------------------------------------------
- *   · 유료 알림을 찾으면 큰 소리·진동으로 '경보' 알림을 띄웁니다.
+ *   · 유료 문자를 찾으면 '그 자리에서' 세 가지를 합니다.
+ *       1) 네이티브 사이렌(SirenPlayer)을 바로 울립니다 — 화면이 아직 안 떠도 소리는 납니다.
+ *       2) 전체 화면 인텐트(full-screen intent)가 붙은 경보 알림을 띄웁니다 — 잠금화면에서도 뜹니다.
+ *       3) '다른 앱 위에 표시' 권한이 있으면 빨간 경보 화면(MainActivity)을 바로 엽니다.
  *   · 매주 한 번 '이번 주 안심 점검' 알림을 띄웁니다.
- *   · 알림을 누르면 앱이 열리고, 앱이 그 기록을 빨간 경보 화면으로 보여 줍니다.
  *
  * 안드로이드 8+ 는 알림 소리·진동을 '채널' 단위로 정하고, 한 번 만든 채널의
  * 소리·진동은 앱이 나중에 바꿀 수 없습니다. 그래서 앱 설정(소리/진동) 조합마다
@@ -35,6 +37,7 @@ public final class AlertNotifier {
     public static final String CH_WEEKLY = "weekly_check";
 
     private static final int REQ_ALERT = 1001;
+    private static final int REQ_ALERT_FULL = 1003;
     private static final int REQ_WEEKLY = 1002;
     private static final long[] VIBRATION = new long[] { 0, 320, 130, 320, 130, 560 };
 
@@ -104,6 +107,52 @@ public final class AlertNotifier {
         }
     }
 
+    /**
+     * 유료 문자를 찾은 그 순간 부르는 입구 (v1.0.3).
+     *   1) 사이렌을 바로 울리고  2) 전체 화면 경보 알림을 띄우고  3) 빨간 경보 화면을 바로 연다.
+     */
+    public static void raiseAlert(Context c, JSONObject d) {
+        try {
+            ensureChannels(c);
+        } catch (Throwable ignored) {}
+
+        String id = d == null ? "" : d.optString("id", "");
+
+        // 1) 화면이 아직 안 떠 있어도 소리·진동이 바로 나야 합니다.
+        try {
+            SirenPlayer.play(c, id);
+        } catch (Throwable ignored) {}
+
+        // 2) 전체 화면 인텐트가 붙은 알림 — 잠금화면·화면 꺼짐 상태에서도 경보가 뜹니다.
+        try {
+            notifyDetection(c, d);
+        } catch (Throwable ignored) {}
+
+        // 3) '다른 앱 위에 표시' 권한이 있으면 다른 앱을 쓰는 중에도 빨간 화면이 바로 뜹니다.
+        launchAlertScreen(c, id);
+    }
+
+    /**
+     * 다른 앱 위에 표시 권한이 있을 때(또는 안드로이드 10 미만) 빨간 경보 화면을 직접 엽니다.
+     * 안드로이드 10+ 에서 권한이 없으면 백그라운드 활동 시작이 막히므로 시도하지 않고,
+     * 전체 화면 인텐트 알림으로 대신합니다.
+     */
+    private static void launchAlertScreen(Context c, String id) {
+        try {
+            boolean canOverlay = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c);
+            if (!canOverlay && Build.VERSION.SDK_INT >= 29) return;
+
+            Intent i = new Intent(c, MainActivity.class);
+            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            i.putExtra("alert_id", id == null ? "" : id);
+            c.startActivity(i);
+        } catch (Throwable ignored) {
+            // 권한·정책으로 막히면 알림(전체 화면 인텐트)으로만 알립니다.
+        }
+    }
+
     public static void notifyDetection(Context c, JSONObject d) {
         try {
             ensureChannels(c);
@@ -113,12 +162,17 @@ public final class AlertNotifier {
             String name = d.optString("name", "유료 알림");
             String fee = feeLabel(d);
             String raw = d.optString("text", "");
+            String id = d.optString("id", "");
 
-            Intent intent = new Intent(c, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            intent.putExtra("alert_id", d.optString("id", ""));
+            Intent intent = alertIntent(c, id);
             PendingIntent pi = PendingIntent.getActivity(
                 c, REQ_ALERT, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+            // 전체 화면 인텐트(잠금화면·화면 꺼짐에서 바로 경보 화면)
+            Intent full = alertIntent(c, id);
+            PendingIntent fsPi = PendingIntent.getActivity(
+                c, REQ_ALERT_FULL, full,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, alertChannel(c))
@@ -132,14 +186,22 @@ public final class AlertNotifier {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setContentIntent(pi)
+                .setFullScreenIntent(fsPi, true)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true);
 
-            nm.notify(notificationId(d.optString("id", "")), b.build());
+            nm.notify(notificationId(id), b.build());
         } catch (SecurityException se) {
             // 알림 표시 권한이 없을 때 — 기록은 이미 저장돼 있습니다.
         } catch (Throwable ignored) {
         }
+    }
+
+    private static Intent alertIntent(Context c, String id) {
+        Intent intent = new Intent(c, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.putExtra("alert_id", id == null ? "" : id);
+        return intent;
     }
 
     public static void notifyWeekly(Context c, int count) {

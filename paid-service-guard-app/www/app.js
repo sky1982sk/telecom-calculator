@@ -153,9 +153,10 @@
     return !!(PG && PG.available);
   }
 
-  function soundAlert() {
+  function soundAlert(d) {
     if (nativeApp() && PG.startSiren) {
-      safe(PG.startSiren(), null);
+      // 이미 감지 순간에 네이티브가 울렸으면 같은 감지 id 로는 다시 울리지 않습니다.
+      safe(PG.startSiren(d && d.id ? d.id : ''), null);
       return true;
     }
     beep();
@@ -195,6 +196,7 @@
   function paintPerm() {
     var access = !!(state.status && state.status.notificationAccess);
     var notif = !(state.status && state.status.postNotifications === false);
+    var overlay = !(state.status && state.status.overlay === false);
     var box = $('permBox');
 
     if (access && notif) {
@@ -206,7 +208,7 @@
       if (!access) {
         box.querySelector('.perm-t b').textContent = '알림 접근 권한을 켜 주세요';
         box.querySelector('.perm-t small').textContent =
-          '‘설정 → 알림 접근’에서 이 앱을 켜면 문자·카톡·통신사 알림을 살펴볼 수 있어요.';
+          '‘설정 → 알림 접근’에서 이 앱을 켜면 문자(SMS) 알림만 살펴볼 수 있어요. 카톡·개인 대화는 읽지 않아요.';
         $('permBtn').querySelector('.bigbtn-t').textContent = '알림 접근 권한 켜기';
         $('permBtn').setAttribute('data-mode', 'access');
       } else {
@@ -217,6 +219,10 @@
         $('permBtn').setAttribute('data-mode', 'notif');
       }
     }
+
+    // '다른 앱 위에 표시'(v1.0.3) — 있으면 다른 앱을 쓰는 중에도 빨간 화면이 바로 뜹니다.
+    var obox = $('overlayBox');
+    if (obox) obox.hidden = !(access && notif && !overlay);
 
     var chip = $('chipPerm');
     chip.textContent = access ? (notif ? '알림 권한 켜짐' : '알림 표시 꺼짐') : '알림 권한 필요';
@@ -351,6 +357,23 @@
         if (state.alertOpen) closeAlert();
         openCheck();
       }
+    });
+  }
+
+  /**
+   * 유료 감지 알림(또는 바로 열린 경보 화면)으로 들어왔는지 물어봅니다(v1.0.3).
+   * 네이티브가 alert_id 를 남겨 두면 그 기록을 곧바로 빨간 경보로 띄웁니다.
+   */
+  function pollAlertRequest() {
+    if (!PG || typeof PG.consumeAlertRequest !== 'function') return;
+    safe(PG.consumeAlertRequest(), null).then(function (r) {
+      if (!r || !r.open || !r.item) return;
+      var d = r.item;
+      if (state.alertOpen && state.current && state.current.id === d.id) return;
+      if (state.checkOpen) closeCheck();
+      lsSet(K.lastSeen, d.id);
+      if (!state.dets.some(function (x) { return x && x.id === d.id; })) state.dets.unshift(d);
+      openAlert(d, { beep: true });
     });
   }
 
@@ -600,7 +623,7 @@
 
     if (opts.beep) {
       // 네이티브: 알람 볼륨 사이렌 + (진동 설정 시) 진동까지 네이티브가 담당
-      if (!soundAlert()) buzz();
+      if (!soundAlert(d)) buzz();
     }
     var c = $('alertClose');
     if (c && c.focus) { try { c.focus({ preventScroll: true }); } catch (e) {} }
@@ -673,7 +696,7 @@
     if (App && typeof App.addListener === 'function') {
       try {
         App.addListener('appStateChange', function (s) {
-          if (s && s.isActive) { refreshStatus(); refreshDetections(true); pollCheckRequest(); }
+          if (s && s.isActive) { refreshStatus(); pollAlertRequest(); refreshDetections(true); pollCheckRequest(); }
           else { stopAlertSound(); }   // 앱이 가려지면 경보음을 멈춥니다(네이티브도 onPause 에서 멈춤).
         });
       } catch (e) {}
@@ -706,6 +729,28 @@
         }
       });
     });
+
+    // '다른 앱 위에 표시' 권한(v1.0.3)
+    var overlayBtn = $('overlayBtn');
+    if (overlayBtn) {
+      overlayBtn.addEventListener('click', function () {
+        safe(PG.openOverlaySettings ? PG.openOverlaySettings() : null, null).then(function (r) {
+          if (!nativeApp()) {
+            state.status.overlay = true;
+            paintPerm();
+            toast('미리보기에서는 권한이 켜진 것으로 보여 드려요');
+            return;
+          }
+          if (r && r.overlay === true) {
+            state.status.overlay = true;
+            paintPerm();
+            toast('다른 앱 위에 표시가 켜졌어요');
+          } else {
+            toast('설정에서 ‘유료 부가서비스 경보’의 ‘다른 앱 위에 표시’를 켜 주세요');
+          }
+        });
+      });
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll('input[name="carrier"]'), function (el) {
       el.addEventListener('change', function () {
@@ -912,6 +957,8 @@
     loadAll().then(function () {
       return askNotificationPermission();
     }).then(function () {
+      // 감지 알림으로 열렸으면 그 기록을 먼저 경보로 띄웁니다.
+      pollAlertRequest();
       // 앱을 처음 열 때, 최근(30분) 새 감지가 있으면 바로 경보로 보여 줍니다.
       return refreshDetections(true);
     }).then(function () {
@@ -922,15 +969,16 @@
     });
 
     state.pollTimer = setInterval(function () {
+      pollAlertRequest();
       refreshDetections(true);
       pollCheckRequest();
     }, 4000);
 
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) { refreshStatus(); refreshDetections(true); pollCheckRequest(); }
+      if (!document.hidden) { refreshStatus(); pollAlertRequest(); refreshDetections(true); pollCheckRequest(); }
     });
 
-    window.addEventListener('focus', function () { refreshDetections(true); });
+    window.addEventListener('focus', function () { pollAlertRequest(); refreshDetections(true); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

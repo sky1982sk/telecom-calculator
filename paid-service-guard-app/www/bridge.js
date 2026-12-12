@@ -20,12 +20,14 @@
      clearDetections()
      openNotificationAccess()          알림 접근 권한 설정 화면 열기
      openNotificationSettings()        이 앱의 알림 표시 설정 화면 열기
+     openOverlaySettings()             '다른 앱 위에 표시' 권한 설정 화면 열기(v1.0.3)
      requestNotificationPermission()   알림 표시 권한(안드로이드 13+)
      dial({number}) / sendSms({number, body}) / share({text})
      openStoreSearch({q})              플레이스토어 검색
      syncWeekly()                      주 1회 안심 점검 알림 예약/해제
      consumeCheckRequest()             주간 점검 알림을 눌러 들어왔는지(한 번만 true)
-     startSiren()                      경보음('삐뽀삐뽀') 재생 — 폰 무음/진동 모드·앱 설정을 네이티브가 확인
+     consumeAlertRequest()             유료 감지 알림으로 열렸는지(한 번만 true) + 그 기록(v1.0.3)
+     startSiren({alertId})             경보음('삐뽀삐뽀') 재생 — 폰 무음/진동 모드·앱 설정을 네이티브가 확인
                                        { ok, ringer: normal|vibrate|silent, siren, vibrate, reason }
      stopSiren()                       경보음·진동 즉시 정지
    ========================================================================== */
@@ -50,7 +52,9 @@
     settings: 'psg_mock_settings',
     exc: 'psg_mock_exceptions',
     access: 'psg_mock_access',
-    notif: 'psg_mock_notif'
+    notif: 'psg_mock_notif',
+    overlay: 'psg_mock_overlay',
+    alertReq: 'psg_mock_alert_request'
   };
 
   function lsGet(key, fallback) {
@@ -133,6 +137,7 @@
       return resolve({
         notificationAccess: lsGet(MK.access, '1') !== '0',
         postNotifications: lsGet(MK.notif, '1') !== '0',
+        overlay: lsGet(MK.overlay, '1') !== '0',
         weekly: mockSettings().weekly
       });
     },
@@ -223,6 +228,12 @@
       return resolve({ ok: true, preview: true });
     },
 
+    openOverlaySettings: function () {
+      if (NATIVE) return NATIVE.openOverlaySettings();
+      lsSet(MK.overlay, '1');
+      return resolve({ ok: true, overlay: true, preview: true });
+    },
+
     requestNotificationPermission: function () {
       if (NATIVE) return NATIVE.requestNotificationPermission();
       return resolve({ granted: true });
@@ -264,8 +275,8 @@
       return resolve({ ok: true });
     },
 
-    startSiren: function () {
-      if (NATIVE) return NATIVE.startSiren();
+    startSiren: function (alertId) {
+      if (NATIVE) return NATIVE.startSiren({ alertId: alertId || '' });
       // 미리보기에서는 app.js 가 AudioContext 뾱뾱 소리로 대신 울립니다.
       return resolve({ ok: false, preview: true, ringer: 'normal' });
     },
@@ -283,6 +294,21 @@
         if (flag) localStorage.removeItem('psg_mock_check_request');
       } catch (e) {}
       return resolve({ open: flag });
+    },
+
+    /** 미리보기: psg_mock_alert_request 에 감지 id 를 넣어 두면 그 기록으로 경보가 열립니다. */
+    consumeAlertRequest: function () {
+      if (NATIVE) return NATIVE.consumeAlertRequest();
+      var id = '';
+      try {
+        id = localStorage.getItem(MK.alertReq) || '';
+        if (id) localStorage.removeItem(MK.alertReq);
+      } catch (e) {}
+      if (!id) return resolve({ open: false });
+      var item = null;
+      mockDetections().forEach(function (d) { if (d && d.id === id) item = d; });
+      if (!item) return resolve({ open: false });
+      return resolve({ open: true, id: id, item: item });
     }
   };
 

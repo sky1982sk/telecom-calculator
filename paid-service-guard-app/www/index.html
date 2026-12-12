@@ -55,7 +55,7 @@
             <span class="pi" aria-hidden="true">⚠️</span>
             <div>
               <b>알림 접근 권한을 켜 주세요</b>
-              <small>‘설정 → 알림 접근’에서 이 앱을 켜면 문자·카톡·통신사 알림을 살펴볼 수 있어요.</small>
+              <small>‘설정 → 알림 접근’에서 이 앱을 켜면 <b>문자(SMS) 알림만</b> 살펴볼 수 있어요. 카톡·개인 대화는 읽지 않아요.</small>
             </div>
           </div>
           <button type="button" class="bigbtn red" id="permBtn" data-mode="access">
@@ -65,7 +65,22 @@
         </div>
         <div class="perm ok" id="permOk" hidden>
           <span class="pk" aria-hidden="true">✅</span>
-          <span class="ptx">알림 접근 권한 켜짐<small>문자·카톡·통신사 알림을 폰 안에서만 살펴봐요</small></span>
+          <span class="ptx">알림 접근 권한 켜짐<small>문자(SMS) 알림만 폰 안에서만 살펴봐요 (카톡·개인 대화는 읽지 않아요)</small></span>
+        </div>
+
+        <!-- 다른 앱 위에 표시(권장) — v1.0.3 -->
+        <div class="perm soft" id="overlayBox" hidden>
+          <div class="perm-t">
+            <span class="pi" aria-hidden="true">🪟</span>
+            <div>
+              <b>‘다른 앱 위에 표시’를 켜 두면 더 빨라요</b>
+              <small>카톡·유튜브를 보는 중에도 빨간 경보 화면이 바로 떠요. 안 켜도 알림과 큰 소리는 울려요.</small>
+            </div>
+          </div>
+          <button type="button" class="bigbtn" id="overlayBtn" data-mode="overlay">
+            <span class="b-ico" aria-hidden="true">🪟</span>
+            <span class="bigbtn-t">다른 앱 위에 표시 허용</span>
+          </button>
         </div>
 
         <p class="off-warn" role="status"><span>⚠️ 지금은 감시가 <b>꺼져</b> 있어요. 새로 가입해도 알려 드리지 못해요.</span></p>
@@ -76,7 +91,7 @@
           <span>정기결제</span><span>소액결제</span><span>가입완료</span>
           <span>유료전환</span><span>구독</span><span>결제</span>
         </div>
-        <p class="guard-note">📩 통신사 문자·알림톡·앱 알림을 폰 안에서만 살펴봐요. <b>밖으로 보내지 않아요.</b></p>
+        <p class="guard-note">📩 <b>문자(SMS)·통신사 문자 알림만</b> 폰 안에서만 살펴봐요. 카톡·개인 대화는 읽지 않고, 밖으로 보내지도 않아요.</p>
       </section>
 
       <!-- 주간 안전 점검 입구 -->
@@ -242,7 +257,7 @@
         <div class="howto">
           <h3>이렇게 작동해요</h3>
           <ol>
-            <li>폰에 오는 문자·카톡·통신사 알림에서 <b>‘유료’, ‘부가서비스’, ‘소액결제’</b> 같은 말을 찾아요.</li>
+            <li>폰에 오는 <b>문자(SMS) 알림</b>에서 <b>‘유료’, ‘부가서비스’, ‘소액결제’</b> 같은 말을 찾아요. 카톡은 읽지 않아요.</li>
             <li>찾으면 <b>큰 소리 알림</b>을 보내고, 앱을 열면 <b>큰 글씨 빨간 화면</b>으로 보여 드려요.</li>
             <li><b>114 전화</b> 한 번, 또는 <b>자녀에게 문자</b>로 물어보면 해결돼요.</li>
           </ol>

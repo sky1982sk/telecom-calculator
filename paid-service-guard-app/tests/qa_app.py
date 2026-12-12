@@ -121,6 +121,14 @@ def main() -> int:
         ck(page.eval_on_selector("#permBox", "e => e.hidden"), "권한 켜짐 → 안내 숨김")
         ck(not page.eval_on_selector("#permOk", "e => e.hidden"), "권한 켜짐 → 초록 표시")
         ck(page.inner_text("#chipPerm") == "알림 권한 켜짐", "권한 칩", page.inner_text("#chipPerm"))
+        ck(page.eval_on_selector("#overlayBox", "e => e.hidden"), "오버레이 권한 켜짐 → 권장 안내 숨김")
+
+        # v1.0.3 — 문자만 살펴본다는 안내가 화면에 보이는지
+        perm_ok = page.inner_text("#permOk")
+        ck("문자(SMS)" in perm_ok, "권한 안내: 문자(SMS)만", perm_ok.replace("\n", " "))
+        ck("카톡" in perm_ok and "읽지" in perm_ok, "권한 안내: 카톡은 읽지 않음")
+        note = page.inner_text(".guard-note")
+        ck("문자(SMS)" in note and "카톡" in note, "감시 범위 안내 문구", note)
 
         shot(page, "01-main.png", shots)
 
@@ -147,6 +155,26 @@ def main() -> int:
         page.click("#permBtn")
         page.wait_for_timeout(300)
         ck(page.eval_on_selector("#permBox", "e => e.hidden"), "알림 허용 → 안내 사라짐")
+
+        # ── 2-1. '다른 앱 위에 표시' 권한 안내 (v1.0.3) ──
+        page.evaluate("() => localStorage.setItem('psg_mock_overlay', JSON.stringify('0'))")
+        page.reload()
+        page.wait_for_timeout(400)
+        ck(not page.eval_on_selector("#overlayBox", "e => e.hidden"), "오버레이 권한 꺼짐 → 권장 안내 보임")
+        ck("다른 앱 위에" in page.inner_text("#overlayBox"), "오버레이 안내 문구",
+           page.inner_text("#overlayBox .perm-t b"))
+        ck(page.get_attribute("#overlayBtn", "data-mode") == "overlay", "오버레이 권한 버튼")
+        page.click("#overlayBtn")
+        page.wait_for_timeout(300)
+        ck(page.eval_on_selector("#overlayBox", "e => e.hidden"), "오버레이 허용 → 안내 사라짐")
+
+        # 알림 접근 권한이 꺼져 있으면 오버레이 안내는 숨긴다(먼저 할 일 하나만)
+        page.evaluate("() => { localStorage.setItem('psg_mock_access', JSON.stringify('0')); localStorage.setItem('psg_mock_overlay', JSON.stringify('0')); }")
+        page.reload()
+        page.wait_for_timeout(400)
+        ck(page.eval_on_selector("#overlayBox", "e => e.hidden"), "알림 접근 꺼짐 → 오버레이 안내 숨김")
+        ck("문자(SMS)" in page.inner_text("#permBox"), "알림 접근 안내도 문자만",
+           page.inner_text("#permBox .perm-t small"))
 
         # ── 3. 매장 시연: 경보 화면 ─────────────────────────────
         reset(page)
@@ -306,6 +334,29 @@ def main() -> int:
         page.wait_for_timeout(900)
         ck(alert_open(page), "앱을 열 때 새 감지 → 경보 자동 표시")
         ck("월 5,500원" in page.inner_text("#sumFee"), "자동 경보 금액", page.inner_text("#sumFee"))
+        page.evaluate("() => window.__pgBack()")
+        page.wait_for_timeout(320)
+
+        # ── 9-1b. 감지 알림(alert_id)으로 열렸을 때 그 기록이 바로 경보로 ──
+        page.evaluate(
+            """(d) => {
+                localStorage.setItem('psg_mock_detections', JSON.stringify([d]));
+                localStorage.setItem('psg_mock_alert_request', d.id);
+                localStorage.removeItem('psg_last_seen_detection');
+            }""",
+            {
+                "id": "mock-alert-1", "ts": 0, "pkg": "com.samsung.android.messaging", "app": "문자",
+                "title": "[Web발신]", "text": "OO안심 서비스 가입완료 / 월 5,500원 정기결제",
+                "keyword": "가입완료", "amount": "5500", "period": "월",
+                "name": "OO안심 서비스", "sig": "com.samsung.android.messaging|oo안심서비스",
+                "test": False, "status": "pending",
+            },
+        )
+        page.evaluate("() => { const d = JSON.parse(localStorage.getItem('psg_mock_detections')); d[0].ts = Date.now(); localStorage.setItem('psg_mock_detections', JSON.stringify(d)); }")
+        page.reload()
+        page.wait_for_timeout(900)
+        ck(alert_open(page), "감지 알림(alert_id)으로 열면 경보 화면")
+        ck("OO안심 서비스" in page.inner_text("#sumName"), "alert_id 기록의 이름", page.inner_text("#sumName"))
         page.evaluate("() => window.__pgBack()")
         page.wait_for_timeout(320)
 

@@ -1,9 +1,12 @@
-/* 유료 부가서비스 경보 — 알림 감시 서비스 (NotificationListenerService)
+/* 유료 부가서비스 경보 — 문자 알림 감시 서비스 (NotificationListenerService)
  * ---------------------------------------------------------------------------
  * Google Play 에서 까다로운 READ_SMS 대신 '알림 접근' 권한을 씁니다.
- * 폰에 도착한 알림(문자·카톡·통신사 앱 등)의 글자에서 유료 결제·부가서비스
- * 말을 찾고, 찾으면 기록을 이 휴대폰 안에만 남긴 뒤 큰 소리 알림을 띄웁니다.
+ * 폰에 도착한 **문자(SMS/MMS) 앱의 알림만** 살펴보고(v1.0.3), 글자에서
+ * 유료 결제·부가서비스 말을 찾으면 기록을 이 휴대폰 안에만 남긴 뒤
+ * 곧바로 큰 소리·진동과 빨간 경보 화면으로 알립니다.
  *
+ *   · 문자 앱 화이트리스트(SMS_PACKAGES) 밖의 알림은 읽지 않고 즉시 무시합니다.
+ *     카카오톡·개인 대화·메일·은행 앱 알림은 아예 들여다보지 않습니다.
  *   · 알림 내용은 기기 밖으로 전송하지 않습니다(네트워크 코드 없음).
  *   · 사용자가 '감시 끄기'를 하면 아무것도 기록하지 않습니다.
  *   · 같은 내용의 알림이 30분 안에 반복되면 한 번만 기록합니다.
@@ -27,18 +30,18 @@ import java.util.regex.Pattern;
 
 public class PaidNotificationListener extends NotificationListenerService {
 
-    /* 이 앱·시스템 잡음은 살펴보지 않습니다. */
-    private static final String[] SKIP_PACKAGES = {
-        "com.ajtelecom.paidguard",
-        "com.android.systemui",
-        "android",
-        "com.google.android.gms",
-        "com.android.settings",
-        "com.google.android.googlequicksearchbox",
-        "com.sec.android.app.launcher",
-        "com.android.launcher3",
-        "com.sec.android.inputmethod",
-        "com.google.android.inputmethod.latin"
+    /* 문자(SMS/MMS) 앱만 살펴봅니다 — 화이트리스트 방식(v1.0.3).
+     * 여기에 없는 앱(카카오톡·메일·은행·일반 앱)의 알림은
+     * 읽지도 기록하지도 않습니다. */
+    private static final String[] SMS_PACKAGES = {
+        "com.samsung.android.messaging",        // 삼성 메시지
+        "com.google.android.apps.messaging",    // 구글 메시지
+        "com.android.mms",                      // 안드로이드 기본 문자
+        "com.android.messaging",
+        "com.lge.message",                       // LG 메시지
+        "com.motorola.messaging",
+        "com.sonyericsson.conversations",
+        "com.htc.sense.mms"
     };
 
     /* 이 말이 보이면 바로 경보합니다. */
@@ -53,7 +56,7 @@ public class PaidNotificationListener extends NotificationListenerService {
         "구독", "유료", "승인", "결제완료", "결제 완료", "가입"
     };
 
-    private static final Pattern AMOUNT = Pattern.compile("([0-9][0-9,]{1,9})\\s*원");
+    private static final Pattern AMOUNT = Pattern.compile("([0-9][0-9,]{1,9})\\\\s*원");
     private static final int MAX_TEXT = 700;
 
     @Override
@@ -71,7 +74,9 @@ public class PaidNotificationListener extends NotificationListenerService {
         if (!DetectionStore.guardOn(ctx)) return;
 
         String pkg = sbn.getPackageName();
-        if (pkg == null || pkg.isEmpty() || isSkipped(pkg)) return;
+        if (pkg == null || pkg.isEmpty()) return;
+        // 문자 앱이 아니면 즉시 무시 — 카톡·개인 대화는 읽지 않습니다.
+        if (!isSmsApp(pkg)) return;
 
         Notification n = sbn.getNotification();
         if (n == null) return;
@@ -153,13 +158,15 @@ public class PaidNotificationListener extends NotificationListenerService {
         }
 
         DetectionStore.add(ctx, detection);
-        AlertNotifier.ensureChannels(ctx);
-        AlertNotifier.notifyDetection(ctx, detection);
+        // 감지 즉시: 네이티브 사이렌을 바로 울리고, 전체 화면 경보 + 빨간 화면 열기까지 시도합니다(v1.0.3).
+        AlertNotifier.raiseAlert(ctx, detection);
     }
 
-    private static boolean isSkipped(String pkg) {
-        for (String skip : SKIP_PACKAGES) {
-            if (pkg.equals(skip) || pkg.startsWith(skip + ".")) return true;
+    /** 이 패키지가 문자(SMS/MMS) 앱인지. 여기 없는 앱은 읽지 않습니다. */
+    static boolean isSmsApp(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        for (String sms : SMS_PACKAGES) {
+            if (pkg.equals(sms) || pkg.startsWith(sms + ".")) return true;
         }
         return false;
     }

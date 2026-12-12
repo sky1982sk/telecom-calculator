@@ -742,3 +742,12 @@ body.ad-hidden .ad-slot{display:none}
   text-decoration:underline;text-underline-offset:3px;padding:10px;
 }
 .safe-note{margin:10px 0 0;font-size:13.5px;font-weight:700;color:var(--muted)}
+
+  /* v1.0.3 — '다른 앱 위에 표시' 권장 안내(경고가 아닌 권유) */
+  .perm.soft{
+    background:var(--brand-soft);border:2px solid var(--brand-line);
+  }
+  .perm.soft .perm-t b{color:var(--brand-ink)}
+  .perm.soft .perm-t small{color:var(--brand-ink);opacity:.88}
+  .perm.soft .bigbtn{background:var(--brand);border-color:var(--brand);color:#fff}
+  .perm.soft .bigbtn .bigbtn-t{color:#fff}

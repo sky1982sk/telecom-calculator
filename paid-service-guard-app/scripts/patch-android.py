@@ -11,7 +11,7 @@
        · AdMob APPLICATION_ID meta-data
   2) strings.xml 에 admob_app_id
   3) res/drawable/ic_stat_guard.xml (알림 작은 아이콘)
-  4) 네이티브 자바 파일 복사 + MainActivity 에서 플러그인 등록
+  4) 네이티브 자바 파일 복사(MainActivity 포함) — 플러그인 등록·잠금화면 경보 포함
   5) scripts/android/res/raw/siren.wav → app/src/main/res/raw/ (경보 사이렌 소리)
   6) app/build.gradle 의 versionCode / versionName 과 릴리스 서명 설정
 
@@ -42,6 +42,8 @@ JAVA_FILES = [
     "PaidNotificationListener.java",
     "DetectionStore.java",
     "AlertNotifier.java",
+    "SirenPlayer.java",
+    "MainActivity.java",
     "WeeklyCheckScheduler.java",
     "WeeklyCheckReceiver.java",
     "BootReceiver.java",
@@ -79,6 +81,10 @@ def add_permissions(text: str) -> str:
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.VIBRATE",
+        # v1.0.3 — 잠금화면·화면 꺼짐에서도 빨간 경보 화면을 바로 띄웁니다.
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        # v1.0.3 — 다른 앱을 쓰는 중에도 경보 화면이 바로 뜨게 합니다(사용자가 1회 허용).
+        "android.permission.SYSTEM_ALERT_WINDOW",
     ]
     missing = [p for p in perms if f'android:name="{p}"' not in text]
     if not missing:
@@ -152,12 +158,30 @@ def add_components(text: str) -> str:
     return text[: m.start()] + block + text[m.start():]
 
 
+def add_activity_attrs(text: str) -> str:
+    """MainActivity 에 잠금화면 표시·화면 켜기 속성을 넣는다(v1.0.3)."""
+    m = re.search(r'<activity\b[^>]*android:name="\.MainActivity"[^>]*>', text)
+    if not m:
+        return text
+    block = m.group(0)
+    add = ""
+    if "android:showWhenLocked" not in block:
+        add += '\n            android:showWhenLocked="true"'
+    if "android:turnScreenOn" not in block:
+        add += '\n            android:turnScreenOn="true"'
+    if not add:
+        return text
+    changes.append("AndroidManifest.xml: MainActivity 잠금화면 표시·화면 켜기 속성")
+    return text[: m.start()] + block[:-1] + add + ">" + text[m.end():]
+
+
 def patch_manifest() -> None:
     path = MAIN / "AndroidManifest.xml"
     text = read(path)
     text = add_permissions(text)
     text = add_admob_meta(text)
     text = add_components(text)
+    text = add_activity_attrs(text)
     write(path, text)
 
 
@@ -198,46 +222,7 @@ def install_native_code() -> None:
             raise SystemExit(f"자바 원본이 없습니다: {src}")
         shutil.copyfile(src, java_dir / name)
     changes.append("native: " + ", ".join(JAVA_FILES) + " 복사")
-
-    main_activity = java_dir / "MainActivity.java"
-    write(
-        main_activity,
-        f"package {APP_ID};\n\n"
-        "import android.content.Intent;\n"
-        "import android.os.Bundle;\n\n"
-        "import com.getcapacitor.BridgeActivity;\n\n"
-        "public class MainActivity extends BridgeActivity {\n"
-        "    @Override\n"
-        "    public void onCreate(Bundle savedInstanceState) {\n"
-        f"        registerPlugin({PLUGIN_CLASS}.class);\n"
-        "        super.onCreate(savedInstanceState);\n"
-        "        try {\n"
-        "            AlertNotifier.ensureChannels(getApplicationContext());\n"
-        "            if (DetectionStore.weeklyOn(getApplicationContext())) {\n"
-        "                WeeklyCheckScheduler.schedule(getApplicationContext());\n"
-        "            }\n"
-        "            handleIntent(getIntent());\n"
-        "        } catch (Throwable ignored) { }\n"
-        "    }\n\n"
-        "    @Override\n"
-        "    public void onNewIntent(Intent intent) {\n"
-        "        super.onNewIntent(intent);\n"
-        "        setIntent(intent);\n"
-        "        handleIntent(intent);\n"
-        "    }\n\n"
-        "    /** 주간 점검 알림을 눌러 들어왔으면 앱 화면에 점검을 열어 달라고 표시해 둔다. */\n"
-        "    private void handleIntent(Intent intent) {\n"
-        "        if (intent == null) return;\n"
-        "        try {\n"
-        "            if (intent.getBooleanExtra(\"open_check\", false)) {\n"
-        "                DetectionStore.prefs(this).edit().putBoolean(\"open_check_pending\", true).apply();\n"
-        "                intent.removeExtra(\"open_check\");\n"
-        "            }\n"
-        "        } catch (Throwable ignored) { }\n"
-        "    }\n"
-        "}\n",
-    )
-    changes.append(f"native: MainActivity.java 에 {PLUGIN_CLASS} 등록")
+    changes.append(f"native: MainActivity.java 에 {PLUGIN_CLASS} 등록(원본에 포함)")
 
 
 def install_res_raw() -> None:

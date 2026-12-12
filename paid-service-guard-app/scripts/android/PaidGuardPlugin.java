@@ -7,13 +7,15 @@
  *   addException / removeException / getExceptions
  *   testDetection            매장 시연용 기록
  *   openNotificationAccess   '설정 → 알림 접근' 화면 열기
+ *   openOverlaySettings      '다른 앱 위에 표시' 권한 설정 화면 열기 (v1.0.3)
  *   requestNotificationPermission  안드로이드 13+ 알림 표시 권한
  *   dial / sendSms / share / openStoreSearch
  *   syncWeekly               주 1회 안심 점검 알림 예약/해제
  *   consumeCheckRequest      주간 점검 알림을 눌러 들어왔는지(한 번만 true)
+ *   consumeAlertRequest      유료 감지 알림으로 열렸는지(한 번만 true) + 그 기록 (v1.0.3)
  *   startSiren / stopSiren   경보음('삐뽀삐뽀' 사이렌) 재생·정지
  *
- * 경보음 규칙 (2026-12-11 사용자 요청)
+ * 경보음 규칙 (2026-12-11 사용자 요청, v1.0.3 에서 SirenPlayer 로 공용화)
  *   · 폰이 무음(RINGER_MODE_SILENT)이면 소리·진동 모두 내지 않습니다.
  *   · 폰이 진동(RINGER_MODE_VIBRATE)이면 소리는 내지 않고 진동만 울립니다.
  *   · 폰이 소리(RINGER_MODE_NORMAL)이고 앱 설정의 '경보 소리'가 켜져 있을 때만
@@ -32,17 +34,8 @@ import android.Manifest;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.AssetFileDescriptor;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.os.VibratorManager;
 import android.provider.Settings;
 
 import androidx.core.app.NotificationManagerCompat;
@@ -70,170 +63,45 @@ import java.util.Set;
 public class PaidGuardPlugin extends Plugin {
 
     /* ── 경보음(사이렌) ─────────────────────────────── */
-    /* 1.38초 루프 × 2회 ≈ 2.76초 → 약 3초에서 자동 정지 (v1.0.2) */
-    private static final int SIREN_MAX_MS = 3000;
-    private static final long[] ALARM_VIBRATION = new long[] { 0, 420, 180, 420, 180, 700 };
-
-    private MediaPlayer sirenPlayer;
-    private Vibrator sirenVibrator;
-    private boolean sirenVibrating;
-    private final Handler sirenHandler = new Handler(Looper.getMainLooper());
-    private Runnable sirenStopTask;
-
     /**
      * 경보음 재생. 폰 벨소리 모드와 앱 설정을 함께 보고 소리·진동을 정합니다.
      *   무음 → 아무것도 안 함 / 진동 → 진동만 / 소리 → 알람 볼륨 사이렌(+진동)
+     * 감지 순간에 이미 네이티브(알림 서비스)가 사이렌을 울렸다면 같은 감지 id 로는
+     * 다시 울리지 않습니다(중복 방지, v1.0.3).
      */
     @PluginMethod
     public void startSiren(PluginCall call) {
         Context ctx = getContext();
-        int ringer = ringerMode(ctx);
+        String alertId = call.getString("alertId", "");
+        SirenPlayer.Result res = SirenPlayer.play(ctx, alertId == null ? "" : alertId);
+
         JSObject r = new JSObject();
-        r.put("ringer", ringerName(ringer));
-        r.put("siren", false);
-        r.put("vibrate", false);
-
-        stopSirenInternal();
-
-        if (ringer == AudioManager.RINGER_MODE_SILENT) {
-            // 무음 모드 — 소리도 진동도 내지 않습니다.
-            r.put("ok", false);
-            r.put("reason", "silent_mode");
-            call.resolve(r);
-            return;
-        }
-
-        boolean soundOn = DetectionStore.soundOn(ctx);
-        boolean vibOn = DetectionStore.vibrateOn(ctx);
-        boolean vibrated = false;
-        boolean played = false;
-
-        if (ringer == AudioManager.RINGER_MODE_NORMAL && soundOn) {
-            played = playSiren(ctx);
-        }
-        if (vibOn) vibrated = startVibration(ctx);
-
-        if (played || vibrated) {
-            sirenStopTask = new Runnable() {
-                @Override public void run() { stopSirenInternal(); }
-            };
-            sirenHandler.postDelayed(sirenStopTask, SIREN_MAX_MS);
-        }
-
-        r.put("ok", played || vibrated);
-        r.put("siren", played);
-        r.put("vibrate", vibrated);
-        if (!played && !vibrated) r.put("reason", soundOn || vibOn ? "ringer_mode" : "sound_off");
+        r.put("ringer", SirenPlayer.ringerName(res.ringer));
+        r.put("ok", res.sound || res.vibrate);
+        r.put("siren", res.sound);
+        r.put("vibrate", res.vibrate);
+        r.put("reason", res.reason);
         call.resolve(r);
     }
 
     @PluginMethod
     public void stopSiren(PluginCall call) {
-        stopSirenInternal();
+        SirenPlayer.stop();
         JSObject r = new JSObject();
         r.put("ok", true);
         call.resolve(r);
     }
 
-    private boolean playSiren(Context ctx) {
-        try {
-            MediaPlayer mp = new MediaPlayer();
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build();
-            mp.setAudioAttributes(attrs);
-
-            AssetFileDescriptor afd = ctx.getResources().openRawResourceFd(R.raw.siren);
-            if (afd == null) return false;
-            try {
-                mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            } finally {
-                afd.close();
-            }
-            mp.setLooping(true);
-            mp.setVolume(1f, 1f);
-            mp.prepare();
-            mp.start();
-            sirenPlayer = mp;
-            return true;
-        } catch (Throwable t) {
-            sirenPlayer = null;
-            return false;
-        }
-    }
-
-    private boolean startVibration(Context ctx) {
-        try {
-            Vibrator vib;
-            if (Build.VERSION.SDK_INT >= 31) {
-                VibratorManager vm = (VibratorManager) ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-                vib = vm == null ? null : vm.getDefaultVibrator();
-            } else {
-                vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
-            }
-            if (vib == null || !vib.hasVibrator()) return false;
-            long[] pattern = ALARM_VIBRATION;
-            int repeat = 0;   // 처음부터 반복
-            if (Build.VERSION.SDK_INT >= 26) {
-                vib.vibrate(VibrationEffect.createWaveform(pattern, repeat));
-            } else {
-                vib.vibrate(pattern, repeat);
-            }
-            sirenVibrator = vib;
-            sirenVibrating = true;
-            return true;
-        } catch (Throwable t) {
-            sirenVibrator = null;
-            sirenVibrating = false;
-            return false;
-        }
-    }
-
-    private void stopSirenInternal() {
-        if (sirenStopTask != null) {
-            try { sirenHandler.removeCallbacks(sirenStopTask); } catch (Throwable ignored) {}
-            sirenStopTask = null;
-        }
-        MediaPlayer mp = sirenPlayer;
-        sirenPlayer = null;
-        if (mp != null) {
-            try { if (mp.isPlaying()) mp.stop(); } catch (Throwable ignored) {}
-            try { mp.release(); } catch (Throwable ignored) {}
-        }
-        Vibrator vib = sirenVibrator;
-        sirenVibrator = null;
-        if (vib != null && sirenVibrating) {
-            sirenVibrating = false;
-            try { vib.cancel(); } catch (Throwable ignored) {}
-        }
-    }
-
-    private static int ringerMode(Context ctx) {
-        try {
-            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-            return am == null ? AudioManager.RINGER_MODE_NORMAL : am.getRingerMode();
-        } catch (Throwable t) {
-            return AudioManager.RINGER_MODE_NORMAL;
-        }
-    }
-
-    private static String ringerName(int mode) {
-        if (mode == AudioManager.RINGER_MODE_SILENT) return "silent";
-        if (mode == AudioManager.RINGER_MODE_VIBRATE) return "vibrate";
-        return "normal";
-    }
-
     /** 앱이 화면에서 벗어나면(백그라운드) 경보음을 바로 멈춥니다. */
     @Override
     protected void handleOnPause() {
-        stopSirenInternal();
+        SirenPlayer.stop();
         super.handleOnPause();
     }
 
     @Override
     protected void handleOnDestroy() {
-        stopSirenInternal();
+        SirenPlayer.stop();
         super.handleOnDestroy();
     }
 
@@ -244,9 +112,20 @@ public class PaidGuardPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("notificationAccess", hasNotificationAccess(ctx));
         r.put("postNotifications", NotificationManagerCompat.from(ctx).areNotificationsEnabled());
+        r.put("overlay", canDrawOverlays(ctx));
         r.put("weekly", DetectionStore.weeklyOn(ctx));
         r.put("platform", "android");
         call.resolve(r);
+    }
+
+    /** '다른 앱 위에 표시' 권한이 켜져 있는지(안드로이드 6+). 그 아래 버전은 늘 켜진 것으로 봅니다. */
+    private static boolean canDrawOverlays(Context ctx) {
+        try {
+            if (Build.VERSION.SDK_INT < 23) return true;
+            return Settings.canDrawOverlays(ctx);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private boolean hasNotificationAccess(Context ctx) {
@@ -516,6 +395,42 @@ public class PaidGuardPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /**
+     * '다른 앱 위에 표시' 권한 설정 화면을 엽니다(v1.0.3).
+     * 켜 두면 카톡·유튜브를 보는 중에도 빨간 경보 화면이 바로 뜹니다.
+     */
+    @PluginMethod
+    public void openOverlaySettings(PluginCall call) {
+        Context ctx = getContext();
+        boolean opened = false;
+        if (Build.VERSION.SDK_INT >= 23) {
+            try {
+                Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + ctx.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(i);
+                opened = true;
+            } catch (Throwable ignored) {
+                opened = false;
+            }
+        }
+        if (!opened) {
+            try {
+                Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + ctx.getPackageName()));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(fallback);
+                opened = true;
+            } catch (Throwable t2) {
+                opened = false;
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("ok", opened);
+        r.put("overlay", canDrawOverlays(ctx));
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void requestNotificationPermission(PluginCall call) {
         if (Build.VERSION.SDK_INT < 33) {
@@ -625,6 +540,28 @@ public class PaidGuardPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("ok", true);
         r.put("weekly", DetectionStore.weeklyOn(ctx));
+        call.resolve(r);
+    }
+
+    /**
+     * 유료 감지 알림으로 앱이 열렸으면 한 번만 알려 줍니다(v1.0.3).
+     * 앱 화면은 이 기록(alert)을 곧바로 빨간 경보로 띄웁니다.
+     */
+    @PluginMethod
+    public void consumeAlertRequest(PluginCall call) {
+        Context ctx = getContext();
+        String id = DetectionStore.prefs(ctx).getString(MainActivity.KEY_ALERT_PENDING, "");
+        JSObject r = new JSObject();
+        r.put("open", false);
+        if (id != null && !id.isEmpty()) {
+            DetectionStore.prefs(ctx).edit().remove(MainActivity.KEY_ALERT_PENDING).apply();
+            JSONObject item = DetectionStore.findById(ctx, id);
+            if (item != null) {
+                r.put("open", true);
+                r.put("id", id);
+                r.put("item", toJS(item));
+            }
+        }
         call.resolve(r);
     }
 
